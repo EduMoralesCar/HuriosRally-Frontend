@@ -1,170 +1,174 @@
+import React, { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { loginUser } from "../api/auth";
+import {
+  clearToken,
+  consumeAuthMessage,
+  saveRole,
+  saveToken,
+} from "../utils/token";
 import { Input } from "../components/ui/Input";
 import { ButtonState } from "../components/ui/ButtonState";
-import { useEffect, useState } from "react";
-import { loginUser } from "../api/auth";
-import { clearToken, consumeAuthMessage, saveRole, saveToken } from "../utils/token";
-import { useNavigate, Link } from "react-router-dom";
-import Navbar from "../components/layout/Navbar";
 import ButtonShowPsd from "../components/ui/ButtonShowPwd";
+import { IconArrowLeft, IconEye, IconEyeOff } from "../components/ui/Icons";
 
 export function Login() {
-
   const [correo, setCorreo] = useState("");
   const [clave, setClave] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [verClave, setVerClave] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+
   const navigate = useNavigate();
-  const [verContra,setVerContra]=useState(false)
+  const location = useLocation();
+  const fromPath = (location.state as { from?: string } | null)?.from || "/";
 
   useEffect(() => {
-    const authMessage = consumeAuthMessage();
-    if (authMessage) {
-      setError(authMessage);
-    }
+    clearToken();
+    const msg = consumeAuthMessage();
+    if (msg) setAuthNotice(msg);
   }, []);
+
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim());
+  const isPasswordValid = clave.length >= 6;
+  const isFormValid = isEmailValid && isPasswordValid;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isFormValid || loading) return;
+
+    setLoading(true);
     setError(null);
-    setIsSubmitting(true);
+
     try {
-      const res = await loginUser({ email: correo, password: clave});
-      // res: { token, role }
-      clearToken();
+      const res = await loginUser({ email: correo.trim(), password: clave });
       saveToken(res.token);
       saveRole(res.role);
+
       if (res.role === "ADMINISTRADOR") {
         navigate("/admin-profile");
       } else {
-        navigate("/");
+        navigate(fromPath);
       }
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Error al iniciar sesión");
-      }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo iniciar sesión. Verifica tus credenciales",
+      );
     } finally {
-      setIsSubmitting(false);
+      setLoading(false);
     }
   };
 
-  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
-  const isPasswordMatch = clave.length >= 8;
-  const isFormValid = isEmailValid && isPasswordMatch;
-
   return (
-    <>
-    <Navbar/>
-    <main className="min-h-screen bg-gradient-to-br from-[var(--Primary_0)] via-[var(--Primary_1)] to-[var(--Primary_2)] flex flex-col justify-center items-center relative overflow-hidden">
-      {/* Elementos decorativos de fondo */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-80 h-80 bg-[var(--Primary_3)] rounded-full opacity-20 blur-3xl"></div>
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-[var(--Primary_4)] rounded-full opacity-15 blur-3xl"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[var(--Primary_2)] rounded-full opacity-10 blur-2xl"></div>
-      </div>
+    <main className="min-h-screen bg-[#F6F7F9] flex flex-col justify-center items-center px-4 py-10">
+      <div className="w-full max-w-md space-y-6">
+        <div className="flex items-center justify-between">
+          <Link to="/" className="inline-flex items-center gap-2.5">
+            <img
+              src="/assets/imgs/logo.webp"
+              alt="Hurios Rally"
+              className="h-8 w-auto"
+            />
+            <span className="text-base font-semibold tracking-tight text-slate-900">
+              Hurios Rally
+            </span>
+          </Link>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-[#1E4068]"
+          >
+            <IconArrowLeft size={14} />
+            Volver a tienda
+          </Link>
+        </div>
 
-      {/* Contenedor principal del formulario */}
-      <div className="relative z-10 w-full max-w-md mx-8 sm:mx-6 md:mx-4">
-        <div className="bg-white/90 backdrop-blur-sm shadow-2xl border border-white/20 rounded-2xl p-6 sm:p-8 md:p-10">
-          {/* Header con logo */}
-          <div className="text-center mb-8">
-            <div className="mb-6">
-              <img 
-                src="/assets/imgs/logo.webp" 
-                className="h-20 w-auto mx-auto drop-shadow-lg" 
-                alt="Hurios Rally Logo" 
-              />
-            </div>
-            <h1 className="text-2xl font-bold text-[var(--Primary_7)] mb-2">
-              Bienvenido de vuelta
+        <div className="bg-white border border-slate-200/80 rounded-xl p-6 sm:p-8 space-y-6">
+          <div className="space-y-1">
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+              Iniciar sesión
             </h1>
-            <p className="text-[var(--Primary_5)] text-sm">
-              Inicia sesión en tu cuenta
+            <p className="text-sm text-slate-600">
+              Accede a tu cuenta para consultar pedidos y emitir comprobantes
             </p>
           </div>
 
-          {/* Formulario */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Selección de rol */}
-            
-              <div className="space-y-4">
-                <div className="space-y-4">
-                  <Input 
-                    label="Correo electrónico" 
-                    type="email" 
-                    placeholder="ejemplo@gmail.com" 
-                    onChange={(e) => setCorreo(e.target.value)} 
-                  />
-                  <Input
-                    label="Contraseña"
-                    type={verContra ? "text" : "password"}
-                    placeholder="********"
-                    onChange={(e) => setClave(e.target.value)}
-                    rightIcon={
-                      <ButtonShowPsd
-                        onClick={() => setVerContra(prev => !prev)}
-                        aria-label={verContra ? "Ocultar contraseña" : "Ver contraseña"}
-                        className="bg-transparent border-0 cursor-pointer text-inherit p-0 flex items-center"
-                        >
-                        <span className="material-symbols-outlined"  translate="no">
-                          {verContra ? "visibility" : "visibility_off"}
-                        </span>
-                      </ButtonShowPsd>
+          {authNotice && (
+            <div className="bg-[#FFFBEB] border border-amber-200 text-[#B45309] px-3.5 py-2.5 rounded-lg text-xs font-medium">
+              {authNotice}
+            </div>
+          )}
+
+          {error && (
+            <div className="bg-[#FEF2F2] border border-red-200 text-[#DC2626] px-3.5 py-2.5 rounded-lg text-xs font-medium">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Input
+              label="Correo electrónico"
+              type="email"
+              value={correo}
+              onChange={(e) => setCorreo(e.target.value)}
+              placeholder="correo@ejemplo.com"
+            />
+
+            <div>
+              <Input
+                label="Contraseña"
+                type={verClave ? "text" : "password"}
+                value={clave}
+                onChange={(e) => setClave(e.target.value)}
+                placeholder="Mínimo 6 caracteres"
+                minLength={6}
+                rightIcon={
+                  <ButtonShowPsd
+                    onClick={() => setVerClave((prev) => !prev)}
+                    aria-label={
+                      verClave ? "Ocultar contraseña" : "Ver contraseña"
                     }
-                  />
-                </div>
-
-                {/* Error message */}
-                {error && (
-                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                    {error}
-                  </div>
-                )}
-
-                {/* Botón principal */}
-                <div className="space-y-4">
-      <ButtonState 
-        initialText="Iniciar sesión" 
-        successText="¡Ingreso exitoso!" 
-        loadingText="Verificando..."
-        disabled={!isFormValid || isSubmitting} 
-        clicked={isSubmitting} 
-      />
-
-  {/* Crear cuenta - color más notorio */}
-  <a 
-    href="/register" 
-    className="block w-full text-center bg-orange-500 text-white py-3 rounded-lg cursor-pointer hover:bg-orange-600 transition-all duration-300 font-semibold shadow-md"
-  >
-    Crear cuenta nueva
-  </a>
-</div>
-
-                {/* Enlace de recuperación */}
-                <div className="text-center">
-                  <Link 
-                    to="/reset-password" 
-                    className="text-[var(--Primary_5)] hover:text-[var(--Primary_6)] text-sm font-medium transition-colors duration-200 hover:underline"
+                    className="bg-transparent border-0 cursor-pointer text-slate-500 p-0 flex items-center"
                   >
-                    ¿Olvidaste tu contraseña?
-                  </Link>
-                </div>
+                    {verClave ? <IconEye size={16} /> : <IconEyeOff size={16} />}
+                  </ButtonShowPsd>
+                }
+              />
+              <div className="flex justify-end mt-1.5">
+                <Link
+                  to="/reset-password"
+                  className="text-xs font-medium text-[#1E4068] hover:underline"
+                >
+                  ¿Olvidaste tu contraseña?
+                </Link>
               </div>
-            
-          </form>
-        </div>
+            </div>
 
-        {/* Footer decorativo */}
-        <div className="text-center mt-8">
-          <p className="text-[var(--Primary_5)] text-sm">
-            Repuestos y accesorios de calidad
-          </p>
+            <div className="pt-1">
+              <ButtonState
+                initialText="Iniciar sesión"
+                successText="Ingresando..."
+                disabled={!isFormValid || loading}
+                clicked={loading}
+              />
+            </div>
+          </form>
+
+          <div className="pt-5 border-t border-slate-100 text-center space-y-2.5">
+            <p className="text-xs text-slate-600">¿Aún no tienes una cuenta?</p>
+            <Link
+              to="/register"
+              className="w-full h-10 rounded-lg border border-slate-300 bg-white hover:bg-[#F6F7F9] text-slate-800 text-sm font-medium inline-flex items-center justify-center transition-colors duration-150"
+            >
+              Crear cuenta nueva
+            </Link>
+          </div>
         </div>
       </div>
     </main>
-    </>
   );
 }
 
-
+export default Login;

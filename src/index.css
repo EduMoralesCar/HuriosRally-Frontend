@@ -1,46 +1,59 @@
 @import 'tailwindcss';
 
+/*
+  Design tokens & polish adapted following Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+  Light Ink neutral ramp + Hurios Rally industrial slate-blue accent (#1E4068).
+*/
 :root {
-  --Primary_0: #F3F9FF;
-  --Primary_1: #E3E8F6;
-  --Primary_2: #B2C0E6;
-  --Primary_3: #7F99D6;
-  --Primary_4: #5574B3;
-  --Primary_5: #3B5180;
-  --Primary_6: #223150;
-  --Primary_7: #0C1424;
+  /* Light Ink neutral ramp */
+  --surface-page: #F6F7F9;
+  --surface-card: #FFFFFF;
+  --surface-raised: #EEF1F5;
+  --surface-sidebar: #FFFFFF;
+
+  --border-hairline: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+
+  --text-primary: #111827;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  /* Single brand accent */
+  --accent: #1E4068;
+  --accent-hover: #163152;
+  --accent-soft: #EDF3FA;
+
+  /* Semantic tones muted into palette */
+  --semantic-positive: #15803D;
+  --semantic-positive-bg: #F0FDF4;
+  --semantic-warning: #B45309;
+  --semantic-warning-bg: #FFFBEB;
+  --semantic-negative: #DC2626;
+  --semantic-negative-bg: #FEF2F2;
+
+  /* Motion curve */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Backwards-compatible brand scale aliases */
+  --Primary_0: #F6F7F9;
+  --Primary_1: #EEF1F5;
+  --Primary_2: #C7D4E5;
+  --Primary_3: #6D8CB3;
+  --Primary_4: #3A5F8C;
+  --Primary_5: #1E4068;
+  --Primary_6: #163152;
+  --Primary_7: #0F172A;
+
+  --Primary-0: #F6F7F9;
+  --Primary-1: #EEF1F5;
+  --Primary-2: #C7D4E5;
+  --Primary-3: #6D8CB3;
+  --Primary-4: #3A5F8C;
+  --Primary-5: #1E4068;
+  --Primary-6: #163152;
+  --Primary-7: #0F172A;
 }
 
-@font-face {
-  font-family: 'Poppins';
-  src: url('./assets/fonts/Poppins-Regular.woff2') format('woff2'),
-    url('./assets/fonts/Poppins-Regular.woff') format('woff');
-}
-
-body {
-  font-family: 'Poppins', sans-serif;
-  background-color: var(--Primary_0);
-}
-
-/* Variables de colores (ya tenías algunas) */
-:root {
-  --Primary-0: #F3F9FF;
-  --Primary-1: #E3E8F6;
-  --Primary-2: #B2C0E6;
-  --Primary-3: #7F99D6;
-  --Primary-4: #5574B3;
-  --Primary-5: #3B5180;
-  --Primary-6: #223150;
-  --Primary-7: #0C1424;
-}
-
-/* tipografías */
-@font-face {
-  font-family: 'Poppins';
-  src: url('/assets/fonts/Poppins-Regular.woff2') format('woff2');
-}
-
-/* reset y base */
 html,
 body,
 #root {
@@ -48,72 +61,20 @@ body,
 }
 
 body {
-  font-family: 'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-  background-color: var(--Primary-0);
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: var(--text-primary);
+  background-color: var(--surface-page);
   margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* ---------- HERO slides (crossfade) ----------
-   Implementamos N capas .hero-slide-N que aparecerán en secuencia.
-   Ajusta --hero-fade-duration si quieres que el crossfade sea más lento/rápido.
-*/
-.hero-slide {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  opacity: 0;
-  transform: scale(1.02);
-  animation: heroFade var(--hero-fade-duration, 12s) linear infinite;
+.font-mono-num {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
-.hero-slide-0 {
-  animation-delay: 0s;
-}
-
-.hero-slide-1 {
-  animation-delay: calc(var(--hero-fade-duration, 12s) / 3 * 1);
-}
-
-.hero-slide-2 {
-  animation-delay: calc(var(--hero-fade-duration, 12s) / 3 * 2);
-}
-
-/* keyframes: cada slide aparece, se mantiene y desaparece */
-@keyframes heroFade {
-  0% {
-    opacity: 0;
-    transform: scale(1.02);
-  }
-
-  8% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  33% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  41% {
-    opacity: 0;
-    transform: scale(0.98);
-  }
-
-  100% {
-    opacity: 0;
-    transform: scale(0.98);
-  }
-}
-
-/* overlay text readability */
-.relative.z-10 h1,
-.relative.z-10 p {
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-}
-
-/* ---------- Brands carousel styling helpers ---------- */
+/* Scrollbars subtle styling */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -123,36 +84,23 @@ body {
   scrollbar-width: none;
 }
 
-/* ---------- Reveal on scroll ---------- */
-/* initial state for elements with data-reveal */
+/* Single calm entrance on scroll */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transform: translateY(8px);
+  transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out);
 }
 
-/* when intersection observer adds .reveal */
 .reveal {
   opacity: 1 !important;
   transform: translateY(0) !important;
 }
 
-/* ---------- small layout tweaks ---------- */
-@media (max-width: 640px) {
-  .hero-slide {
-    background-position: center 40%;
-  }
-
-  /* ajustar foco en mobile */
-}
-
-/* ensure images in cards don't overflow */
 img {
   max-width: 100%;
   display: block;
 }
 
-/* ---------- Utility classes for cart ---------- */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -160,26 +108,7 @@ img {
   overflow: hidden;
 }
 
-/* Cart animation for smoother transitions */
-.cart-slide-enter {
-  transform: translateX(100%);
-}
-
-.cart-slide-enter-active {
-  transform: translateX(0%);
-  transition: transform 300ms ease-in-out;
-}
-
-.cart-slide-exit {
-  transform: translateX(0%);
-}
-
-.cart-slide-exit-active {
-  transform: translateX(100%);
-  transition: transform 300ms ease-in-out;
-}
-
-/* ---------- Thank You Modal Animations ---------- */
+/* Modal & popover quiet transitions */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -188,25 +117,22 @@ img {
     opacity: 1;
   }
 }
-.material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  font-display: block; /* oculta el fallback hasta que cargue */
-}
-@keyframes scaleIn {
+
+@keyframes modalRise {
   from {
     opacity: 0;
-    transform: scale(0.9);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0);
   }
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.3s ease-out;
+  animation: fadeIn 180ms var(--ease-out);
 }
 
 .animate-scaleIn {
-  animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: modalRise 240ms var(--ease-out);
 }

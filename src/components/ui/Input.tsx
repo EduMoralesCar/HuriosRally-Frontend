@@ -1,59 +1,59 @@
 import React from "react";
 
-//Propiedades de los inputs
 type InputProps = {
-    label: string;
-    type: string;
-    placeholder?: string;
-    minLength?: number;
-    maxLength?:number;
-    value?: string;
-    inputMode?: 'text' | 'numeric' | 'decimal' | 'tel' | 'search' | 'email' | 'url';
-    pattern?: string;
-    onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-    onKeyPress?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
-    rightIcon?: React.ReactNode;
+  label: string;
+  type: string;
+  placeholder?: string;
+  minLength?: number;
+  maxLength?: number;
+  value?: string;
+  inputMode?: "text" | "numeric" | "decimal" | "tel" | "search" | "email" | "url";
+  pattern?: string;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onKeyPress?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  rightIcon?: React.ReactNode;
 };
-//Función input/componente
-export function Input({ 
-    label, 
-    type, 
-    placeholder,
-    minLength, 
-    maxLength,
-    value, 
-    inputMode, 
-    pattern, 
-    onChange, 
-    onKeyPress,
-    rightIcon 
+
+export function Input({
+  label,
+  type,
+  placeholder,
+  minLength,
+  maxLength,
+  value,
+  inputMode,
+  pattern,
+  onChange,
+  onKeyPress,
+  rightIcon,
 }: InputProps) {
-    //Asignar el id del label al input
-    const id = label.toLowerCase().replace(/\s+/g, '-');
-    return (
-        <div className="flex flex-col">
-            <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">
-                {label}
-            </label>
-            <div className="relative flex items-center">  
-                <input
-                    id={id}
-                    type={type}
-                    value={value}
-                    placeholder={placeholder}
-                    minLength={minLength}
-                    maxLength={maxLength}
-                    inputMode={inputMode}
-                    pattern={pattern}
-                    onChange={onChange}
-                    onKeyPress={onKeyPress}
-                    required
-                    className="w-full border-2 border-gray-300 rounded-lg outline-none px-3 py-2 focus:border-[var(--Primary_5)] focus:ring-2 focus:ring-[var(--Primary_2)] transition-colors duration-200"
-                />
-                {rightIcon && (
-                    <div className="absolute right-2">{rightIcon}</div>
-                )}
-            </div>
-        </div>
-    );
+  const id = label.toLowerCase().replace(/\s+/g, "-");
+  return (
+    <div className="flex flex-col">
+      <label htmlFor={id} className="block text-sm font-medium text-slate-700 mb-1.5">
+        {label}
+      </label>
+      <div className="relative flex items-center">
+        <input
+          id={id}
+          type={type}
+          value={value}
+          placeholder={placeholder}
+          minLength={minLength}
+          maxLength={maxLength}
+          inputMode={inputMode}
+          pattern={pattern}
+          onChange={onChange}
+          onKeyPress={onKeyPress}
+          required
+          className="w-full h-10 bg-white border border-slate-300 rounded-lg outline-none px-3 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E4068] focus:ring-2 focus:ring-[#1E4068]/15 transition-colors duration-150"
+        />
+        {rightIcon && (
+          <div className="absolute right-3 text-slate-500 flex items-center">
+            {rightIcon}
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
