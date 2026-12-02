@@ -14,9 +14,10 @@ import {
   IconArrowRight,
   IconBell,
   IconChevronDown,
-  IconLock,
+  IconDashboard,
   IconLogOut,
   IconMenu,
+  IconMessageSquare,
   IconPackage,
   IconReceipt,
   IconShoppingCart,
@@ -52,6 +53,7 @@ const Navbar: React.FC = () => {
   const location = useLocation();
   const userDropdownRef = useRef<HTMLDivElement>(null);
   const notifDropdownRef = useRef<HTMLDivElement>(null);
+  const catsDropdownRef = useRef<HTMLDivElement>(null);
   const lastTopNotifIdRef = useRef<string | null>(null);
 
   const isAuthenticated = !!getToken();
@@ -114,6 +116,12 @@ const Navbar: React.FC = () => {
       ) {
         setNotifDropdownOpen(false);
       }
+      if (
+        catsDropdownRef.current &&
+        !catsDropdownRef.current.contains(event.target as Node)
+      ) {
+        setCatsOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -123,6 +131,7 @@ const Navbar: React.FC = () => {
     clearToken();
     localStorage.removeItem("huriosRally_cart");
     setUserDropdownOpen(false);
+    setMenuOpen(false);
     navigate("/login");
   };
 
@@ -141,16 +150,16 @@ const Navbar: React.FC = () => {
   const isNavActive = (path: string) => location.pathname === path;
 
   return (
-    <header className="w-full bg-white border-b border-slate-200/80 text-slate-900 sticky top-0 z-50">
+    <header className="w-full bg-[#3B5180] text-white sticky top-0 z-50 border-b border-[#223150]/40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        {/* Marca */}
-        <Link to="/" className="flex items-center gap-3 shrink-0">
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-2.5 shrink-0">
           <img
             src="/assets/imgs/logo.webp"
             alt="Hurios Rally"
-            className="h-9 w-auto"
+            className="h-11 w-auto rounded bg-white/95 p-0.5"
           />
-          <span className="text-base font-semibold text-slate-900 hidden sm:inline">
+          <span className="text-base font-semibold tracking-tight text-white hidden sm:inline">
             Hurios Rally
           </span>
         </Link>
@@ -161,135 +170,132 @@ const Navbar: React.FC = () => {
             to="/"
             className={`transition-colors duration-150 ${
               isNavActive("/")
-                ? "text-[#1E4068]"
-                : "text-slate-600 hover:text-slate-900"
+                ? "text-white underline underline-offset-4"
+                : "text-white/85 hover:text-white"
             }`}
           >
             Inicio
           </Link>
+
           <Link
             to="/products"
             className={`transition-colors duration-150 ${
               isNavActive("/products")
-                ? "text-[#1E4068]"
-                : "text-slate-600 hover:text-slate-900"
+                ? "text-white underline underline-offset-4"
+                : "text-white/85 hover:text-white"
             }`}
           >
-            Catálogo
+            Productos
           </Link>
 
-          <div
-            className="relative"
-            onMouseEnter={() => setCatsOpen(true)}
-            onMouseLeave={() => setCatsOpen(false)}
-          >
+          {/* Dropdown Categorías */}
+          <div className="relative" ref={catsDropdownRef}>
             <button
               type="button"
               onClick={() => setCatsOpen((v) => !v)}
-              className="flex items-center gap-1 text-slate-600 hover:text-slate-900 transition-colors duration-150 cursor-pointer h-9"
               aria-expanded={catsOpen}
+              className="flex items-center gap-1 text-white/85 hover:text-white transition-colors duration-150 cursor-pointer"
             >
-              <span>Categorías</span>
-              <IconChevronDown size={14} className="text-slate-400" />
+              Categorías
+              <IconChevronDown size={15} />
             </button>
 
-            <ul
-              className={`absolute top-full left-0 mt-1 w-52 bg-white text-slate-800 rounded-xl border border-slate-200/80 shadow-lg py-1.5 transition-[transform,opacity] duration-150 ${
-                catsOpen
-                  ? "opacity-100 translate-y-0 visible"
-                  : "opacity-0 -translate-y-1 invisible pointer-events-none"
-              }`}
-              style={{ zIndex: 60 }}
-            >
-              {categories.map((cat) => (
-                <li key={cat.id}>
+            {catsOpen && (
+              <div className="absolute top-full left-0 mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 text-[#0C1424]">
+                {categories.map((cat) => (
                   <Link
+                    key={cat.id}
                     to={`/category/${cat.id}`}
-                    className="block px-4 py-2 text-sm text-slate-700 hover:bg-[#F6F7F9] hover:text-slate-900 transition-colors duration-150"
                     onClick={() => setCatsOpen(false)}
+                    className="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-[#EBF3FA] hover:text-[#27557a] transition-colors duration-150"
                   >
                     {cat.name}
                   </Link>
-                </li>
-              ))}
-            </ul>
+                ))}
+              </div>
+            )}
           </div>
 
           <Link
             to="/about"
             className={`transition-colors duration-150 ${
               isNavActive("/about")
-                ? "text-[#1E4068]"
-                : "text-slate-600 hover:text-slate-900"
+                ? "text-white underline underline-offset-4"
+                : "text-white/85 hover:text-white"
             }`}
           >
             Nosotros
           </Link>
 
-          {isAuthenticated && isAdmin && (
-            <Link
-              to="/admin-profile"
-              className="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 bg-[#F6F7F9] hover:bg-[#EEF1F5] text-slate-900 text-sm font-medium transition-colors duration-150"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#1E4068]" />
-              Panel admin
-            </Link>
+          {isAdmin && (
+            <div className="flex items-center gap-2 ml-2">
+              <Link
+                to="/admin-profile"
+                className="h-8 px-3 rounded-lg bg-white text-[#27557a] font-semibold text-xs hover:bg-[#F3F9FF] inline-flex items-center gap-1.5 transition-colors duration-150"
+              >
+                <IconDashboard size={14} />
+                Dashboard Admin
+              </Link>
+              <Link
+                to="/clasificador-ml"
+                className="h-8 px-3 rounded-lg bg-[#223150] text-white font-medium text-xs hover:bg-[#1e4361] inline-flex items-center gap-1.5 transition-colors duration-150"
+              >
+                <IconMessageSquare size={14} />
+                Clasificador ML
+              </Link>
+            </div>
           )}
         </nav>
 
-        {/* Acciones Derechas */}
-        <div className="flex items-center gap-2">
+        {/* Acciones derecha */}
+        <div className="flex items-center gap-2.5 shrink-0">
           {!isAdmin && (
             <Link
               to="/cart"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-lg border border-slate-200/80 bg-white hover:bg-[#F6F7F9] text-slate-700 hover:text-slate-900 transition-colors duration-150"
-              aria-label={`Carrito de compras (${totalItems} productos)`}
+              className="relative h-9 w-9 rounded-lg hover:bg-white/10 text-white flex items-center justify-center transition-colors duration-150"
+              aria-label={`Carrito (${totalItems} productos)`}
             >
-              <IconShoppingCart size={18} />
+              <IconShoppingCart size={20} />
               {totalItems > 0 && (
-                <span className="font-mono-num text-xs font-medium text-[#1E4068]">
+                <span className="absolute -top-1 -right-1 bg-[#DC2626] text-white font-mono-num text-[10px] font-semibold rounded-full h-5 min-w-5 px-1 flex items-center justify-center">
                   {totalItems > 99 ? "99+" : totalItems}
                 </span>
               )}
             </Link>
           )}
 
-          {/* Campana de Notificaciones */}
+          {/* Campana notificaciones */}
           <div className="relative" ref={notifDropdownRef}>
             <button
               type="button"
-              onClick={() => {
-                setNotifDropdownOpen((v) => !v);
-                setUserDropdownOpen(false);
-              }}
+              onClick={() => setNotifDropdownOpen((v) => !v)}
               aria-label="Notificaciones"
-              title="Notificaciones en tiempo real"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-lg border border-slate-200/80 bg-white hover:bg-[#F6F7F9] text-slate-700 hover:text-slate-900 transition-colors duration-150 cursor-pointer"
+              className="relative h-9 w-9 rounded-lg hover:bg-white/10 text-white flex items-center justify-center transition-colors duration-150 cursor-pointer"
             >
-              <IconBell size={18} />
+              <IconBell size={19} />
               {unreadCount > 0 && (
-                <span className="font-mono-num text-xs font-medium text-[#1E4068]">
+                <span className="absolute -top-1 -right-1 bg-white text-[#27557a] font-mono-num text-[10px] font-semibold rounded-full h-4 min-w-4 px-1 flex items-center justify-center">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
             </button>
 
             {notifDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-lg border border-slate-200/80 overflow-hidden z-50 text-slate-900">
-                <div className="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between bg-[#F6F7F9]">
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden z-50 text-[#0C1424]">
+                <div className="px-4 py-3 border-b border-slate-200 bg-[#F3F9FF] flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-900">
-                      {isAdmin ? "Alertas de gestión" : "Notificaciones"}
-                    </h3>
-                    <p className="font-mono-num text-xs text-slate-500">
-                      Actualización en vivo
+                    <p className="text-sm font-semibold text-[#27557a]">
+                      Notificaciones en vivo
+                    </p>
+                    <p className="font-mono-num text-[11px] text-slate-500">
+                      Actualizaciones de tienda
                     </p>
                   </div>
                   {unreadCount > 0 && (
                     <button
                       type="button"
                       onClick={() => markAllNotificationsAsRead(isAdmin)}
-                      className="text-xs font-medium text-[#1E4068] hover:underline cursor-pointer"
+                      className="text-xs font-medium text-[#27557a] hover:underline cursor-pointer"
                     >
                       Marcar leídas
                     </button>
@@ -298,51 +304,48 @@ const Navbar: React.FC = () => {
 
                 <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
                   {notifications.length === 0 ? (
-                    <div className="p-6 text-center text-sm text-slate-500">
-                      Sin notificaciones pendientes
+                    <div className="p-6 text-center text-xs text-slate-500">
+                      No hay notificaciones recientes
                     </div>
                   ) : (
-                    notifications.slice(0, 15).map((notif) => {
-                      const isUnread = !readIds.has(notif.id);
-                      const title = isAdmin ? notif.titleAdmin : notif.titleClient;
-                      const message = isAdmin
-                        ? notif.messageAdmin
-                        : notif.messageClient;
-
+                    notifications.slice(0, 12).map((n) => {
+                      const isUnread = !readIds.has(n.id);
+                      const title = isAdmin ? n.titleAdmin : n.titleClient;
+                      const message = isAdmin ? n.messageAdmin : n.messageClient;
                       return (
                         <button
-                          key={notif.id}
+                          key={n.id}
                           type="button"
-                          onClick={() => handleNotificationClick(notif)}
-                          className={`w-full text-left px-4 py-3 transition-colors duration-150 flex items-start gap-3 cursor-pointer ${
+                          onClick={() => handleNotificationClick(n)}
+                          className={`w-full text-left px-4 py-3 flex items-start gap-3 transition-colors duration-150 cursor-pointer ${
                             isUnread
-                              ? "bg-[#EDF3FA]/60 hover:bg-[#EDF3FA]"
-                              : "bg-white hover:bg-[#F6F7F9]"
+                              ? "bg-[#EBF3FA]/70 hover:bg-[#EBF3FA]"
+                              : "bg-white hover:bg-[#F3F9FF]"
                           }`}
                         >
-                          <div className="mt-0.5 h-8 w-8 rounded-lg bg-[#EEF1F5] text-slate-600 flex items-center justify-center shrink-0">
-                            {notif.type === "NEW_SALE" ? (
-                              <IconReceipt size={16} />
-                            ) : notif.type === "NEW_REVIEW" ? (
-                              <IconStar size={16} />
+                          <div className="mt-0.5 h-8 w-8 rounded-lg bg-[#E3E8F6] text-[#27557a] flex items-center justify-center shrink-0">
+                            {n.type === "NEW_SALE" ? (
+                              <IconReceipt size={15} />
+                            ) : n.type === "NEW_REVIEW" ? (
+                              <IconStar size={15} />
                             ) : (
-                              <IconPackage size={16} />
+                              <IconPackage size={15} />
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-2">
-                              <p className="text-xs font-semibold text-slate-900 truncate">
+                              <p className="text-xs font-semibold text-[#0C1424] truncate">
                                 {title}
                               </p>
                               {isUnread && (
-                                <span className="w-2 h-2 rounded-full bg-[#1E4068] shrink-0" />
+                                <span className="w-2 h-2 rounded-full bg-[#27557a] shrink-0" />
                               )}
                             </div>
                             <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">
                               {message}
                             </p>
                             <span className="font-mono-num text-[11px] text-slate-400 mt-1 block">
-                              {notif.createdAt}
+                              {n.createdAt}
                             </span>
                           </div>
                         </button>
@@ -354,187 +357,168 @@ const Navbar: React.FC = () => {
             )}
           </div>
 
-          {/* Usuario: Enlace quieto si no ha iniciado sesión, menú si está autenticado */}
-          {!isAuthenticated ? (
-            <div className="hidden sm:flex items-center gap-2">
-              <Link
-                to="/login"
-                className="inline-flex items-center h-9 px-3 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors duration-150"
-              >
-                Iniciar sesión
-              </Link>
-              <Link
-                to="/products"
-                className="inline-flex items-center h-9 px-3.5 rounded-lg text-sm font-medium bg-[#1E4068] hover:bg-[#163152] text-white transition-colors duration-150 active:scale-[0.98]"
-              >
-                Comprar
-              </Link>
-            </div>
-          ) : (
-            <div className="relative" ref={userDropdownRef}>
-              <button
-                type="button"
-                onClick={() => {
-                  setUserDropdownOpen(!userDropdownOpen);
-                  setNotifDropdownOpen(false);
-                }}
-                aria-label="Menú de usuario"
-                className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-slate-200/80 bg-white hover:bg-[#F6F7F9] text-slate-700 hover:text-slate-900 transition-colors duration-150 cursor-pointer"
-              >
-                <IconUser size={18} />
-              </button>
+          {/* Botón circular blanco de usuario */}
+          <div className="relative" ref={userDropdownRef}>
+            <button
+              type="button"
+              onClick={() => setUserDropdownOpen((v) => !v)}
+              aria-label={isAuthenticated ? "Menú de cuenta" : "Iniciar sesión"}
+              className="h-9 w-9 rounded-full bg-white text-[#27557a] hover:bg-[#E3E8F6] flex items-center justify-center transition-colors duration-150 cursor-pointer"
+            >
+              <IconUser size={18} />
+            </button>
 
-              {userDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-slate-200/80 py-1.5 z-50">
-                  <Link
-                    to={isAdmin ? "/admin-profile" : "/user-profile"}
-                    onClick={() => setUserDropdownOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-[#F6F7F9] hover:text-slate-900 transition-colors duration-150"
-                  >
-                    <IconUser size={16} className="text-slate-500" />
-                    <span>{isAdmin ? "Panel administrador" : "Mi perfil"}</span>
-                  </Link>
-
-                  {!isAdmin && (
+            {userDropdownOpen && (
+              <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-[#0C1424]">
+                {isAuthenticated ? (
+                  <>
                     <Link
-                      to="/my-orders"
+                      to={isAdmin ? "/admin-profile" : "/user-profile"}
                       onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-[#F6F7F9] hover:text-slate-900 transition-colors duration-150"
+                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-[#EBF3FA] hover:text-[#27557a]"
                     >
-                      <IconReceipt size={16} className="text-slate-500" />
-                      <span>Mis pedidos</span>
+                      <IconUser size={15} />
+                      {isAdmin ? "Panel Administrador" : "Mi perfil"}
                     </Link>
-                  )}
+                    {!isAdmin && (
+                      <Link
+                        to="/my-orders"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-[#EBF3FA] hover:text-[#27557a]"
+                      >
+                        <IconReceipt size={15} />
+                        Mis pedidos
+                      </Link>
+                    )}
+                    {isAdmin && (
+                      <Link
+                        to="/clasificador-ml"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-[#EBF3FA] hover:text-[#27557a]"
+                      >
+                        <IconMessageSquare size={15} />
+                        Clasificador ML
+                      </Link>
+                    )}
+                    <div className="my-1 border-t border-slate-100" />
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                    >
+                      <IconLogOut size={15} />
+                      Cerrar sesión
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      onClick={() => setUserDropdownOpen(false)}
+                      className="block px-4 py-2 text-xs font-semibold text-[#27557a] hover:bg-[#EBF3FA]"
+                    >
+                      Iniciar sesión
+                    </Link>
+                    <Link
+                      to="/register"
+                      onClick={() => setUserDropdownOpen(false)}
+                      className="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-[#F3F9FF]"
+                    >
+                      Crear cuenta nueva
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
 
-                  <Link
-                    to="/reset-password"
-                    onClick={() => setUserDropdownOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-[#F6F7F9] hover:text-slate-900 transition-colors duration-150"
-                  >
-                    <IconLock size={16} className="text-slate-500" />
-                    <span>Cambiar contraseña</span>
-                  </Link>
-
-                  <hr className="my-1.5 border-slate-200/80" />
-
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="flex items-center gap-2.5 px-4 py-2 text-sm text-[#DC2626] hover:bg-[#FEF2F2] transition-colors duration-150 w-full text-left cursor-pointer"
-                  >
-                    <IconLogOut size={16} />
-                    <span>Cerrar sesión</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Menú Móvil */}
+          {/* Botón móvil */}
           <button
             type="button"
-            className="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg border border-slate-200/80 text-slate-700 hover:bg-[#F6F7F9] cursor-pointer"
             onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Abrir menú"
+            className="lg:hidden h-9 w-9 rounded-lg hover:bg-white/10 text-white flex items-center justify-center cursor-pointer"
+            aria-label="Menú"
           >
-            {menuOpen ? <IconX size={18} /> : <IconMenu size={18} />}
+            {menuOpen ? <IconX size={20} /> : <IconMenu size={20} />}
           </button>
         </div>
       </div>
 
-      {/* Notificación emergente en tiempo real */}
-      {liveToast && (
-        <div className="fixed top-20 right-4 z-50 max-w-sm w-full bg-white text-slate-900 rounded-xl shadow-lg border border-slate-200/80 p-4 flex items-start gap-3">
-          <div className="h-8 w-8 rounded-lg bg-[#EDF3FA] text-[#1E4068] flex items-center justify-center shrink-0">
-            <IconBell size={16} />
-          </div>
-          <div
-            className="flex-1 min-w-0 cursor-pointer"
-            onClick={() => handleNotificationClick(liveToast)}
+      {/* Menú móvil */}
+      {menuOpen && (
+        <div className="lg:hidden bg-[#223150] border-t border-white/10 px-4 py-4 space-y-2 text-sm">
+          <Link
+            to="/"
+            onClick={() => setMenuOpen(false)}
+            className="block py-2 text-white/90 hover:text-white"
           >
-            <p className="text-xs font-semibold text-slate-900 truncate">
+            Inicio
+          </Link>
+          <Link
+            to="/products"
+            onClick={() => setMenuOpen(false)}
+            className="block py-2 text-white/90 hover:text-white"
+          >
+            Productos
+          </Link>
+          <Link
+            to="/about"
+            onClick={() => setMenuOpen(false)}
+            className="block py-2 text-white/90 hover:text-white"
+          >
+            Nosotros
+          </Link>
+          {isAdmin && (
+            <>
+              <Link
+                to="/admin-profile"
+                onClick={() => setMenuOpen(false)}
+                className="block py-2 text-white font-medium"
+              >
+                Dashboard Admin
+              </Link>
+              <Link
+                to="/clasificador-ml"
+                onClick={() => setMenuOpen(false)}
+                className="block py-2 text-white font-medium"
+              >
+                Clasificador ML
+              </Link>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Toast flotante en vivo */}
+      {liveToast && (
+        <div className="fixed bottom-20 right-4 z-50 max-w-sm bg-white border border-slate-200 rounded-xl shadow-lg p-4 text-[#0C1424] flex items-start gap-3">
+          <div className="h-8 w-8 rounded-lg bg-[#EBF3FA] text-[#27557a] flex items-center justify-center shrink-0">
+            <IconBell size={15} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-semibold text-[#0C1424]">
               {isAdmin ? liveToast.titleAdmin : liveToast.titleClient}
             </p>
             <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">
               {isAdmin ? liveToast.messageAdmin : liveToast.messageClient}
             </p>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1E4068] mt-1.5">
-              Ver detalle
+            <button
+              type="button"
+              onClick={() => handleNotificationClick(liveToast)}
+              className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-[#27557a] hover:underline cursor-pointer"
+            >
+              Abrir enlace
               <IconArrowRight size={12} />
-            </span>
+            </button>
           </div>
           <button
             type="button"
             onClick={() => setLiveToast(null)}
-            aria-label="Cerrar aviso"
-            className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+            className="text-slate-400 hover:text-slate-700 cursor-pointer"
+            aria-label="Cerrar alerta"
           >
             <IconX size={14} />
           </button>
-        </div>
-      )}
-
-      {/* Menú Móvil Desplegable */}
-      {menuOpen && (
-        <div className="lg:hidden bg-white border-t border-slate-200/80">
-          <div className="max-w-7xl mx-auto px-4 py-3 space-y-1">
-            <Link
-              to="/"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center h-10 px-3 rounded-lg text-sm font-medium text-slate-700 hover:bg-[#F6F7F9]"
-            >
-              Inicio
-            </Link>
-            <Link
-              to="/products"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center h-10 px-3 rounded-lg text-sm font-medium text-slate-700 hover:bg-[#F6F7F9]"
-            >
-              Catálogo
-            </Link>
-            <details className="px-3 py-2">
-              <summary className="text-sm font-medium text-slate-700 cursor-pointer">
-                Categorías
-              </summary>
-              <ul className="pl-3 mt-2 space-y-1">
-                {categories.map((c) => (
-                  <li key={c.id}>
-                    <Link
-                      to={`/category/${c.id}`}
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-center h-8 text-sm text-slate-600 hover:text-slate-900"
-                    >
-                      {c.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </details>
-            <Link
-              to="/about"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center h-10 px-3 rounded-lg text-sm font-medium text-slate-700 hover:bg-[#F6F7F9]"
-            >
-              Nosotros
-            </Link>
-            <Link
-              to={
-                !isAuthenticated
-                  ? "/login"
-                  : isAdmin
-                    ? "/admin-profile"
-                    : "/user-profile"
-              }
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center h-10 px-3 rounded-lg text-sm font-medium text-[#1E4068] bg-[#EDF3FA]"
-            >
-              {!isAuthenticated
-                ? "Iniciar sesión"
-                : isAdmin
-                  ? "Panel administrador"
-                  : "Mi perfil y pedidos"}
-            </Link>
-          </div>
         </div>
       )}
     </header>

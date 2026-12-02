@@ -3,77 +3,77 @@ import { Link } from "react-router-dom";
 
 const Footer: React.FC = () => {
   return (
-    <footer className="bg-white border-t border-slate-200/80 text-slate-600 mt-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div>
-          <div className="flex items-center gap-3 mb-3">
-            <img src="/assets/imgs/logo.webp" alt="Hurios Rally" className="h-8 w-auto" />
-            <span className="text-base font-semibold text-slate-900">
+    <footer className="bg-[#3B5180] text-white mt-auto border-t border-[#223150]/40">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="space-y-3">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/assets/imgs/logo.webp"
+              alt="Hurios Rally"
+              className="h-10 w-auto rounded bg-white/95 p-0.5"
+            />
+            <span className="text-base font-semibold tracking-tight text-white">
               Hurios Rally E.I.R.L.
             </span>
           </div>
-          <p className="text-sm text-slate-600 leading-relaxed max-w-xs">
-            Repuestos y accesorios para mototaxis Bajaj Torito, TVS King y motocicletas lineales en Lima Norte.
+          <p className="text-xs text-white/80 leading-relaxed max-w-xs">
+            Repuestos y accesorios originales para Bajaj Torito, TVS King y motos
+            lineales en Lima Norte.
           </p>
-          <p className="font-mono-num text-xs text-slate-500 mt-3">
-            RUC 20492248933 · Av. 22 de Agosto 1012, Comas
-          </p>
+          <p className="font-mono-num text-xs text-white/75">RUC 20492248933</p>
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-slate-900 mb-3">Catálogo</h3>
-          <ul className="space-y-2 text-sm">
+          <h3 className="text-sm font-semibold text-white mb-3">Navegación</h3>
+          <ul className="space-y-2 text-xs">
             <li>
-              <Link to="/" className="text-slate-600 hover:text-slate-900 transition-colors duration-150">
+              <Link to="/" className="text-white/80 hover:text-white hover:underline">
                 Inicio
               </Link>
             </li>
             <li>
-              <Link to="/products" className="text-slate-600 hover:text-slate-900 transition-colors duration-150">
-                Todos los repuestos
+              <Link
+                to="/products"
+                className="text-white/80 hover:text-white hover:underline"
+              >
+                Catálogo de productos
               </Link>
             </li>
             <li>
-              <Link to="/about" className="text-slate-600 hover:text-slate-900 transition-colors duration-150">
+              <Link
+                to="/about"
+                className="text-white/80 hover:text-white hover:underline"
+              >
                 Sobre nosotros
               </Link>
             </li>
             <li>
-              <Link to="/login" className="text-slate-600 hover:text-slate-900 transition-colors duration-150">
-                Acceder a mi cuenta
+              <Link
+                to="/cart"
+                className="text-white/80 hover:text-white hover:underline"
+              >
+                Carrito de compras
               </Link>
             </li>
           </ul>
         </div>
 
-        <div>
-          <h3 className="text-sm font-semibold text-slate-900 mb-3">Atención</h3>
-          <ul className="space-y-2 text-sm text-slate-600">
-            <li className="font-mono-num">
-              WhatsApp:{" "}
-              <a
-                href="https://wa.me/51937395986"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#1E4068] hover:underline"
-              >
-                +51 937 395 986
-              </a>
-            </li>
-            <li>Tienda física: Lun a Sáb 08:00 - 18:00</li>
-            <li>Asistente automatizado: 24 horas</li>
-            <li>Correo: contacto@hurios.com</li>
-          </ul>
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-white mb-3">Contacto</h3>
+          <p className="text-xs text-white/85">
+            Av. 22 de Agosto 1012, Comas, Lima
+          </p>
+          <p className="font-mono-num text-xs text-white/85">
+            WhatsApp: +51 937 395 986
+          </p>
+          <p className="text-xs text-white/85">
+            Correo: contacto@huriosrally.com
+          </p>
         </div>
       </div>
 
-      <div className="border-t border-slate-200/80 bg-[#F6F7F9]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>
-            © {new Date().getFullYear()} Hurios Rally E.I.R.L. Todos los derechos reservados
-          </span>
-          <span className="font-mono-num">Comas, Lima · Perú</span>
-        </div>
+      <div className="border-t border-white/15 py-4 text-center text-xs text-white/75">
+        © {new Date().getFullYear()} Hurios Rally E.I.R.L. Todos los derechos reservados.
       </div>
     </footer>
   );
