@@ -1,20 +1,28 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import { getMyOrders, getSaleById, type PaymentSale } from "../api/payments";
 import { submitProductReview } from "../api/realtimeSync";
+import { getUserProfile } from "../api/user";
 import { getToken } from "../utils/token";
+import { IconCheck, IconPackage, IconStar } from "../components/ui/Icons";
 
 function formatCurrency(value: number) {
-  return `S/ ${value.toFixed(2)}`;
+  return `S/ ${Number(value || 0).toFixed(2)}`;
 }
 
 function formatDate(value: string) {
-  return new Date(value).toLocaleString("es-PE");
+  return new Date(value).toLocaleString("es-PE", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
-function getDisplayDocumentType(documentType: string) {
+function getDisplayDocumentType(documentType?: string) {
   return documentType?.toLowerCase() === "dni" ? "Boleta" : "Factura";
 }
 
@@ -22,14 +30,14 @@ export function MyOrders() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState<PaymentSale[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<PaymentSale | null>(null);
+  const [reviewerName, setReviewerName] = useState("Cliente Verificado");
   const [loading, setLoading] = useState(true);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Estado para valorar producto comprado
   const [reviewingItemId, setReviewingItemId] = useState<number | null>(null);
   const [ratingValue, setRatingValue] = useState<number>(5);
-  const [commentValue, setCommentValue] = useState<string>("");
+  const [commentText, setCommentText] = useState<string>("");
   const [submittingReview, setSubmittingReview] = useState<boolean>(false);
   const [reviewedItemIds, setReviewedItemIds] = useState<Record<number, boolean>>({});
 
@@ -38,6 +46,12 @@ export function MyOrders() {
       navigate("/login");
       return;
     }
+
+    getUserProfile()
+      .then((profile) => {
+        if (profile.fullName?.trim()) setReviewerName(profile.fullName.trim());
+      })
+      .catch(() => {});
 
     void loadOrders();
   }, [navigate]);
@@ -48,12 +62,8 @@ export function MyOrders() {
       setError(null);
       const data = await getMyOrders();
       setOrders(data);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Error al cargar los pedidos");
-      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error al cargar pedidos");
     } finally {
       setLoading(false);
     }
@@ -62,231 +72,259 @@ export function MyOrders() {
   const sortedOrders = useMemo(
     () =>
       [...orders].sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       ),
-    [orders]
+    [orders],
   );
 
   const openOrder = async (orderId: number) => {
     try {
       setDetailsLoading(true);
       setError(null);
+      setReviewingItemId(null);
       const sale = await getSaleById(orderId);
       setSelectedOrder(sale);
-      setReviewingItemId(null);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Error al obtener el detalle del pedido");
-      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Error al obtener detalle del pedido",
+      );
     } finally {
       setDetailsLoading(false);
     }
   };
 
-  const handleSendOrderReview = async (
+  const handleSendProductReview = async (
     itemId: number,
     productId: number,
     productName: string,
-    customerName: string
   ) => {
-    if (!commentValue.trim()) return;
-    setSubmittingReview(true);
+    if (!commentText.trim()) return;
     try {
+      setSubmittingReview(true);
       await submitProductReview({
         productId,
         productName,
-        userName: customerName || "Cliente Verificado",
+        userName: reviewerName,
         rating: ratingValue,
-        comment: commentValue.trim(),
+        comment: commentText.trim(),
         verifiedPurchase: true,
       });
       setReviewedItemIds((prev) => ({ ...prev, [itemId]: true }));
       setReviewingItemId(null);
-      setCommentValue("");
+      setCommentText("");
       setRatingValue(5);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "No se pudo publicar la valoración",
+      );
     } finally {
       setSubmittingReview(false);
     }
   };
 
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-[#F6F7F9]">
       <Navbar />
-      <main className="min-h-screen bg-[var(--Primary_0)] py-8">
-        <div className="max-w-5xl mx-auto px-4">
-          <div className="flex items-center justify-between mb-6">
+
+      <main className="flex-1">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="pb-6 border-b border-slate-200/80 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Mis Pedidos</h1>
-              <p className="text-gray-600 mt-1">
-                Revisa tus compras, su estado y valora los productos adquiridos.
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+                Mis pedidos
+              </h1>
+              <p className="text-sm text-slate-600 mt-1">
+                Consulta tus comprobantes emitidos y valora los repuestos recibidos
               </p>
             </div>
             <button
-              onClick={() => navigate("/user-profile")}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors cursor-pointer"
+              type="button"
+              onClick={loadOrders}
+              className="h-9 px-3.5 rounded-lg bg-white border border-slate-200 hover:bg-[#EEF1F5] text-xs font-medium text-slate-700 self-start sm:self-auto cursor-pointer"
             >
-              Regresar
+              Actualizar historial
             </button>
           </div>
 
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
+            <div className="mb-6 bg-[#FEF2F2] border border-red-200 rounded-xl p-4 text-sm text-[#DC2626]">
               {error}
             </div>
           )}
 
           {loading ? (
-            <div className="bg-white rounded-lg shadow-md p-8 text-center">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--Primary_5)]"></div>
-              <p className="mt-4 text-gray-600">Cargando pedidos...</p>
+            <div className="bg-white border border-slate-200/80 rounded-xl p-8 text-sm text-slate-500">
+              Cargando historial de pedidos...
             </div>
           ) : sortedOrders.length === 0 ? (
-            <div className="bg-white rounded-lg shadow-md p-8 text-center">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">Aún no tienes pedidos</h2>
-              <p className="text-gray-600 mb-4">Cuando realices una compra, la verás aquí.</p>
-              <button
-                onClick={() => navigate("/products")}
-                className="px-5 py-3 bg-[var(--Primary_5)] text-white rounded-md hover:bg-[#1e4a6f] transition-colors cursor-pointer"
-              >
-                Ver productos
-              </button>
-            </div>
-          ) : (
-            <div className="grid gap-4">
-              {sortedOrders.map((order) => (
-                <article
-                  key={order.id}
-                  className="bg-white rounded-lg shadow-md p-5 border border-gray-100"
-                >
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div>
-                      <p className="text-sm text-gray-500">Pedido #{order.id}</p>
-                      <h2 className="text-xl font-semibold text-gray-900">
-                        {getDisplayDocumentType(order.documentType)} - {order.status}
-                      </h2>
-                      <p className="text-sm text-gray-600 mt-1">
-                        Fecha: {formatDate(order.createdAt)}
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        Método de pago: {order.paymentMethod}
-                      </p>
-                    </div>
-
-                    <div className="text-left md:text-right">
-                      <p className="text-sm text-gray-500">Total pagado</p>
-                      <p className="text-2xl font-bold text-[var(--Primary_5)]">
-                        {formatCurrency(order.total)}
-                      </p>
-                      <button
-                        onClick={() => void openOrder(order.id)}
-                        className="mt-3 px-4 py-2 bg-[var(--Primary_5)] cursor-pointer text-white rounded-md hover:bg-[#1e4a6f] transition-colors text-sm font-medium"
-                      >
-                        Ver detalle y valorar productos
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </div>
-      </main>
-
-      {selectedOrder && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-3xl bg-white rounded-xl shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b">
-              <div>
-                <h3 className="text-xl font-semibold text-gray-900">
-                  Detalle del pedido #{selectedOrder.id}
-                </h3>
-                <p className="text-sm text-gray-500">
-                  {getDisplayDocumentType(selectedOrder.documentType)} - {selectedOrder.status}
+            <div className="bg-white border border-slate-200/80 rounded-xl p-10 text-center max-w-lg mx-auto space-y-4">
+              <div className="w-12 h-12 rounded-full bg-[#EEF1F5] text-slate-500 flex items-center justify-center mx-auto">
+                <IconPackage size={22} />
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Aún no registras pedidos
+                </h2>
+                <p className="text-sm text-slate-600">
+                  Cuando completes una compra verás aquí tu comprobante y estado.
                 </p>
               </div>
-              <button
-                onClick={() => setSelectedOrder(null)}
-                className="text-gray-500 hover:text-gray-700 text-xl cursor-pointer"
+              <Link
+                to="/products"
+                className="inline-flex items-center justify-center h-10 px-5 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-sm font-medium"
               >
-                ×
-              </button>
+                Explorar catálogo
+              </Link>
             </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Lista de pedidos */}
+              <div className="lg:col-span-5 space-y-3">
+                {sortedOrders.map((order) => {
+                  const selected = selectedOrder?.id === order.id;
+                  return (
+                    <div
+                      key={order.id}
+                      onClick={() => void openOrder(order.id)}
+                      className={`bg-white border rounded-xl p-4 cursor-pointer transition-colors duration-150 ${
+                        selected
+                          ? "border-[#1E4068] ring-2 ring-[#1E4068]/15"
+                          : "border-slate-200/80 hover:border-slate-300"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="font-mono-num text-xs font-medium text-[#1E4068]">
+                            Pedido #{order.id}
+                          </span>
+                          <p className="text-sm font-semibold text-slate-900 mt-0.5">
+                            {getDisplayDocumentType(order.documentType)} ·{" "}
+                            {order.status || "Pagado"}
+                          </p>
+                        </div>
+                        <span className="font-mono-num text-base font-semibold text-slate-900">
+                          {formatCurrency(order.total)}
+                        </span>
+                      </div>
 
-            <div className="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
-              {detailsLoading ? (
-                <p className="text-gray-600">Cargando detalle...</p>
-              ) : (
-                <>
-                  <section className="grid sm:grid-cols-2 gap-4 text-sm">
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-gray-500">Cliente</p>
-                      <p className="font-medium text-gray-900">{selectedOrder.fullName}</p>
-                      <p className="text-gray-600">{selectedOrder.phone}</p>
+                      <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <span className="font-mono-num">
+                          {formatDate(order.createdAt)}
+                        </span>
+                        <span>{order.paymentMethod}</span>
+                      </div>
                     </div>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-gray-500">Entrega</p>
-                      <p className="font-medium text-gray-900">{selectedOrder.deliveryMethod}</p>
-                      <p className="text-gray-600">
-                        {selectedOrder.deliveryAddress || "Sin dirección registrada"}
-                      </p>
-                    </div>
-                  </section>
+                  );
+                })}
+              </div>
 
-                  <section>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-3">
-                      Productos adquiridos
-                    </h4>
+              {/* Detalle seleccionado */}
+              <div className="lg:col-span-7 bg-white border border-slate-200/80 rounded-xl p-6">
+                {detailsLoading ? (
+                  <p className="text-sm text-slate-500">
+                    Cargando detalle del pedido...
+                  </p>
+                ) : !selectedOrder ? (
+                  <div className="py-12 text-center text-sm text-slate-500">
+                    Selecciona un pedido de la izquierda para ver los repuestos y dejar tu valoración.
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                      <div>
+                        <span className="font-mono-num text-xs font-medium text-[#1E4068]">
+                          Pedido #{selectedOrder.id}
+                        </span>
+                        <h2 className="text-lg font-semibold text-slate-900 mt-0.5">
+                          {getDisplayDocumentType(selectedOrder.documentType)} ·{" "}
+                          {selectedOrder.status}
+                        </h2>
+                      </div>
+                      <span className="font-mono-num text-xs text-slate-500">
+                        {formatDate(selectedOrder.createdAt)}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#F6F7F9] border border-slate-200/80 rounded-xl p-4 text-xs">
+                      <div className="space-y-1">
+                        <span className="text-slate-500">Titular y contacto</span>
+                        <p className="text-sm font-medium text-slate-900">
+                          {selectedOrder.fullName}
+                        </p>
+                        <p className="font-mono-num text-slate-600">
+                          {selectedOrder.phone}
+                        </p>
+                      </div>
+                      <div className="space-y-1">
+                        <span className="text-slate-500">Entrega y dirección</span>
+                        <p className="text-sm font-medium text-slate-900">
+                          {selectedOrder.deliveryMethod === "pickup"
+                            ? "Retiro en tienda Comas"
+                            : "Entrega a domicilio"}
+                        </p>
+                        <p className="text-slate-600">
+                          {selectedOrder.deliveryAddress ||
+                            "Av. 22 de Agosto 1012, Comas"}
+                        </p>
+                      </div>
+                    </div>
+
                     <div className="space-y-3">
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        Repuestos incluidos
+                      </h3>
                       {(selectedOrder.items || []).map((item) => {
                         const prodId = item.product?.id || item.id;
-                        const prodName = item.product?.name || `Producto #${prodId}`;
+                        const prodName =
+                          item.product?.name || `Repuesto #${prodId}`;
                         const isReviewing = reviewingItemId === item.id;
                         const alreadyReviewed = reviewedItemIds[item.id];
 
                         return (
                           <div
                             key={item.id}
-                            className="border border-gray-200 rounded-lg p-4 bg-white"
+                            className="border border-slate-200/80 rounded-xl p-4 space-y-3"
                           >
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="flex items-start justify-between gap-4">
                               <div>
-                                <p className="font-semibold text-gray-900">{prodName}</p>
-                                <p className="text-sm text-gray-600">
-                                  {item.quantity} x {formatCurrency(item.unitPrice)}
+                                <p className="text-sm font-semibold text-slate-900">
+                                  {prodName}
+                                </p>
+                                <p className="font-mono-num text-xs text-slate-500 mt-0.5">
+                                  {item.quantity} ×{" "}
+                                  {formatCurrency(item.unitPrice)}
                                 </p>
                               </div>
-                              <div className="flex items-center gap-3">
-                                <p className="font-bold text-gray-900">
+                              <div className="text-right">
+                                <p className="font-mono-num text-sm font-semibold text-slate-900">
                                   {formatCurrency(item.subtotal)}
                                 </p>
-                                {alreadyReviewed ? (
-                                  <span className="text-xs font-semibold bg-green-50 text-green-700 border border-green-200 px-2.5 py-1 rounded">
-                                    ¡Valoración enviada!
-                                  </span>
-                                ) : (
+                                {!alreadyReviewed ? (
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      setReviewingItemId(isReviewing ? null : item.id);
-                                      setRatingValue(5);
-                                      setCommentValue("");
-                                    }}
-                                    className="px-3 py-1.5 text-xs font-semibold rounded border border-[var(--Primary_5)] text-[var(--Primary_5)] hover:bg-[var(--Primary_5)] hover:text-white transition-colors cursor-pointer"
+                                    onClick={() =>
+                                      setReviewingItemId(
+                                        isReviewing ? null : item.id,
+                                      )
+                                    }
+                                    className="text-xs font-medium text-[#1E4068] hover:underline mt-1 cursor-pointer"
                                   >
-                                    {isReviewing ? "Cancelar" : "Valorar producto ★"}
+                                    {isReviewing
+                                      ? "Cancelar"
+                                      : "Valorar repuesto"}
                                   </button>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[#15803D] mt-1">
+                                    <IconCheck size={12} />
+                                    Valoración enviada
+                                  </span>
                                 )}
                               </div>
                             </div>
 
                             {isReviewing && (
-                              <div className="mt-4 pt-3 border-t border-gray-100 bg-gray-50 p-3.5 rounded-lg space-y-3">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-xs font-semibold text-gray-700">
-                                    Calificación:
-                                  </span>
+                              <div className="bg-[#F6F7F9] border border-slate-200/80 rounded-lg p-3.5 space-y-3">
+                                <div className="flex items-center gap-1">
                                   {[1, 2, 3, 4, 5].map((star) => (
                                     <button
                                       key={star}
@@ -294,78 +332,85 @@ export function MyOrders() {
                                       onClick={() => setRatingValue(star)}
                                       className="p-0.5 cursor-pointer"
                                     >
-                                      <svg
-                                        width={20}
-                                        height={20}
-                                        viewBox="0 0 24 24"
-                                        fill={star <= ratingValue ? "#f59e0b" : "none"}
-                                        stroke={star <= ratingValue ? "#f59e0b" : "#94a3b8"}
-                                        strokeWidth={2}
-                                      >
-                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                      </svg>
+                                      <IconStar
+                                        size={16}
+                                        filled={star <= ratingValue}
+                                        className={
+                                          star <= ratingValue
+                                            ? "text-[#D97706]"
+                                            : "text-slate-300"
+                                        }
+                                      />
                                     </button>
                                   ))}
-                                  <span className="text-xs font-bold text-amber-600">
-                                    {ratingValue} de 5 ★
-                                  </span>
                                 </div>
-
                                 <textarea
                                   rows={2}
-                                  value={commentValue}
-                                  onChange={(e) => setCommentValue(e.target.value)}
-                                  placeholder={`Escribe tu opinión sobre ${prodName}...`}
-                                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[var(--Primary_5)]"
+                                  value={commentText}
+                                  onChange={(e) =>
+                                    setCommentText(e.target.value)
+                                  }
+                                  placeholder="Describe calidad y compatibilidad"
+                                  className="w-full rounded-lg bg-white border border-slate-300 p-2 text-xs text-slate-900 outline-none focus:border-[#1E4068]"
                                 />
-
-                                <div className="flex justify-end">
-                                  <button
-                                    type="button"
-                                    disabled={submittingReview || !commentValue.trim()}
-                                    onClick={() =>
-                                      void handleSendOrderReview(
-                                        item.id,
-                                        prodId,
-                                        prodName,
-                                        selectedOrder.fullName
-                                      )
-                                    }
-                                    className="px-4 py-1.5 bg-[var(--Primary_5)] text-white text-xs font-semibold rounded-md hover:bg-[#1e4a6f] disabled:opacity-50 cursor-pointer"
-                                  >
-                                    {submittingReview ? "Publicando..." : "Publicar comentario"}
-                                  </button>
-                                </div>
+                                <button
+                                  type="button"
+                                  disabled={
+                                    submittingReview || !commentText.trim()
+                                  }
+                                  onClick={() =>
+                                    void handleSendProductReview(
+                                      item.id,
+                                      prodId,
+                                      prodName,
+                                    )
+                                  }
+                                  className="h-8 px-4 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
+                                >
+                                  {submittingReview
+                                    ? "Publicando..."
+                                    : "Publicar opinión"}
+                                </button>
                               </div>
                             )}
                           </div>
                         );
                       })}
                     </div>
-                  </section>
 
-                  <section className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex justify-between text-sm mb-2">
-                      <span className="text-gray-600">Subtotal</span>
-                      <span>{formatCurrency(selectedOrder.subtotal)}</span>
+                    <div className="border-t border-slate-200 pt-4 space-y-1.5 text-sm">
+                      <div className="flex justify-between text-slate-600">
+                        <span>Subtotal</span>
+                        <span className="font-mono-num">
+                          {formatCurrency(selectedOrder.subtotal)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-slate-600">
+                        <span>Envío</span>
+                        <span className="font-mono-num">
+                          {selectedOrder.shippingCost === 0
+                            ? "Gratis"
+                            : formatCurrency(selectedOrder.shippingCost)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between font-semibold text-slate-900 pt-2 border-t border-slate-100">
+                        <span>Total pagado</span>
+                        <span className="font-mono-num text-base text-[#1E4068]">
+                          {formatCurrency(selectedOrder.total)}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex justify-between text-sm mb-2">
-                      <span className="text-gray-600">Envío</span>
-                      <span>{formatCurrency(selectedOrder.shippingCost)}</span>
-                    </div>
-                    <div className="flex justify-between text-lg font-semibold pt-2 border-t">
-                      <span>Total</span>
-                      <span>{formatCurrency(selectedOrder.total)}</span>
-                    </div>
-                  </section>
-                </>
-              )}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
-      )}
+      </main>
 
       <Footer />
-    </>
+    </div>
   );
 }
+
+export default MyOrders;

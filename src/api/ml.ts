@@ -342,7 +342,7 @@ export async function clasificarConsultaML(
             ...data,
             timestamp_primer_mensaje: data.timestamp_primer_mensaje || fechaStr,
             version_modelo: data.version_modelo || "v2.1.0-PROY-20261124",
-            hash_modelo: data.hash_modelo || "dd4330893381",
+            hash_modelo: data.hash_modelo || "3e43fb2482f6",
             umbral_aplicado: data.umbral_aplicado || umbralDecision,
             modo_operacion: data.modo_operacion || "INFERENCIA_ML_NORMAL",
             monto_potencial_soles: montoPot,
@@ -408,7 +408,7 @@ export async function clasificarConsultaML(
       es_fuera_horario: fueraHorario,
       requiere_derivacion_humana: true,
       version_modelo: "v2.1.0-PROY-20261124 (Fallback Regla Manual)",
-      hash_modelo: "dd4330893381",
+      hash_modelo: "3e43fb2482f6",
       umbral_aplicado: umbralDecision,
       modo_operacion: "DEGRADACION_CONTROLADA_FALLBACK",
       monto_potencial_soles: 185.0,
@@ -514,7 +514,7 @@ export async function clasificarConsultaML(
     es_fuera_horario: fueraHorario,
     requiere_derivacion_humana,
     version_modelo: "v2.1.0-PROY-20261124",
-    hash_modelo: "dd4330893381",
+    hash_modelo: "3e43fb2482f6",
     umbral_aplicado: umbralDecision,
     modo_operacion: requiere_derivacion_humana
       ? "ESCALAMIENTO_POR_UMBRAL_BAJO"

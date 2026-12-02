@@ -1,134 +1,180 @@
-﻿import Footer from "../components/layout/Footer"
-import Navbar from "../components/layout/Navbar"
-import useReveal from "../hooks/useReveal"
+﻿import Navbar from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import useReveal from "../hooks/useReveal";
+import { IconClock, IconShield, IconTruck } from "../components/ui/Icons";
 
 export function About() {
-    // Inicializar observer para animaciones de scroll
-    useReveal();
-    
-    return (
-        <>
-        <div className="min-h-screen flex flex-col">
-            <Navbar />
-            
-            <main className="flex-grow">
-                <div className="max-w-7xl mx-auto px-4 py-10">
-                    {/* Título principal */}
-                    <div data-reveal className="opacity-0 transform translate-y-6 mb-8 text-center">
-                        <h1 className="text-3xl md:text-4xl font-bold mb-4">Sobre Nosotros</h1>
-                        <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-                            Conoce más sobre Hurios Rally, tu tienda de confianza para repuestos y accesorios de motocicletas
-                        </p>
-                    </div>
-                    
-                    {/* Hero Image */}
-                    <div data-reveal className="w-full opacity-0 transform translate-y-6 mb-12">
-                        <img 
-                            src="/assets/imgs/banner3.jpg" 
-                            alt="Hurios Rally - Repuestos de motocicletas" 
-                            className="w-full h-64 md:h-80 lg:h-96 object-cover rounded-lg shadow-lg" 
-                        />
-                    </div>
-                    
-                    {/* Introducción */}
-                    <div data-reveal className="opacity-0 transform translate-y-6 mb-16">
-                        <div className="text-center max-w-4xl mx-auto">
-                            <p className="text-lg text-gray-700 leading-relaxed mb-6">
-                                En <strong>Hurios Rally</strong> nos especializamos en ofrecer repuestos y accesorios de alta calidad 
-                                para motocicletas de todas las marcas. Con años de experiencia en el sector, nos hemos consolidado 
-                                como la tienda de confianza para motociclistas que buscan calidad y garantía.
-                            </p>
-                            <p className="text-lg text-gray-700 leading-relaxed">
-                                Nuestro compromiso es brindar productos originales y de primera calidad, acompañados de un 
-                                servicio al cliente excepcional que garantiza la satisfacción de nuestros usuarios.
-                            </p>
-                        </div>
-                    </div>
+  useReveal();
 
-                    {/* Secciones Estandarizadas (Todo centrado y en una columna) */}
-                    <div className="w-full space-y-16 md:space-y-24 max-w-4xl mx-auto">
-                        
-                        {/* Nuestra Misión */}
-                        <section data-reveal className="opacity-0 transform translate-y-6 text-center">
-                            <div className="mb-6">
-                                <img 
-                                    src="/assets/imgs/banner3.jpg" 
-                                    alt="Nuestra misión en Hurios Rally"
-                                    className="w-full h-64 md:h-80 object-cover rounded-lg shadow-md mx-auto"
-                                />
-                            </div>
-                            <h2 className="text-2xl md:text-3xl font-bold mb-4 text-gray-800">Nuestra Misión</h2>
-                            <p className="text-gray-700 leading-relaxed mb-4">
-                                Proveer a los motociclistas repuestos y accesorios de la más alta calidad, 
-                                garantizando seguridad, rendimiento y durabilidad en cada uno de nuestros productos.
-                            </p>
-                            <p className="text-gray-700 leading-relaxed">
-                                Nos enfocamos en mantener un inventario completo de las mejores marcas del mercado, 
-                                asegurando que nuestros clientes encuentren exactamente lo que necesitan para 
-                                mantener sus motocicletas en óptimas condiciones.
-                            </p>
-                        </section>
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F6F7F9]">
+      <Navbar />
 
-                        {/* Nuestra Experiencia */}
-                        <section data-reveal className="opacity-0 transform translate-y-6 text-center">
-                            <div className="mb-6">
-                                <img 
-                                    src="/assets/imgs/banner3.jpg" 
-                                    alt="Experiencia en repuestos de motocicletas"
-                                    className="w-full h-64 md:h-80 object-cover rounded-lg shadow-md mx-auto"
-                                />
-                            </div>
-                            <h2 className="text-2xl md:text-3xl font-bold mb-4 text-gray-800">Nuestra Experiencia</h2>
-                            <p className="text-gray-700 leading-relaxed mb-4">
-                                Con más de una decada en el mercado de repuestos para motocicletas, hemos construido 
-                                una sólida reputación basada en la confianza, calidad y servicio excepcional.
-                            </p>
-                            <p className="text-gray-700 leading-relaxed">
-                                Nuestro equipo de expertos conoce a fondo cada producto que ofrecemos, 
-                                lo que nos permite brindar asesoría especializada y garantizar que cada 
-                                cliente obtenga el repuesto correcto para su motocicleta.
-                            </p>
-                        </section>
+      <main className="flex-1">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+          {/* Encabezado */}
+          <section data-reveal className="max-w-3xl space-y-3">
+            <span className="font-mono-num text-xs font-medium text-[#1E4068]">
+              Hurios Rally E.I.R.L. · RUC 20492248933
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900">
+              Repuestos técnicos para mototaxis y motocicletas en Comas
+            </h1>
+            <p className="text-base text-slate-600 leading-relaxed">
+              Abastecemos a conductores, propietarios de flotas y talleres mecánicos en Lima Norte
+              con piezas originales y compatibles para Bajaj Torito, TVS King y modelos urbanos.
+            </p>
+          </section>
 
-                        {/* Compromiso con la Calidad */}
-                        <section data-reveal className="opacity-0 transform translate-y-6 pb-10">
-                            <h2 className="text-2xl md:text-3xl font-bold mb-10 text-gray-800 text-center">Nuestro Compromiso</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                                <div className="text-center">
-                                    <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
-                                        <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                    </div>
-                                    <h3 className="text-xl font-semibold mb-2">Calidad Garantizada</h3>
-                                    <p className="text-gray-600">Todos nuestros productos pasan rigurosos controles de calidad</p>
-                                </div>
-                                <div className="text-center">
-                                    <div className="w-16 h-16 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
-                                        <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                        </svg>
-                                    </div>
-                                    <h3 className="text-xl font-semibold mb-2">Entrega Rapida</h3>
-                                    <p className="text-gray-600">Envíos rápidos y seguros a todo el país</p>
-                                </div>
-                                <div className="text-center">
-                                    <div className="w-16 h-16 mx-auto mb-4 bg-purple-100 rounded-full flex items-center justify-center">
-                                        <svg className="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M12 2.25a9.75 9.75 0 1 0 0 19.5 9.75 9.75 0 0 0 0-19.5Z" />
-                                        </svg>
-                                    </div>
-                                    <h3 className="text-xl font-semibold mb-2">Soporte Técnico</h3>
-                                    <p className="text-gray-600">Asesoría especializada antes y después de la compra</p>
-                                </div>
-                            </div>
-                        </section>
-                    </div>
+          {/* Fotografía principal + Ficha de operación */}
+          <section data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-8 bg-white border border-slate-200/80 rounded-xl p-2">
+              <img
+                src="/assets/imgs/banner1.jpg"
+                alt="Almacén de repuestos Hurios Rally en Comas"
+                className="w-full h-64 sm:h-80 object-cover rounded-lg"
+              />
+            </div>
+
+            <div className="lg:col-span-4 bg-white border border-slate-200/80 rounded-xl p-6 flex flex-col justify-between space-y-4">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900 mb-3">
+                  Punto de atención directa
+                </h2>
+                <dl className="space-y-3 text-sm">
+                  <div className="border-b border-slate-100 pb-2">
+                    <dt className="text-xs text-slate-500">Dirección</dt>
+                    <dd className="font-medium text-slate-900">
+                      Av. 22 de Agosto 1012, Comas, Lima
+                    </dd>
+                  </div>
+                  <div className="border-b border-slate-100 pb-2">
+                    <dt className="text-xs text-slate-500">WhatsApp técnico 24/7</dt>
+                    <dd className="font-mono-num font-medium text-[#1E4068]">
+                      +51 937 395 986
+                    </dd>
+                  </div>
+                  <div className="border-b border-slate-100 pb-2">
+                    <dt className="text-xs text-slate-500">Horario en tienda</dt>
+                    <dd className="font-mono-num font-medium text-slate-900">
+                      Lun - Sáb · 08:30 a 19:00
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-slate-500">Comprobantes electrónicos</dt>
+                    <dd className="font-medium text-slate-900">
+                      Boleta y Factura SUNAT al instante
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </section>
+
+          {/* Misión */}
+          <section data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-6 bg-white border border-slate-200/80 rounded-xl p-2">
+              <img
+                src="/assets/imgs/presentacion.webp"
+                alt="Exhibición de piezas y repuestos Hurios Rally"
+                className="w-full h-64 sm:h-72 object-cover rounded-lg"
+              />
+            </div>
+            <div className="lg:col-span-6 space-y-4">
+              <span className="font-mono-num text-xs font-medium text-[#1E4068]">
+                Nuestra misión
+              </span>
+              <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+                Reducir tiempos de parada en ruta
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Cada día sin operar representa ingresos perdidos para el conductor de mototaxi.
+                Por ello mantenemos inventario clasificado por sistema y año de fabricación,
+                evitando devoluciones por incompatibilidad.
+              </p>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Nuestra plataforma conecta el catálogo web con atención automatizada por WhatsApp
+                fuera de horario para reservar piezas antes de llegar al taller.
+              </p>
+            </div>
+          </section>
+
+          {/* Experiencia */}
+          <section data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-6 lg:order-2 bg-white border border-slate-200/80 rounded-xl p-2">
+              <img
+                src="/assets/imgs/ventas_imagen.webp"
+                alt="Atención y despacho de repuestos en Hurios Rally"
+                className="w-full h-64 sm:h-72 object-cover rounded-lg"
+              />
+            </div>
+            <div className="lg:col-span-6 lg:order-1 space-y-4">
+              <span className="font-mono-num text-xs font-medium text-[#1E4068]">
+                Trayectoria en el sector
+              </span>
+              <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+                Más de una década de experiencia mecánica
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Trabajamos con marcas líderes de pistones, kits de arrastre, zapatas de freno,
+                carburadores, alternadores y lubricantes de alto kilometraje.
+              </p>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Cada compra registra trazabilidad de stock en tiempo real y genera comprobante en
+                formato PDF listo para descargar desde tu historial.
+              </p>
+            </div>
+          </section>
+
+          {/* Compromiso en 3 pilares */}
+          <section data-reveal className="pb-4">
+            <h2 className="text-xl font-semibold tracking-tight text-slate-900 mb-5">
+              Nuestro compromiso de servicio
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-3">
+                <div className="w-10 h-10 rounded-lg bg-[#EDF3FA] text-[#1E4068] flex items-center justify-center">
+                  <IconShield size={18} />
                 </div>
-            </main>
-            
-            <Footer />
+                <h3 className="text-base font-semibold text-slate-900">
+                  Garantía de compatibilidad
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Piezas verificadas por modelo y cilindrada antes de despachar o entregar en tienda.
+                </p>
+              </div>
+
+              <div className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-3">
+                <div className="w-10 h-10 rounded-lg bg-[#EDF3FA] text-[#1E4068] flex items-center justify-center">
+                  <IconClock size={18} />
+                </div>
+                <h3 className="text-base font-semibold text-slate-900">
+                  Cotización fuera de horario
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Consultas de stock y compatibilidad respondidas en segundos vía WhatsApp 24/7.
+                </p>
+              </div>
+
+              <div className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-3">
+                <div className="w-10 h-10 rounded-lg bg-[#EDF3FA] text-[#1E4068] flex items-center justify-center">
+                  <IconTruck size={18} />
+                </div>
+                <h3 className="text-base font-semibold text-slate-900">
+                  Entrega rápida en Lima Norte
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Despacho ágil en el día y recojo directo en Av. 22 de Agosto 1012, Comas.
+                </p>
+              </div>
+            </div>
+          </section>
         </div>
-        </>
-    )
+      </main>
+
+      <Footer />
+    </div>
+  );
 }
+
+export default About;
