@@ -71,7 +71,7 @@ export function ProfileAvatar({
   return (
     <div className="relative">
       <div
-        className={`${sizeClasses[size]} rounded-full overflow-hidden relative cursor-pointer border border-slate-200/80 bg-[#1E4068]`}
+        className={`${sizeClasses[size]} rounded-full overflow-hidden relative cursor-pointer border border-slate-200/80 bg-[#27557a]`}
         onMouseEnter={() => setShowHover(true)}
         onMouseLeave={() => setShowHover(false)}
         onClick={() => fileInputRef.current?.click()}
@@ -83,7 +83,7 @@ export function ProfileAvatar({
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full bg-[#1E4068] text-white flex items-center justify-center">
+          <div className="w-full h-full bg-[#27557a] text-white flex items-center justify-center">
             <IconUser size={iconSizes[size]} />
           </div>
         )}

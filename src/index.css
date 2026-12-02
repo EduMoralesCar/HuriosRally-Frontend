@@ -5,23 +5,23 @@
   Light Ink neutral ramp + Hurios Rally industrial slate-blue accent (#1E4068).
 */
 :root {
-  /* Light Ink neutral ramp */
-  --surface-page: #F6F7F9;
+  /* FullStack Hurios Rally light corporate celeste & navy ramp */
+  --surface-page: #F3F9FF;
   --surface-card: #FFFFFF;
-  --surface-raised: #EEF1F5;
+  --surface-raised: #E3E8F6;
   --surface-sidebar: #FFFFFF;
 
-  --border-hairline: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.14);
+  --border-hairline: rgba(12, 20, 36, 0.09);
+  --border-strong: rgba(12, 20, 36, 0.16);
 
-  --text-primary: #111827;
-  --text-secondary: #475569;
+  --text-primary: #0C1424;
+  --text-secondary: #334155;
   --text-muted: #64748B;
 
-  /* Single brand accent */
-  --accent: #1E4068;
-  --accent-hover: #163152;
-  --accent-soft: #EDF3FA;
+  /* Brand corporate navy/blue accent matching FullStack */
+  --accent: #27557a;
+  --accent-hover: #1e4361;
+  --accent-soft: #EBF3FA;
 
   /* Semantic tones muted into palette */
   --semantic-positive: #15803D;
@@ -34,24 +34,24 @@
   /* Motion curve */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Backwards-compatible brand scale aliases */
-  --Primary_0: #F6F7F9;
-  --Primary_1: #EEF1F5;
-  --Primary_2: #C7D4E5;
-  --Primary_3: #6D8CB3;
-  --Primary_4: #3A5F8C;
-  --Primary_5: #1E4068;
-  --Primary_6: #163152;
-  --Primary_7: #0F172A;
+  /* Exact FullStack corporate brand scale */
+  --Primary_0: #F3F9FF;
+  --Primary_1: #E3E8F6;
+  --Primary_2: #B2C0E6;
+  --Primary_3: #7F99D6;
+  --Primary_4: #5574B3;
+  --Primary_5: #3B5180;
+  --Primary_6: #223150;
+  --Primary_7: #0C1424;
 
-  --Primary-0: #F6F7F9;
-  --Primary-1: #EEF1F5;
-  --Primary-2: #C7D4E5;
-  --Primary-3: #6D8CB3;
-  --Primary-4: #3A5F8C;
-  --Primary-5: #1E4068;
-  --Primary-6: #163152;
-  --Primary-7: #0F172A;
+  --Primary-0: #F3F9FF;
+  --Primary-1: #E3E8F6;
+  --Primary-2: #B2C0E6;
+  --Primary-3: #7F99D6;
+  --Primary-4: #5574B3;
+  --Primary-5: #3B5180;
+  --Primary-6: #223150;
+  --Primary-7: #0C1424;
 }
 
 html,

@@ -24,7 +24,7 @@ export function LoadingScreen({ onLoadingComplete }: LoadingScreenProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] bg-[#F6F7F9] flex items-center justify-center transition-opacity duration-200 ${
+      className={`fixed inset-0 z-[9999] bg-[#F3F9FF] flex items-center justify-center transition-opacity duration-200 ${
         fading ? "opacity-0" : "opacity-100"
       }`}
     >
@@ -34,8 +34,9 @@ export function LoadingScreen({ onLoadingComplete }: LoadingScreenProps) {
           alt="Hurios Rally"
           className="h-14 w-auto"
         />
-        <p className="text-sm font-medium text-slate-700">Hurios Rally</p>
-        <p className="font-mono-num text-xs text-slate-500">Cargando catálogo</p>
+        <div className="w-5 h-5 border-2 border-[#27557a] border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm font-medium text-[#0C1424]">Hurios Rally</p>
+        <p className="font-mono-num text-xs text-slate-600">Cargando catálogo</p>
       </div>
     </div>
   );
