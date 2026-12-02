@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import AdminLayout from "../components/layout/AdminLayout";
@@ -358,7 +358,7 @@ export function Inventory() {
           type="button"
           onClick={handleSyncFromApi}
           disabled={syncingApi}
-          className="h-9 px-3.5 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+          className="h-9 px-3.5 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
         >
           <IconRefresh size={14} className={syncingApi ? "animate-spin" : ""} />
           <span>{syncingApi ? "Sincronizando..." : "Sincronizar catálogo"}</span>
@@ -373,8 +373,8 @@ export function Inventory() {
             onClick={() => setActiveTab("search")}
             className={`h-8 px-4 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
               activeTab === "search"
-                ? "bg-[#EDF3FA] text-[#1E4068]"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-[#EBF3FA] text-[#27557a]"
+                : "text-slate-600 hover:text-[#0C1424]"
             }`}
           >
             <IconSearch size={14} />
@@ -385,8 +385,8 @@ export function Inventory() {
             onClick={() => setActiveTab("add")}
             className={`h-8 px-4 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
               activeTab === "add"
-                ? "bg-[#EDF3FA] text-[#1E4068]"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-[#EBF3FA] text-[#27557a]"
+                : "text-slate-600 hover:text-[#0C1424]"
             }`}
           >
             <IconPlus size={14} />
@@ -413,7 +413,7 @@ export function Inventory() {
           onSubmit={handleCreateProduct}
           className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-5"
         >
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-[#0C1424]">
             Nuevo repuesto en catálogo
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -426,7 +426,7 @@ export function Inventory() {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Ej. Kit pistón Torito RE"
-                className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
               />
             </div>
             <div>
@@ -440,7 +440,7 @@ export function Inventory() {
                 value={newPrice}
                 onChange={(e) => setNewPrice(e.target.value)}
                 placeholder="0.00"
-                className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
               />
             </div>
             <div>
@@ -453,7 +453,7 @@ export function Inventory() {
                 value={newStock}
                 onChange={(e) => setNewStock(e.target.value)}
                 placeholder="0"
-                className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
               />
             </div>
             <div>
@@ -463,7 +463,7 @@ export function Inventory() {
               <select
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
-                className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
               >
                 <option value="">Seleccionar categoría</option>
                 {CATEGORIES.map((c) => (
@@ -482,7 +482,7 @@ export function Inventory() {
                 value={newDesc}
                 onChange={(e) => setNewDesc(e.target.value)}
                 placeholder="Compatibilidad, cilindrada y fabricante"
-                className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
               />
             </div>
             <div className="sm:col-span-2 lg:col-span-3">
@@ -516,14 +516,14 @@ export function Inventory() {
             <button
               type="submit"
               disabled={loading}
-              className="h-10 px-5 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
+              className="h-10 px-5 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
             >
               {loading ? "Guardando..." : "Guardar producto"}
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("search")}
-              className="h-10 px-4 rounded-lg bg-[#EEF1F5] text-slate-800 text-xs font-medium cursor-pointer"
+              className="h-10 px-4 rounded-lg bg-[#E3E8F6] text-slate-800 text-xs font-medium cursor-pointer"
             >
               Cancelar
             </button>
@@ -540,7 +540,7 @@ export function Inventory() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar repuesto por nombre o descripción"
-              className="flex-1 text-sm text-slate-900 placeholder:text-slate-400 outline-none"
+              className="flex-1 text-sm text-[#0C1424] placeholder:text-slate-400 outline-none"
             />
             {query && (
               <button
@@ -583,7 +583,7 @@ export function Inventory() {
                         setAddQuantity("");
                         setError(null);
                       }}
-                      className="col-span-2 h-9 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium inline-flex items-center justify-center gap-1 cursor-pointer"
+                      className="col-span-2 h-9 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium inline-flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <IconPlus size={14} />
                       Stock
@@ -591,7 +591,7 @@ export function Inventory() {
                     <button
                       type="button"
                       onClick={() => openEditModal(p)}
-                      className="h-9 rounded-lg bg-white border border-slate-200 hover:bg-[#EEF1F5] text-slate-700 flex items-center justify-center cursor-pointer"
+                      className="h-9 rounded-lg bg-white border border-slate-200 hover:bg-[#E3E8F6] text-slate-700 flex items-center justify-center cursor-pointer"
                       title="Editar producto"
                     >
                       <IconEdit size={15} />
@@ -618,20 +618,20 @@ export function Inventory() {
           <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4 animate-fadeIn">
             <div className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 space-y-4 animate-scaleIn">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-[#0C1424]">
                   Agregar unidades al stock
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowAddStockFor(null)}
-                  className="p-1 text-slate-500 hover:text-slate-900 cursor-pointer"
+                  className="p-1 text-slate-500 hover:text-[#0C1424] cursor-pointer"
                 >
                   <IconX size={16} />
                 </button>
               </div>
               <p className="text-xs text-slate-600">
                 Repuesto:{" "}
-                <strong className="text-slate-900">
+                <strong className="text-[#0C1424]">
                   {products.find((p) => p.id === showAddStockFor)?.name}
                 </strong>
               </p>
@@ -642,13 +642,13 @@ export function Inventory() {
                 onChange={(e) => setAddQuantity(e.target.value.replace(/\D/g, ""))}
                 placeholder="Cantidad a ingresar"
                 disabled={stockLoading}
-                className="w-full h-10 border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                className="w-full h-10 border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowAddStockFor(null)}
-                  className="h-9 px-4 rounded-lg bg-[#EEF1F5] text-slate-800 text-xs font-medium cursor-pointer"
+                  className="h-9 px-4 rounded-lg bg-[#E3E8F6] text-slate-800 text-xs font-medium cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -656,7 +656,7 @@ export function Inventory() {
                   type="button"
                   disabled={stockLoading || !addQuantity}
                   onClick={confirmAddStock}
-                  className="h-9 px-4 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
+                  className="h-9 px-4 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
                 >
                   {stockLoading ? "Guardando..." : "Confirmar"}
                 </button>
@@ -672,13 +672,13 @@ export function Inventory() {
           <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4 animate-fadeIn">
             <div className="bg-white border border-slate-200 rounded-xl max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto animate-scaleIn">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-[#0C1424]">
                   Editar repuesto
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowEditModal(null)}
-                  className="p-1 text-slate-500 hover:text-slate-900 cursor-pointer"
+                  className="p-1 text-slate-500 hover:text-[#0C1424] cursor-pointer"
                 >
                   <IconX size={16} />
                 </button>
@@ -694,7 +694,7 @@ export function Inventory() {
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
                     disabled={editLoading}
-                    className="w-full h-10 border border-slate-300 rounded-lg px-3 text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                    className="w-full h-10 border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
                   />
                 </div>
                 <div>
@@ -708,7 +708,7 @@ export function Inventory() {
                     value={editPrice}
                     onChange={(e) => setEditPrice(e.target.value)}
                     disabled={editLoading}
-                    className="w-full h-10 border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                    className="w-full h-10 border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
                   />
                 </div>
               </div>
@@ -722,7 +722,7 @@ export function Inventory() {
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
                   disabled={editLoading}
-                  className="w-full border border-slate-300 rounded-lg p-3 text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                  className="w-full border border-slate-300 rounded-lg p-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
                 />
               </div>
 
@@ -762,7 +762,7 @@ export function Inventory() {
                 <button
                   type="button"
                   onClick={() => setShowEditModal(null)}
-                  className="h-9 px-4 rounded-lg bg-[#EEF1F5] text-slate-800 text-xs font-medium cursor-pointer"
+                  className="h-9 px-4 rounded-lg bg-[#E3E8F6] text-slate-800 text-xs font-medium cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -770,7 +770,7 @@ export function Inventory() {
                   type="button"
                   disabled={editLoading}
                   onClick={handleUpdateProduct}
-                  className="h-9 px-4 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
+                  className="h-9 px-4 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
                 >
                   {editLoading ? "Guardando..." : "Guardar cambios"}
                 </button>
@@ -790,7 +790,7 @@ export function Inventory() {
               </h3>
               <p className="text-sm text-slate-600">
                 ¿Confirmas eliminar{" "}
-                <strong className="text-slate-900">
+                <strong className="text-[#0C1424]">
                   {products.find((p) => p.id === showDeleteConfirm)?.name}
                 </strong>
                 ? Esta acción no se puede revertir.
@@ -799,7 +799,7 @@ export function Inventory() {
                 <button
                   type="button"
                   onClick={() => setShowDeleteConfirm(null)}
-                  className="h-9 px-4 rounded-lg bg-[#EEF1F5] text-slate-800 text-xs font-medium cursor-pointer"
+                  className="h-9 px-4 rounded-lg bg-[#E3E8F6] text-slate-800 text-xs font-medium cursor-pointer"
                 >
                   Cancelar
                 </button>

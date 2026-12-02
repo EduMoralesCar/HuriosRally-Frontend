@@ -205,11 +205,11 @@ const EJEMPLOS_RAPIDOS: Array<{ label: string; texto: string; hora: number }> = 
 const INTENT_STYLES: Record<TipoIntencion, { label: string; badge: string }> = {
   COTIZACION: {
     label: "Cotización",
-    badge: "bg-[#EDF3FA] text-[#1E4068] border-[#1E4068]/20",
+    badge: "bg-[#EBF3FA] text-[#27557a] border-[#27557a]/20",
   },
   CONSULTA_TECNICA: {
     label: "Consulta técnica",
-    badge: "bg-[#F6F7F9] text-slate-800 border-slate-300",
+    badge: "bg-[#F3F9FF] text-slate-800 border-slate-300",
   },
   ESTADO_PEDIDO: {
     label: "Estado de pedido",
@@ -411,7 +411,7 @@ export function ClasificadorML() {
           type="button"
           onClick={() => void cargarHistorial()}
           disabled={cargandoHistorial}
-          className="h-9 px-3 rounded-lg border border-slate-200/80 bg-white hover:bg-[#F6F7F9] text-xs font-medium text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
+          className="h-9 px-3 rounded-lg border border-slate-200/80 bg-white hover:bg-[#F3F9FF] text-xs font-medium text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
         >
           <IconRefresh
             size={14}
@@ -426,21 +426,21 @@ export function ClasificadorML() {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
           <div className="inline-flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#15803D]" />
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-[#0C1424]">
               Regresión Logística Multiclase
             </span>
           </div>
           <span className="font-mono-num text-slate-600">
-            Versión: <strong className="text-slate-900">v2.1.0-PROY-20261124</strong>
+            Versión: <strong className="text-[#0C1424]">v2.1.0-PROY-20261124</strong>
           </span>
           <span className="font-mono-num text-slate-600">
-            Hash: <strong className="text-slate-900">3e43fb2482f6</strong>
+            Hash: <strong className="text-[#0C1424]">3e43fb2482f6</strong>
           </span>
           <span className="font-mono-num text-slate-600">
-            Peso: <strong className="text-slate-900">68.3 KB</strong>
+            Peso: <strong className="text-[#0C1424]">68.3 KB</strong>
           </span>
           <span className="font-mono-num text-slate-600">
-            Umbrales: <strong className="text-slate-900">0.68 / 0.80</strong>
+            Umbrales: <strong className="text-[#0C1424]">0.68 / 0.80</strong>
           </span>
         </div>
 
@@ -455,7 +455,7 @@ export function ClasificadorML() {
           <span className="text-xs font-medium text-slate-500">
             CV F1-Macro (5-Fold)
           </span>
-          <p className="font-mono-num text-2xl font-semibold text-[#1E4068]">
+          <p className="font-mono-num text-2xl font-semibold text-[#27557a]">
             96.57%
           </p>
           <p className="font-mono-num text-xs text-slate-500">
@@ -467,7 +467,7 @@ export function ClasificadorML() {
           <span className="text-xs font-medium text-slate-500">
             Validación externa (30 reales)
           </span>
-          <p className="font-mono-num text-2xl font-semibold text-slate-900">
+          <p className="font-mono-num text-2xl font-semibold text-[#0C1424]">
             93.33%
           </p>
           <p className="font-mono-num text-xs text-[#15803D] font-medium">
@@ -479,7 +479,7 @@ export function ClasificadorML() {
           <span className="text-xs font-medium text-slate-500">
             Consultas en bandeja
           </span>
-          <p className="font-mono-num text-2xl font-semibold text-slate-900">
+          <p className="font-mono-num text-2xl font-semibold text-[#0C1424]">
             {consultas.length}
           </p>
           <p className="font-mono-num text-xs text-slate-500">
@@ -491,7 +491,7 @@ export function ClasificadorML() {
           <span className="text-xs font-medium text-slate-500">
             Derivación humana (&lt; 0.68)
           </span>
-          <p className="font-mono-num text-2xl font-semibold text-slate-900">
+          <p className="font-mono-num text-2xl font-semibold text-[#0C1424]">
             {derivadasCount}
           </p>
           <p className="font-mono-num text-xs text-slate-500">
@@ -506,8 +506,8 @@ export function ClasificadorML() {
         <div className="lg:col-span-7 bg-white border border-slate-200/80 rounded-xl p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 inline-flex items-center gap-2">
-                <IconActivity size={16} className="text-[#1E4068]" />
+              <h2 className="text-base font-semibold text-[#0C1424] inline-flex items-center gap-2">
+                <IconActivity size={16} className="text-[#27557a]" />
                 Demo funcional de inferencia en vivo
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -531,7 +531,7 @@ export function ClasificadorML() {
                   setHoraDemo(ej.hora);
                   setErrorDemo(null);
                 }}
-                className="h-8 px-3 rounded-lg bg-[#F6F7F9] hover:bg-[#EDF3FA] border border-slate-200/80 text-xs font-medium text-slate-700 hover:text-[#1E4068] cursor-pointer"
+                className="h-8 px-3 rounded-lg bg-[#F3F9FF] hover:bg-[#EBF3FA] border border-slate-200/80 text-xs font-medium text-slate-700 hover:text-[#27557a] cursor-pointer"
               >
                 {ej.label}
               </button>
@@ -548,7 +548,7 @@ export function ClasificadorML() {
                 value={textoDemo}
                 onChange={(e) => setTextoDemo(e.target.value)}
                 placeholder="Escribe una consulta de repuesto, compatibilidad o pedido"
-                className="w-full rounded-lg border border-slate-300 p-3 text-sm text-slate-900 outline-none focus:border-[#1E4068] focus:ring-2 focus:ring-[#1E4068]/15"
+                className="w-full rounded-lg border border-slate-300 p-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
               />
             </div>
 
@@ -567,7 +567,7 @@ export function ClasificadorML() {
                       Math.min(23, Math.max(0, Number(e.target.value) || 0)),
                     )
                   }
-                  className="w-20 h-9 px-2.5 rounded-lg border border-slate-300 font-mono-num text-xs text-slate-900 outline-none focus:border-[#1E4068]"
+                  className="w-20 h-9 px-2.5 rounded-lg border border-slate-300 font-mono-num text-xs text-[#0C1424] outline-none focus:border-[#27557a]"
                 />
               </div>
 
@@ -576,7 +576,7 @@ export function ClasificadorML() {
                   type="checkbox"
                   checked={simularFallo}
                   onChange={(e) => setSimularFallo(e.target.checked)}
-                  className="accent-[#1E4068]"
+                  className="accent-[#27557a]"
                 />
                 Simular degradación controlada
               </label>
@@ -591,7 +591,7 @@ export function ClasificadorML() {
             <button
               type="submit"
               disabled={clasificando}
-              className="h-10 px-5 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="h-10 px-5 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               <IconSend size={14} />
               {clasificando ? "Clasificando..." : "Clasificar consulta"}
@@ -609,7 +609,7 @@ export function ClasificadorML() {
                   >
                     {INTENT_STYLES[ultimoResultado.intencion_predicha].label}
                   </span>
-                  <span className="font-mono-num text-xs font-semibold text-slate-900">
+                  <span className="font-mono-num text-xs font-semibold text-[#0C1424]">
                     Confianza {(ultimoResultado.confianza_modelo * 100).toFixed(1)}%
                   </span>
                 </div>
@@ -639,8 +639,8 @@ export function ClasificadorML() {
               )}
 
               {ultimoResultado.respuesta_automatica_bot && (
-                <div className="bg-[#F6F7F9] border border-slate-200/80 rounded-lg p-3.5 space-y-1">
-                  <span className="text-[11px] font-medium text-[#1E4068]">
+                <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5 space-y-1">
+                  <span className="text-[11px] font-medium text-[#27557a]">
                     Respuesta automática del bot
                   </span>
                   <p className="text-xs text-slate-800 leading-relaxed">
@@ -662,13 +662,13 @@ export function ClasificadorML() {
                           className="border border-slate-200/80 rounded-lg p-3 bg-white flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="font-medium text-slate-900 truncate">
+                            <p className="font-medium text-[#0C1424] truncate">
                               {p.nombre}
                             </p>
                             <p className="text-slate-500">{p.categoria}</p>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="font-mono-num font-semibold text-[#1E4068]">
+                            <p className="font-mono-num font-semibold text-[#27557a]">
                               S/ {p.precio_soles.toFixed(2)}
                             </p>
                             <p className="font-mono-num text-[11px] text-slate-500">
@@ -688,8 +688,8 @@ export function ClasificadorML() {
         <div className="lg:col-span-5 bg-white border border-slate-200/80 rounded-xl p-6 space-y-5">
           <div className="flex items-start justify-between gap-2 pb-4 border-b border-slate-100">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 inline-flex items-center gap-2">
-                <IconSmartphone size={16} className="text-[#1E4068]" />
+              <h2 className="text-base font-semibold text-[#0C1424] inline-flex items-center gap-2">
+                <IconSmartphone size={16} className="text-[#27557a]" />
                 Canal WhatsApp Bot
               </h2>
               <p className="font-mono-num text-xs text-slate-500 mt-0.5">
@@ -700,7 +700,7 @@ export function ClasificadorML() {
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium ${
                 estaConectadoWA
                   ? "bg-[#F0FDF4] text-[#15803D] border-green-200"
-                  : "bg-[#F6F7F9] text-slate-700 border-slate-200"
+                  : "bg-[#F3F9FF] text-slate-700 border-slate-200"
               }`}
             >
               <span
@@ -719,7 +719,7 @@ export function ClasificadorML() {
           )}
 
           {waStatus.qr_data_url ? (
-            <div className="bg-[#F6F7F9] border border-slate-200/80 rounded-xl p-4 flex flex-col items-center gap-2">
+            <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-xl p-4 flex flex-col items-center gap-2">
               <img
                 src={waStatus.qr_data_url}
                 alt="Código QR para vincular WhatsApp"
@@ -730,8 +730,8 @@ export function ClasificadorML() {
               </span>
             </div>
           ) : (
-            <div className="bg-[#F6F7F9] border border-slate-200/80 rounded-xl p-5 flex items-center gap-3 text-xs text-slate-600">
-              <IconQrCode size={22} className="text-[#1E4068] shrink-0" />
+            <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-xl p-5 flex items-center gap-3 text-xs text-slate-600">
+              <IconQrCode size={22} className="text-[#27557a] shrink-0" />
               <span>
                 {estaConectadoWA
                   ? "Sesión activa escuchando consultas entrantes en tiempo real."
@@ -745,7 +745,7 @@ export function ClasificadorML() {
               type="button"
               disabled={waLoading}
               onClick={() => void handleGenerarQR()}
-              className="flex-1 h-9 px-3 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
+              className="flex-1 h-9 px-3 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
             >
               Generar QR
             </button>
@@ -753,7 +753,7 @@ export function ClasificadorML() {
               type="button"
               disabled={waLoading}
               onClick={() => void refrescarWhatsApp()}
-              className="h-9 px-3 rounded-lg bg-[#EEF1F5] hover:bg-slate-200/80 text-slate-800 text-xs font-medium cursor-pointer"
+              className="h-9 px-3 rounded-lg bg-[#E3E8F6] hover:bg-slate-200/80 text-slate-800 text-xs font-medium cursor-pointer"
             >
               Estado
             </button>
@@ -781,19 +781,19 @@ export function ClasificadorML() {
                   setTelefonoVinculacion(e.target.value.replace(/\D/g, ""))
                 }
                 placeholder="51937395986"
-                className="flex-1 h-9 px-3 rounded-lg border border-slate-300 font-mono-num text-xs text-slate-900 outline-none focus:border-[#1E4068]"
+                className="flex-1 h-9 px-3 rounded-lg border border-slate-300 font-mono-num text-xs text-[#0C1424] outline-none focus:border-[#27557a]"
               />
               <button
                 type="button"
                 disabled={waLoading || telefonoVinculacion.length < 9}
                 onClick={() => void handleSolicitarCodigo()}
-                className="h-9 px-3.5 rounded-lg bg-[#EEF1F5] hover:bg-slate-200/80 text-slate-800 text-xs font-medium cursor-pointer"
+                className="h-9 px-3.5 rounded-lg bg-[#E3E8F6] hover:bg-slate-200/80 text-slate-800 text-xs font-medium cursor-pointer"
               >
                 Solicitar
               </button>
             </div>
             {pairingCode && (
-              <div className="bg-[#EDF3FA] border border-[#1E4068]/20 rounded-lg p-2.5 text-center font-mono-num text-base font-semibold tracking-widest text-[#1E4068]">
+              <div className="bg-[#EBF3FA] border border-[#27557a]/20 rounded-lg p-2.5 text-center font-mono-num text-base font-semibold tracking-widest text-[#27557a]">
                 {pairingCode}
               </div>
             )}
@@ -809,8 +809,8 @@ export function ClasificadorML() {
         {/* Lista izquierda */}
         <div className="lg:col-span-5 bg-white border border-slate-200/80 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900 inline-flex items-center gap-2">
-              <IconMessageSquare size={16} className="text-[#1E4068]" />
+            <h2 className="text-base font-semibold text-[#0C1424] inline-flex items-center gap-2">
+              <IconMessageSquare size={16} className="text-[#27557a]" />
               Bandeja de consultas ({consultasFiltradas.length})
             </h2>
           </div>
@@ -825,7 +825,7 @@ export function ClasificadorML() {
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Filtrar por texto o intención"
-              className="w-full h-9 pl-8 pr-3 rounded-lg border border-slate-300 text-xs text-slate-900 outline-none focus:border-[#1E4068]"
+              className="w-full h-9 pl-8 pr-3 rounded-lg border border-slate-300 text-xs text-[#0C1424] outline-none focus:border-[#27557a]"
             />
           </div>
 
@@ -844,8 +844,8 @@ export function ClasificadorML() {
                 onClick={() => setFiltroIntencion(key)}
                 className={`h-7 px-2.5 rounded-lg text-[11px] font-medium cursor-pointer ${
                   filtroIntencion === key
-                    ? "bg-[#1E4068] text-white"
-                    : "bg-[#F6F7F9] text-slate-700 hover:bg-slate-200/70"
+                    ? "bg-[#27557a] text-white"
+                    : "bg-[#F3F9FF] text-slate-700 hover:bg-slate-200/70"
                 }`}
               >
                 {label}
@@ -864,8 +864,8 @@ export function ClasificadorML() {
                   onClick={() => setSeleccionado(item)}
                   className={`w-full text-left p-3.5 rounded-xl border transition-colors duration-150 cursor-pointer space-y-2 ${
                     isSelected
-                      ? "border-[#1E4068] bg-[#EDF3FA]/60"
-                      : "border-slate-200/80 bg-white hover:bg-[#F6F7F9]"
+                      ? "border-[#27557a] bg-[#EBF3FA]/60"
+                      : "border-slate-200/80 bg-white hover:bg-[#F3F9FF]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -880,13 +880,13 @@ export function ClasificadorML() {
                       {(item.confianza_modelo * 100).toFixed(1)}%
                     </span>
                   </div>
-                  <p className="text-xs text-slate-900 line-clamp-2">
+                  <p className="text-xs text-[#0C1424] line-clamp-2">
                     {item.texto_cliente}
                   </p>
                   <div className="flex items-center justify-between text-[11px] text-slate-500">
                     <span>{item.timestamp_primer_mensaje || "Reciente"}</span>
                     {item.es_fuera_horario && (
-                      <span className="text-[#1E4068] font-medium">
+                      <span className="text-[#27557a] font-medium">
                         Nocturno ({item.hora_del_dia}h)
                       </span>
                     )}
@@ -914,7 +914,7 @@ export function ClasificadorML() {
                     >
                       {INTENT_STYLES[seleccionado.intencion_predicha].label}
                     </span>
-                    <span className="font-mono-num text-xs font-semibold text-[#1E4068]">
+                    <span className="font-mono-num text-xs font-semibold text-[#27557a]">
                       {(seleccionado.confianza_modelo * 100).toFixed(2)}%
                     </span>
                   </div>
@@ -929,7 +929,7 @@ export function ClasificadorML() {
                 <span className="text-xs font-medium text-slate-500">
                   Texto original recibido
                 </span>
-                <p className="bg-[#F6F7F9] border border-slate-200/80 rounded-lg p-3.5 text-sm text-slate-900">
+                <p className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5 text-sm text-[#0C1424]">
                   {seleccionado.texto_cliente}
                 </p>
                 <p className="font-mono-num text-[11px] text-slate-500">
@@ -951,13 +951,13 @@ export function ClasificadorML() {
                           <span className="font-medium text-slate-700">
                             {clase}
                           </span>
-                          <span className="font-mono-num text-slate-900">
+                          <span className="font-mono-num text-[#0C1424]">
                             {(Number(prob || 0) * 100).toFixed(1)}%
                           </span>
                         </div>
-                        <div className="h-2 bg-[#EEF1F5] rounded-full overflow-hidden">
+                        <div className="h-2 bg-[#E3E8F6] rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-[#1E4068] rounded-full"
+                            className="h-full bg-[#27557a] rounded-full"
                             style={{ width: `${Math.max(1, pct)}%` }}
                           />
                         </div>
@@ -967,15 +967,15 @@ export function ClasificadorML() {
                 )}
               </div>
 
-              <div className="bg-[#EDF3FA]/60 border border-[#1E4068]/15 rounded-lg p-4 space-y-1.5 text-xs">
-                <p className="font-semibold text-[#1E4068]">
+              <div className="bg-[#EBF3FA]/60 border border-[#27557a]/15 rounded-lg p-4 space-y-1.5 text-xs">
+                <p className="font-semibold text-[#27557a]">
                   Acción comercial sugerida
                 </p>
                 <p className="text-slate-700">
                   {seleccionado.accion_negocio_sugerida}
                 </p>
                 {seleccionado.respuesta_automatica_bot && (
-                  <p className="text-slate-600 pt-1 border-t border-[#1E4068]/10">
+                  <p className="text-slate-600 pt-1 border-t border-[#27557a]/10">
                     <strong className="text-slate-800">Bot:</strong>{" "}
                     {seleccionado.respuesta_automatica_bot}
                   </p>
@@ -994,7 +994,7 @@ export function ClasificadorML() {
       <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-[#0C1424]">
               Comparativa verificada de modelos (5-Fold CV sobre Train = 392, Test = 98)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -1026,15 +1026,15 @@ export function ClasificadorML() {
                   key={m.nombre}
                   className={
                     m.ganador
-                      ? "bg-[#EDF3FA]/60 font-medium text-slate-900"
-                      : "hover:bg-[#F6F7F9]"
+                      ? "bg-[#EBF3FA]/60 font-medium text-[#0C1424]"
+                      : "hover:bg-[#F3F9FF]"
                   }
                 >
                   <td className="py-3 pr-4">
                     <div className="flex items-center gap-2">
                       <span>{m.nombre}</span>
                       {m.ganador && (
-                        <span className="px-2 py-0.5 rounded bg-[#1E4068] text-white text-[10px] font-medium">
+                        <span className="px-2 py-0.5 rounded bg-[#27557a] text-white text-[10px] font-medium">
                           Ganador CV
                         </span>
                       )}
@@ -1055,7 +1055,7 @@ export function ClasificadorML() {
                   <td className="py-3 px-3 text-right font-mono-num">
                     {(m.test_recall * 100).toFixed(2)}%
                   </td>
-                  <td className="py-3 pl-3 text-right font-mono-num font-semibold text-[#1E4068]">
+                  <td className="py-3 pl-3 text-right font-mono-num font-semibold text-[#27557a]">
                     {(m.test_f1 * 100).toFixed(2)}%
                   </td>
                 </tr>
