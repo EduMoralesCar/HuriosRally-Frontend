@@ -259,7 +259,7 @@ export function BoletasFacturas() {
         {/* Calendario mensual */}
         <section className="lg:col-span-5 bg-white border border-slate-200/80 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900 capitalize">
+            <h2 className="text-sm font-semibold text-[#0C1424] capitalize">
               {monthLabel}
             </h2>
             <div className="flex items-center gap-1">
@@ -270,7 +270,7 @@ export function BoletasFacturas() {
                     (d) => new Date(d.getFullYear(), d.getMonth() - 1, 1),
                   )
                 }
-                className="w-8 h-8 rounded-lg border border-slate-200 hover:bg-[#F6F7F9] flex items-center justify-center text-slate-700 cursor-pointer"
+                className="w-8 h-8 rounded-lg border border-slate-200 hover:bg-[#F3F9FF] flex items-center justify-center text-slate-700 cursor-pointer"
                 aria-label="Mes anterior"
               >
                 <IconChevronLeft size={15} />
@@ -282,7 +282,7 @@ export function BoletasFacturas() {
                     (d) => new Date(d.getFullYear(), d.getMonth() + 1, 1),
                   )
                 }
-                className="w-8 h-8 rounded-lg border border-slate-200 hover:bg-[#F6F7F9] flex items-center justify-center text-slate-700 cursor-pointer"
+                className="w-8 h-8 rounded-lg border border-slate-200 hover:bg-[#F3F9FF] flex items-center justify-center text-slate-700 cursor-pointer"
                 aria-label="Mes siguiente"
               >
                 <IconChevronRight size={15} />
@@ -316,10 +316,10 @@ export function BoletasFacturas() {
                   }
                   className={`h-11 rounded-lg border flex flex-col items-center justify-center transition-colors duration-150 cursor-pointer ${
                     isSelected
-                      ? "border-[#1E4068] bg-[#1E4068] text-white"
+                      ? "border-[#27557a] bg-[#27557a] text-white"
                       : hasDocs
-                        ? "border-[#1E4068]/25 bg-[#EDF3FA]/60 text-slate-900 hover:bg-[#EDF3FA]"
-                        : "border-slate-100 bg-[#F6F7F9] text-slate-500 hover:bg-slate-100"
+                        ? "border-[#27557a]/25 bg-[#EBF3FA]/60 text-[#0C1424] hover:bg-[#EBF3FA]"
+                        : "border-slate-100 bg-[#F3F9FF] text-slate-500 hover:bg-slate-100"
                   }`}
                 >
                   <span className="font-mono-num text-xs font-medium">
@@ -328,7 +328,7 @@ export function BoletasFacturas() {
                   {hasDocs && (
                     <span
                       className={`font-mono-num text-[10px] ${
-                        isSelected ? "text-slate-200" : "text-[#1E4068]"
+                        isSelected ? "text-slate-200" : "text-[#27557a]"
                       }`}
                     >
                       {day.count} doc
@@ -343,7 +343,7 @@ export function BoletasFacturas() {
             <button
               type="button"
               onClick={() => setSelectedDate(null)}
-              className="w-full h-9 rounded-lg bg-[#EEF1F5] hover:bg-slate-200/80 text-xs font-medium text-slate-800 cursor-pointer"
+              className="w-full h-9 rounded-lg bg-[#E3E8F6] hover:bg-slate-200/80 text-xs font-medium text-slate-800 cursor-pointer"
             >
               Ver todos los comprobantes
             </button>
@@ -363,11 +363,11 @@ export function BoletasFacturas() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar por serie, nombre o DNI/RUC"
-                className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-300 text-xs text-slate-900 outline-none focus:border-[#1E4068]"
+                className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-300 text-xs text-[#0C1424] outline-none focus:border-[#27557a]"
               />
             </div>
 
-            <div className="inline-flex bg-[#F6F7F9] border border-slate-200 p-0.5 rounded-lg shrink-0">
+            <div className="inline-flex bg-[#F3F9FF] border border-slate-200 p-0.5 rounded-lg shrink-0">
               {(
                 [
                   ["all", "Todos"],
@@ -381,7 +381,7 @@ export function BoletasFacturas() {
                   onClick={() => setDocTypeFilter(key)}
                   className={`h-7 px-2.5 rounded-md text-xs font-medium cursor-pointer ${
                     docTypeFilter === key
-                      ? "bg-white text-[#1E4068] shadow-xs"
+                      ? "bg-white text-[#27557a] shadow-xs"
                       : "text-slate-600"
                   }`}
                 >
@@ -392,14 +392,14 @@ export function BoletasFacturas() {
           </div>
 
           {selectedDate && (
-            <div className="text-xs text-slate-600 bg-[#EDF3FA] border border-[#1E4068]/20 rounded-lg px-3 py-2 flex items-center justify-between">
+            <div className="text-xs text-slate-600 bg-[#EBF3FA] border border-[#27557a]/20 rounded-lg px-3 py-2 flex items-center justify-between">
               <span>
                 Mostrando comprobantes del{" "}
-                <strong className="font-mono-num text-slate-900">
+                <strong className="font-mono-num text-[#0C1424]">
                   {selectedDate}
                 </strong>
               </span>
-              <span className="font-mono-num font-medium text-[#1E4068]">
+              <span className="font-mono-num font-medium text-[#27557a]">
                 {displayedInvoices.length} encontrados
               </span>
             </div>
@@ -425,17 +425,17 @@ export function BoletasFacturas() {
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono-num text-xs font-semibold text-[#1E4068]">
+                      <span className="font-mono-num text-xs font-semibold text-[#27557a]">
                         {invoice.number}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-[#EEF1F5] text-slate-700 text-[11px] font-medium capitalize">
+                      <span className="px-2 py-0.5 rounded bg-[#E3E8F6] text-slate-700 text-[11px] font-medium capitalize">
                         {invoice.type}
                       </span>
                       <span className="px-2 py-0.5 rounded bg-[#F0FDF4] text-[#15803D] text-[11px] font-medium">
                         {invoice.status}
                       </span>
                     </div>
-                    <p className="text-sm font-medium text-slate-900 truncate">
+                    <p className="text-sm font-medium text-[#0C1424] truncate">
                       {invoice.clientName}
                     </p>
                     <p className="font-mono-num text-xs text-slate-500">
@@ -446,14 +446,14 @@ export function BoletasFacturas() {
                   </div>
 
                   <div className="flex items-center gap-3 shrink-0 self-start sm:self-center">
-                    <span className="font-mono-num text-sm font-semibold text-slate-900">
+                    <span className="font-mono-num text-sm font-semibold text-[#0C1424]">
                       S/ {invoice.total.toFixed(2)}
                     </span>
                     <button
                       type="button"
                       disabled={downloadId === invoice.id}
                       onClick={() => void handleDownload(invoice.id)}
-                      className="h-8 px-3 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                      className="h-8 px-3 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                     >
                       <IconDownload size={13} />
                       {downloadId === invoice.id ? "Generando..." : "PDF"}

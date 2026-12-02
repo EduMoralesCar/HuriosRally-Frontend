@@ -123,14 +123,14 @@ export function MyOrders() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7F9]">
+    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
       <Navbar />
 
       <main className="flex-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="pb-6 border-b border-slate-200/80 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0C1424]">
                 Mis pedidos
               </h1>
               <p className="text-sm text-slate-600 mt-1">
@@ -140,7 +140,7 @@ export function MyOrders() {
             <button
               type="button"
               onClick={loadOrders}
-              className="h-9 px-3.5 rounded-lg bg-white border border-slate-200 hover:bg-[#EEF1F5] text-xs font-medium text-slate-700 self-start sm:self-auto cursor-pointer"
+              className="h-9 px-3.5 rounded-lg bg-white border border-slate-200 hover:bg-[#E3E8F6] text-xs font-medium text-slate-700 self-start sm:self-auto cursor-pointer"
             >
               Actualizar historial
             </button>
@@ -158,11 +158,11 @@ export function MyOrders() {
             </div>
           ) : sortedOrders.length === 0 ? (
             <div className="bg-white border border-slate-200/80 rounded-xl p-10 text-center max-w-lg mx-auto space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#EEF1F5] text-slate-500 flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-full bg-[#E3E8F6] text-slate-500 flex items-center justify-center mx-auto">
                 <IconPackage size={22} />
               </div>
               <div className="space-y-1">
-                <h2 className="text-lg font-semibold text-slate-900">
+                <h2 className="text-lg font-semibold text-[#0C1424]">
                   Aún no registras pedidos
                 </h2>
                 <p className="text-sm text-slate-600">
@@ -171,7 +171,7 @@ export function MyOrders() {
               </div>
               <Link
                 to="/products"
-                className="inline-flex items-center justify-center h-10 px-5 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-sm font-medium"
+                className="inline-flex items-center justify-center h-10 px-5 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium"
               >
                 Explorar catálogo
               </Link>
@@ -188,21 +188,21 @@ export function MyOrders() {
                       onClick={() => void openOrder(order.id)}
                       className={`bg-white border rounded-xl p-4 cursor-pointer transition-colors duration-150 ${
                         selected
-                          ? "border-[#1E4068] ring-2 ring-[#1E4068]/15"
+                          ? "border-[#27557a] ring-2 ring-[#27557a]/15"
                           : "border-slate-200/80 hover:border-slate-300"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <span className="font-mono-num text-xs font-medium text-[#1E4068]">
+                          <span className="font-mono-num text-xs font-medium text-[#27557a]">
                             Pedido #{order.id}
                           </span>
-                          <p className="text-sm font-semibold text-slate-900 mt-0.5">
+                          <p className="text-sm font-semibold text-[#0C1424] mt-0.5">
                             {getDisplayDocumentType(order.documentType)} ·{" "}
                             {order.status || "Pagado"}
                           </p>
                         </div>
-                        <span className="font-mono-num text-base font-semibold text-slate-900">
+                        <span className="font-mono-num text-base font-semibold text-[#0C1424]">
                           {formatCurrency(order.total)}
                         </span>
                       </div>
@@ -232,10 +232,10 @@ export function MyOrders() {
                   <div className="space-y-6">
                     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
                       <div>
-                        <span className="font-mono-num text-xs font-medium text-[#1E4068]">
+                        <span className="font-mono-num text-xs font-medium text-[#27557a]">
                           Pedido #{selectedOrder.id}
                         </span>
-                        <h2 className="text-lg font-semibold text-slate-900 mt-0.5">
+                        <h2 className="text-lg font-semibold text-[#0C1424] mt-0.5">
                           {getDisplayDocumentType(selectedOrder.documentType)} ·{" "}
                           {selectedOrder.status}
                         </h2>
@@ -245,10 +245,10 @@ export function MyOrders() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#F6F7F9] border border-slate-200/80 rounded-xl p-4 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#F3F9FF] border border-slate-200/80 rounded-xl p-4 text-xs">
                       <div className="space-y-1">
                         <span className="text-slate-500">Titular y contacto</span>
-                        <p className="text-sm font-medium text-slate-900">
+                        <p className="text-sm font-medium text-[#0C1424]">
                           {selectedOrder.fullName}
                         </p>
                         <p className="font-mono-num text-slate-600">
@@ -257,7 +257,7 @@ export function MyOrders() {
                       </div>
                       <div className="space-y-1">
                         <span className="text-slate-500">Entrega y dirección</span>
-                        <p className="text-sm font-medium text-slate-900">
+                        <p className="text-sm font-medium text-[#0C1424]">
                           {selectedOrder.deliveryMethod === "pickup"
                             ? "Retiro en tienda Comas"
                             : "Entrega a domicilio"}
@@ -270,7 +270,7 @@ export function MyOrders() {
                     </div>
 
                     <div className="space-y-3">
-                      <h3 className="text-sm font-semibold text-slate-900">
+                      <h3 className="text-sm font-semibold text-[#0C1424]">
                         Repuestos incluidos
                       </h3>
                       {(selectedOrder.items || []).map((item) => {
@@ -287,7 +287,7 @@ export function MyOrders() {
                           >
                             <div className="flex items-start justify-between gap-4">
                               <div>
-                                <p className="text-sm font-semibold text-slate-900">
+                                <p className="text-sm font-semibold text-[#0C1424]">
                                   {prodName}
                                 </p>
                                 <p className="font-mono-num text-xs text-slate-500 mt-0.5">
@@ -296,7 +296,7 @@ export function MyOrders() {
                                 </p>
                               </div>
                               <div className="text-right">
-                                <p className="font-mono-num text-sm font-semibold text-slate-900">
+                                <p className="font-mono-num text-sm font-semibold text-[#0C1424]">
                                   {formatCurrency(item.subtotal)}
                                 </p>
                                 {!alreadyReviewed ? (
@@ -307,7 +307,7 @@ export function MyOrders() {
                                         isReviewing ? null : item.id,
                                       )
                                     }
-                                    className="text-xs font-medium text-[#1E4068] hover:underline mt-1 cursor-pointer"
+                                    className="text-xs font-medium text-[#27557a] hover:underline mt-1 cursor-pointer"
                                   >
                                     {isReviewing
                                       ? "Cancelar"
@@ -323,7 +323,7 @@ export function MyOrders() {
                             </div>
 
                             {isReviewing && (
-                              <div className="bg-[#F6F7F9] border border-slate-200/80 rounded-lg p-3.5 space-y-3">
+                              <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5 space-y-3">
                                 <div className="flex items-center gap-1">
                                   {[1, 2, 3, 4, 5].map((star) => (
                                     <button
@@ -351,7 +351,7 @@ export function MyOrders() {
                                     setCommentText(e.target.value)
                                   }
                                   placeholder="Describe calidad y compatibilidad"
-                                  className="w-full rounded-lg bg-white border border-slate-300 p-2 text-xs text-slate-900 outline-none focus:border-[#1E4068]"
+                                  className="w-full rounded-lg bg-white border border-slate-300 p-2 text-xs text-[#0C1424] outline-none focus:border-[#27557a]"
                                 />
                                 <button
                                   type="button"
@@ -365,7 +365,7 @@ export function MyOrders() {
                                       prodName,
                                     )
                                   }
-                                  className="h-8 px-4 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
+                                  className="h-8 px-4 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
                                 >
                                   {submittingReview
                                     ? "Publicando..."
@@ -393,9 +393,9 @@ export function MyOrders() {
                             : formatCurrency(selectedOrder.shippingCost)}
                         </span>
                       </div>
-                      <div className="flex justify-between font-semibold text-slate-900 pt-2 border-t border-slate-100">
+                      <div className="flex justify-between font-semibold text-[#0C1424] pt-2 border-t border-slate-100">
                         <span>Total pagado</span>
-                        <span className="font-mono-num text-base text-[#1E4068]">
+                        <span className="font-mono-num text-base text-[#27557a]">
                           {formatCurrency(selectedOrder.total)}
                         </span>
                       </div>

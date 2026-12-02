@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import Navbar from "../components/layout/Navbar";
 import { loginUser } from "../api/auth";
 import {
   clearToken,
@@ -10,7 +11,7 @@ import {
 import { Input } from "../components/ui/Input";
 import { ButtonState } from "../components/ui/ButtonState";
 import ButtonShowPsd from "../components/ui/ButtonShowPwd";
-import { IconArrowLeft, IconEye, IconEyeOff } from "../components/ui/Icons";
+import { IconEye, IconEyeOff } from "../components/ui/Icons";
 
 export function Login() {
   const [correo, setCorreo] = useState("");
@@ -63,35 +64,22 @@ export function Login() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F6F7F9] flex flex-col justify-center items-center px-4 py-10">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-2.5">
+    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
+      <Navbar />
+
+      <main className="flex-1 flex flex-col justify-center items-center px-4 py-10">
+        <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="text-center space-y-2">
             <img
               src="/assets/imgs/logo.webp"
               alt="Hurios Rally"
-              className="h-8 w-auto"
+              className="h-16 w-auto mx-auto"
             />
-            <span className="text-base font-semibold tracking-tight text-slate-900">
-              Hurios Rally
-            </span>
-          </Link>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-[#1E4068]"
-          >
-            <IconArrowLeft size={14} />
-            Volver a tienda
-          </Link>
-        </div>
-
-        <div className="bg-white border border-slate-200/80 rounded-xl p-6 sm:p-8 space-y-6">
-          <div className="space-y-1">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-semibold text-[#0C1424]">
               Iniciar sesión
             </h1>
-            <p className="text-sm text-slate-600">
-              Accede a tu cuenta para consultar pedidos y emitir comprobantes
+            <p className="text-sm text-[#3B5180]">
+              Ingresa a tu cuenta de Hurios Rally
             </p>
           </div>
 
@@ -139,7 +127,7 @@ export function Login() {
               <div className="flex justify-end mt-1.5">
                 <Link
                   to="/reset-password"
-                  className="text-xs font-medium text-[#1E4068] hover:underline"
+                  className="text-xs font-medium text-[#27557a] hover:underline"
                 >
                   ¿Olvidaste tu contraseña?
                 </Link>
@@ -157,17 +145,17 @@ export function Login() {
           </form>
 
           <div className="pt-5 border-t border-slate-100 text-center space-y-2.5">
-            <p className="text-xs text-slate-600">¿Aún no tienes una cuenta?</p>
+            <p className="text-xs text-slate-600">¿Aún no tienes cuenta?</p>
             <Link
               to="/register"
-              className="w-full h-10 rounded-lg border border-slate-300 bg-white hover:bg-[#F6F7F9] text-slate-800 text-sm font-medium inline-flex items-center justify-center transition-colors duration-150"
+              className="w-full h-10 rounded-lg border border-[#27557a] bg-white hover:bg-[#EBF3FA] text-[#27557a] text-sm font-medium inline-flex items-center justify-center transition-colors duration-150"
             >
               Crear cuenta nueva
             </Link>
           </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
 

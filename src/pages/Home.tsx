@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Hero from "../components/layout/Hero";
@@ -55,7 +55,7 @@ export const Home: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7F9]">
+    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
       <Navbar />
 
       <main className="flex-1">
@@ -68,7 +68,7 @@ export const Home: React.FC = () => {
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+              <h2 className="text-2xl font-semibold tracking-tight text-[#0C1424]">
                 Ingresos recientes al catálogo
               </h2>
               <p className="text-sm text-slate-600 mt-0.5">
@@ -77,7 +77,7 @@ export const Home: React.FC = () => {
             </div>
             <Link
               to="/products"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1E4068] hover:underline shrink-0"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#27557a] hover:underline shrink-0"
             >
               Explorar todo el catálogo
               <IconArrowRight size={15} />
@@ -91,10 +91,10 @@ export const Home: React.FC = () => {
                   key={skeleton}
                   className="bg-white border border-slate-200/80 rounded-xl p-4 h-72 flex flex-col justify-between"
                 >
-                  <div className="aspect-[4/3] w-full rounded-lg bg-[#EEF1F5]" />
+                  <div className="aspect-[4/3] w-full rounded-lg bg-[#E3E8F6]" />
                   <div className="space-y-2 pt-3">
-                    <div className="h-4 w-3/4 rounded bg-[#EEF1F5]" />
-                    <div className="h-3 w-1/2 rounded bg-[#EEF1F5]" />
+                    <div className="h-4 w-3/4 rounded bg-[#E3E8F6]" />
+                    <div className="h-3 w-1/2 rounded bg-[#E3E8F6]" />
                   </div>
                 </div>
               ))}
@@ -116,12 +116,12 @@ export const Home: React.FC = () => {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
           <div className="bg-white border border-slate-200/80 rounded-xl p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-[#0C1424]">
                 Buscar por sistema del vehículo
               </h2>
               <Link
                 to="/products"
-                className="text-xs font-medium text-[#1E4068] hover:underline"
+                className="text-xs font-medium text-[#27557a] hover:underline"
               >
                 Ver las 10 categorías
               </Link>
@@ -131,7 +131,7 @@ export const Home: React.FC = () => {
                 <Link
                   key={cat.id}
                   to={`/category/${cat.id}`}
-                  className="h-10 px-3 rounded-lg bg-[#F6F7F9] hover:bg-[#EDF3FA] border border-slate-200/80 hover:border-[#1E4068]/30 text-xs font-medium text-slate-800 hover:text-[#1E4068] flex items-center justify-between transition-colors duration-150"
+                  className="h-10 px-3 rounded-lg bg-[#F3F9FF] hover:bg-[#EBF3FA] border border-slate-200/80 hover:border-[#27557a]/30 text-xs font-medium text-slate-800 hover:text-[#27557a] flex items-center justify-between transition-colors duration-150"
                 >
                   <span className="truncate">{cat.name}</span>
                   <IconArrowRight size={13} className="shrink-0 text-slate-400" />
@@ -150,7 +150,7 @@ export const Home: React.FC = () => {
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+              <h2 className="text-2xl font-semibold tracking-tight text-[#0C1424]">
                 Los más solicitados en taller
               </h2>
               <p className="text-sm text-slate-600 mt-0.5">
@@ -159,7 +159,7 @@ export const Home: React.FC = () => {
             </div>
             <Link
               to="/products"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1E4068] hover:underline shrink-0"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#27557a] hover:underline shrink-0"
             >
               Ver catálogo completo
               <IconArrowRight size={15} />
@@ -179,10 +179,10 @@ export const Home: React.FC = () => {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
           <div className="bg-white border border-slate-200/80 rounded-xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-1.5 max-w-2xl">
-              <span className="font-mono-num text-xs font-medium text-[#1E4068]">
+              <span className="font-mono-num text-xs font-medium text-[#27557a]">
                 Atención asistida 24/7 · RUC 20492248933
               </span>
-              <h3 className="text-xl font-semibold text-slate-900">
+              <h3 className="text-xl font-semibold text-[#0C1424]">
                 ¿Necesitas verificar compatibilidad o cotizar por mayor?
               </h3>
               <p className="text-sm text-slate-600">
@@ -197,14 +197,14 @@ export const Home: React.FC = () => {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-10 px-5 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-sm font-medium inline-flex items-center gap-2 transition-colors duration-150"
+                className="h-10 px-5 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium inline-flex items-center gap-2 transition-colors duration-150"
               >
                 Consultar por WhatsApp
                 <IconArrowRight size={15} />
               </a>
               <Link
                 to="/about"
-                className="h-10 px-4 rounded-lg bg-[#EEF1F5] hover:bg-slate-200/80 text-slate-800 text-sm font-medium inline-flex items-center transition-colors duration-150"
+                className="h-10 px-4 rounded-lg bg-[#E3E8F6] hover:bg-slate-200/80 text-slate-800 text-sm font-medium inline-flex items-center transition-colors duration-150"
               >
                 Ubicación y horarios
               </Link>

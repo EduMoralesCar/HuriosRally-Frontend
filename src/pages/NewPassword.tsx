@@ -1,14 +1,10 @@
 ﻿import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import Navbar from "../components/layout/Navbar";
 import { resetPassword } from "../api/auth";
 import { Input } from "../components/ui/Input";
 import ButtonShowPsd from "../components/ui/ButtonShowPwd";
-import {
-  IconArrowLeft,
-  IconCheck,
-  IconEye,
-  IconEyeOff,
-} from "../components/ui/Icons";
+import { IconCheck, IconEye, IconEyeOff } from "../components/ui/Icons";
 
 export function NewPassword() {
   const [searchParams] = useSearchParams();
@@ -60,36 +56,26 @@ export function NewPassword() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F6F7F9] flex flex-col justify-center items-center px-4 py-10">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-2.5">
+    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
+      <Navbar />
+
+      <main className="flex-1 flex flex-col justify-center items-center px-4 py-10">
+        <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-5">
+          <div className="text-center">
             <img
               src="/assets/imgs/logo.webp"
               alt="Hurios Rally"
-              className="h-8 w-auto"
+              className="h-14 w-auto mx-auto mb-3"
             />
-            <span className="text-base font-semibold tracking-tight text-slate-900">
-              Hurios Rally
-            </span>
-          </Link>
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-[#1E4068]"
-          >
-            <IconArrowLeft size={14} />
-            Iniciar sesión
-          </Link>
-        </div>
+          </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-6 sm:p-8 space-y-5">
           {success ? (
             <div className="text-center py-4 space-y-4">
               <div className="w-12 h-12 rounded-full bg-[#F0FDF4] border border-green-200 text-[#15803D] flex items-center justify-center mx-auto">
                 <IconCheck size={22} />
               </div>
               <div className="space-y-1">
-                <h1 className="text-lg font-semibold text-slate-900">
+                <h1 className="text-lg font-semibold text-[#0C1424]">
                   Contraseña restablecida
                 </h1>
                 <p className="text-sm text-slate-600">
@@ -99,12 +85,12 @@ export function NewPassword() {
             </div>
           ) : (
             <>
-              <div className="space-y-1">
-                <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+              <div className="text-center space-y-1">
+                <h1 className="text-xl font-semibold text-[#0C1424]">
                   Definir nueva contraseña
                 </h1>
                 <p className="text-sm text-slate-600">
-                  Cuenta: <span className="font-medium text-slate-900">{email || "---"}</span>
+                  Cuenta: <span className="font-medium text-[#0C1424]">{email || "---"}</span>
                 </p>
               </div>
 
@@ -157,17 +143,28 @@ export function NewPassword() {
 
                 <button
                   type="submit"
-                  disabled={isLoading || newPassword.length < 8 || !confirmPassword}
-                  className="w-full h-11 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-sm font-medium transition-colors duration-150 disabled:opacity-50 cursor-pointer"
+                  disabled={
+                    isLoading || newPassword.length < 8 || !confirmPassword
+                  }
+                  className="w-full h-11 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium transition-colors duration-150 disabled:opacity-50 cursor-pointer"
                 >
                   {isLoading ? "Guardando..." : "Guardar nueva contraseña"}
                 </button>
               </form>
+
+              <div className="pt-2 text-center">
+                <Link
+                  to="/login"
+                  className="text-xs font-medium text-[#27557a] hover:underline"
+                >
+                  Volver al inicio de sesión
+                </Link>
+              </div>
             </>
           )}
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
 

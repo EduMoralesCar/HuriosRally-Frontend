@@ -57,7 +57,7 @@ const BrandsCarousel: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5">
           <div>
-            <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+            <h2 className="text-xl font-semibold tracking-tight text-[#0C1424]">
               Marcas compatibles y fabricantes
             </h2>
             <p className="text-sm text-slate-600 mt-0.5">
@@ -83,7 +83,7 @@ const BrandsCarousel: React.FC = () => {
           {[...logos, ...logos].map((src, idx) => (
             <div
               key={`${src}-${idx}`}
-              className="flex-shrink-0 w-40 h-16 bg-[#F6F7F9] border border-slate-200/80 rounded-lg flex items-center justify-center px-4"
+              className="flex-shrink-0 w-40 h-16 bg-[#F3F9FF] border border-slate-200/80 rounded-lg flex items-center justify-center px-4"
             >
               <img
                 src={src}

@@ -46,7 +46,7 @@ export function Input({
           onChange={onChange}
           onKeyPress={onKeyPress}
           required
-          className="w-full h-10 bg-white border border-slate-300 rounded-lg outline-none px-3 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E4068] focus:ring-2 focus:ring-[#1E4068]/15 transition-colors duration-150"
+          className="w-full h-10 bg-white border border-slate-300 rounded-lg outline-none px-3 pr-10 text-sm text-[#0C1424] placeholder:text-slate-400 focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15 transition-colors duration-150"
         />
         {rightIcon && (
           <div className="absolute right-3 text-slate-500 flex items-center">

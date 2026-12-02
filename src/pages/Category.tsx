@@ -74,7 +74,7 @@ export function Category() {
   }, [categoryName, navigate, loadCategoryProducts]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7F9]">
+    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
       <Navbar />
 
       <main className="flex-1">
@@ -84,12 +84,12 @@ export function Category() {
               <button
                 type="button"
                 onClick={() => navigate("/products")}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1E4068] hover:underline mb-3 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#27557a] hover:underline mb-3 cursor-pointer"
               >
                 <IconArrowLeft size={15} />
                 Volver al catálogo
               </button>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0C1424]">
                 {categoryName}
               </h1>
             </div>
@@ -105,10 +105,10 @@ export function Category() {
                   key={skeleton}
                   className="bg-white border border-slate-200/80 rounded-xl p-4 h-72 flex flex-col justify-between"
                 >
-                  <div className="aspect-[4/3] w-full rounded-lg bg-[#EEF1F5]" />
+                  <div className="aspect-[4/3] w-full rounded-lg bg-[#E3E8F6]" />
                   <div className="space-y-2 pt-3">
-                    <div className="h-4 w-3/4 rounded bg-[#EEF1F5]" />
-                    <div className="h-3 w-1/2 rounded bg-[#EEF1F5]" />
+                    <div className="h-4 w-3/4 rounded bg-[#E3E8F6]" />
+                    <div className="h-3 w-1/2 rounded bg-[#E3E8F6]" />
                   </div>
                 </div>
               ))}
@@ -119,13 +119,13 @@ export function Category() {
             </div>
           ) : products.length === 0 ? (
             <div className="bg-white border border-slate-200/80 rounded-xl p-10 text-center space-y-3">
-              <p className="text-base font-semibold text-slate-900">
+              <p className="text-base font-semibold text-[#0C1424]">
                 No hay repuestos registrados en esta categoría
               </p>
               <button
                 type="button"
                 onClick={() => navigate("/products")}
-                className="h-9 px-4 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium cursor-pointer"
+                className="h-9 px-4 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium cursor-pointer"
               >
                 Explorar catálogo completo
               </button>

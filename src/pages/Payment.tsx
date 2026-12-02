@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import Footer from "../components/layout/Footer";
@@ -403,7 +403,7 @@ export function Payment() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7F9]">
+    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
       <Navbar />
 
       <main className="flex-1">
@@ -413,12 +413,12 @@ export function Payment() {
               <button
                 type="button"
                 onClick={() => navigate("/checkout")}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E4068] hover:underline mb-2 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#27557a] hover:underline mb-2 cursor-pointer"
               >
                 <IconArrowLeft size={14} />
                 Volver a datos de entrega
               </button>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0C1424]">
                 Método de pago
               </h1>
               <p className="text-sm text-slate-600 mt-1">
@@ -437,7 +437,7 @@ export function Payment() {
               <div className="lg:col-span-7 space-y-5">
                 {/* Selector método */}
                 <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-4">
-                  <h2 className="text-base font-semibold text-slate-900">
+                  <h2 className="text-base font-semibold text-[#0C1424]">
                     1. Selecciona tu medio de pago
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -446,16 +446,16 @@ export function Payment() {
                       onClick={() => setPaymentMethod("card")}
                       className={`p-4 rounded-xl border text-left transition-colors duration-150 cursor-pointer flex items-start justify-between ${
                         paymentMethod === "card"
-                          ? "border-[#1E4068] bg-[#EDF3FA]"
-                          : "border-slate-200 bg-white hover:bg-[#F6F7F9]"
+                          ? "border-[#27557a] bg-[#EBF3FA]"
+                          : "border-slate-200 bg-white hover:bg-[#F3F9FF]"
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-white border border-slate-200/80 text-[#1E4068] flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-lg bg-white border border-slate-200/80 text-[#27557a] flex items-center justify-center shrink-0">
                           <IconCreditCard size={18} />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold text-slate-900">
+                          <p className="text-sm font-semibold text-[#0C1424]">
                             Tarjeta crédito o débito
                           </p>
                           <p className="text-xs text-slate-500 mt-0.5">
@@ -466,12 +466,12 @@ export function Payment() {
                       <span
                         className={`w-4 h-4 rounded-full border flex items-center justify-center mt-0.5 ${
                           paymentMethod === "card"
-                            ? "border-[#1E4068]"
+                            ? "border-[#27557a]"
                             : "border-slate-300"
                         }`}
                       >
                         {paymentMethod === "card" && (
-                          <span className="w-2 h-2 rounded-full bg-[#1E4068]" />
+                          <span className="w-2 h-2 rounded-full bg-[#27557a]" />
                         )}
                       </span>
                     </button>
@@ -481,16 +481,16 @@ export function Payment() {
                       onClick={() => setPaymentMethod("yape")}
                       className={`p-4 rounded-xl border text-left transition-colors duration-150 cursor-pointer flex items-start justify-between ${
                         paymentMethod === "yape"
-                          ? "border-[#1E4068] bg-[#EDF3FA]"
-                          : "border-slate-200 bg-white hover:bg-[#F6F7F9]"
+                          ? "border-[#27557a] bg-[#EBF3FA]"
+                          : "border-slate-200 bg-white hover:bg-[#F3F9FF]"
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-white border border-slate-200/80 text-[#1E4068] flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-lg bg-white border border-slate-200/80 text-[#27557a] flex items-center justify-center shrink-0">
                           <IconSmartphone size={18} />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold text-slate-900">
+                          <p className="text-sm font-semibold text-[#0C1424]">
                             Transferencia Yape
                           </p>
                           <p className="text-xs text-slate-500 mt-0.5">
@@ -501,12 +501,12 @@ export function Payment() {
                       <span
                         className={`w-4 h-4 rounded-full border flex items-center justify-center mt-0.5 ${
                           paymentMethod === "yape"
-                            ? "border-[#1E4068]"
+                            ? "border-[#27557a]"
                             : "border-slate-300"
                         }`}
                       >
                         {paymentMethod === "yape" && (
-                          <span className="w-2 h-2 rounded-full bg-[#1E4068]" />
+                          <span className="w-2 h-2 rounded-full bg-[#27557a]" />
                         )}
                       </span>
                     </button>
@@ -516,12 +516,12 @@ export function Payment() {
                 {/* Vista Tarjeta */}
                 {paymentMethod === "card" && (
                   <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-5">
-                    <h2 className="text-base font-semibold text-slate-900">
+                    <h2 className="text-base font-semibold text-[#0C1424]">
                       2. Detalles de la tarjeta
                     </h2>
 
                     {/* Tarjeta física en código (pizarra mate, sin gradientes) */}
-                    <div className="rounded-xl bg-[#0F172A] border border-slate-700/80 p-6 text-white space-y-6">
+                    <div className="rounded-xl bg-[#16324F] border border-slate-700/80 p-6 text-white space-y-6">
                       <div className="flex items-center justify-between">
                         <div className="w-10 h-7 rounded bg-slate-700/80 border border-slate-500/50 flex items-center justify-center">
                           <span className="w-5 h-3.5 border border-slate-400/60 rounded-sm" />
@@ -564,10 +564,10 @@ export function Payment() {
                             placeholder="4532 0151 1283 0366"
                             inputMode="numeric"
                             maxLength={23}
-                            className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 pr-24 font-mono-num text-sm text-slate-900 outline-none focus:border-[#1E4068] focus:ring-2 focus:ring-[#1E4068]/15"
+                            className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 pr-24 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
                           />
                           {cardBrand && (
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono-num text-[11px] font-medium text-[#1E4068] bg-[#EDF3FA] px-2 py-0.5 rounded">
+                            <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono-num text-[11px] font-medium text-[#27557a] bg-[#EBF3FA] px-2 py-0.5 rounded">
                               {cardBrand.toUpperCase()}
                             </span>
                           )}
@@ -593,7 +593,7 @@ export function Payment() {
                             }))
                           }
                           placeholder="Como figura en la tarjeta"
-                          className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-slate-900 outline-none focus:border-[#1E4068] focus:ring-2 focus:ring-[#1E4068]/15"
+                          className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
                         />
                         {cardErrors.cardName && (
                           <p className="text-xs text-[#DC2626] mt-1">
@@ -614,7 +614,7 @@ export function Payment() {
                             placeholder="MM/AA"
                             inputMode="numeric"
                             maxLength={5}
-                            className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-slate-900 outline-none focus:border-[#1E4068] focus:ring-2 focus:ring-[#1E4068]/15"
+                            className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
                           />
                           {cardErrors.expiry && (
                             <p className="text-xs text-[#DC2626] mt-1">
@@ -666,7 +666,7 @@ export function Payment() {
                 {paymentMethod === "yape" && (
                   <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-5">
                     <div>
-                      <h2 className="text-base font-semibold text-slate-900">
+                      <h2 className="text-base font-semibold text-[#0C1424]">
                         2. Confirmar transferencia Yape
                       </h2>
                       <p className="text-xs text-slate-600 mt-0.5">
@@ -674,18 +674,18 @@ export function Payment() {
                       </p>
                     </div>
 
-                    <div className="bg-[#EDF3FA] border border-[#1E4068]/20 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="bg-[#EBF3FA] border border-[#27557a]/20 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div>
-                        <span className="text-xs font-medium text-[#1E4068]">
+                        <span className="text-xs font-medium text-[#27557a]">
                           Cuenta oficial {COMPANY_YAPE_NAME}
                         </span>
-                        <p className="font-mono-num text-xl font-semibold text-slate-900 mt-0.5">
+                        <p className="font-mono-num text-xl font-semibold text-[#0C1424] mt-0.5">
                           {COMPANY_YAPE_DISPLAY}
                         </p>
                       </div>
                       <div className="sm:text-right">
                         <span className="text-xs text-slate-600">Monto exacto</span>
-                        <p className="font-mono-num text-xl font-semibold text-[#1E4068]">
+                        <p className="font-mono-num text-xl font-semibold text-[#27557a]">
                           S/ {finalTotal.toFixed(2)}
                         </p>
                       </div>
@@ -708,7 +708,7 @@ export function Payment() {
                           placeholder="9 dígitos"
                           inputMode="numeric"
                           maxLength={9}
-                          className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-slate-900 outline-none focus:border-[#1E4068] focus:ring-2 focus:ring-[#1E4068]/15"
+                          className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
                         />
                         {yapeErrors.phone && (
                           <p className="text-xs text-[#DC2626] mt-1">
@@ -735,7 +735,7 @@ export function Payment() {
                           placeholder="6 dígitos"
                           inputMode="numeric"
                           maxLength={6}
-                          className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm tracking-widest text-slate-900 outline-none focus:border-[#1E4068] focus:ring-2 focus:ring-[#1E4068]/15"
+                          className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm tracking-widest text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
                         />
                         {yapeErrors.approvalCode && (
                           <p className="text-xs text-[#DC2626] mt-1">
@@ -757,7 +757,7 @@ export function Payment() {
               {/* Columna derecha: 5 cols resumen */}
               <div className="lg:col-span-5 lg:sticky lg:top-20">
                 <div className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-5">
-                  <h2 className="text-base font-semibold text-slate-900 border-b border-slate-100 pb-3">
+                  <h2 className="text-base font-semibold text-[#0C1424] border-b border-slate-100 pb-3">
                     Resumen de compra ({items.length})
                   </h2>
 
@@ -767,17 +767,17 @@ export function Payment() {
                         <img
                           src={resolveImg(item.imageUrl)}
                           alt={item.name}
-                          className="w-12 h-12 rounded-lg object-cover border border-slate-200/80 bg-[#F6F7F9] shrink-0"
+                          className="w-12 h-12 rounded-lg object-cover border border-slate-200/80 bg-[#F3F9FF] shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-slate-900 truncate">
+                          <p className="text-xs font-medium text-[#0C1424] truncate">
                             {item.name}
                           </p>
                           <p className="font-mono-num text-[11px] text-slate-500">
                             {item.quantity} × S/ {item.price.toFixed(2)}
                           </p>
                         </div>
-                        <span className="font-mono-num text-xs font-semibold text-slate-900 shrink-0">
+                        <span className="font-mono-num text-xs font-semibold text-[#0C1424] shrink-0">
                           S/ {(item.price * item.quantity).toFixed(2)}
                         </span>
                       </div>
@@ -787,7 +787,7 @@ export function Payment() {
                   <div className="border-t border-slate-200 pt-4 space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-slate-600">Subtotal</span>
-                      <span className="font-mono-num font-medium text-slate-900">
+                      <span className="font-mono-num font-medium text-[#0C1424]">
                         S/ {totalPrice.toFixed(2)}
                       </span>
                     </div>
@@ -795,7 +795,7 @@ export function Payment() {
                       <span className="text-slate-600">Envío</span>
                       <span
                         className={`font-mono-num font-medium ${
-                          shippingCost === 0 ? "text-[#15803D]" : "text-slate-900"
+                          shippingCost === 0 ? "text-[#15803D]" : "text-[#0C1424]"
                         }`}
                       >
                         {shippingCost === 0
@@ -804,10 +804,10 @@ export function Payment() {
                       </span>
                     </div>
                     <div className="border-t border-slate-200 pt-3 flex justify-between items-baseline">
-                      <span className="text-sm font-semibold text-slate-900">
+                      <span className="text-sm font-semibold text-[#0C1424]">
                         Total (inc. IGV)
                       </span>
-                      <span className="font-mono-num text-xl font-semibold text-[#1E4068]">
+                      <span className="font-mono-num text-xl font-semibold text-[#27557a]">
                         S/ {finalTotal.toFixed(2)}
                       </span>
                     </div>
@@ -816,7 +816,7 @@ export function Payment() {
                   <button
                     type="submit"
                     disabled={isProcessing}
-                    className="w-full h-11 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-sm font-medium transition-colors duration-150 disabled:opacity-50 cursor-pointer active:scale-[0.98]"
+                    className="w-full h-11 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium transition-colors duration-150 disabled:opacity-50 cursor-pointer active:scale-[0.98]"
                   >
                     {isProcessing
                       ? "Procesando pago..."
@@ -839,10 +839,10 @@ export function Payment() {
               </div>
 
               <div className="space-y-1.5">
-                <span className="font-mono-num text-xs font-medium text-[#1E4068]">
+                <span className="font-mono-num text-xs font-medium text-[#27557a]">
                   Pedido #{orderId}
                 </span>
-                <h2 className="text-xl font-semibold text-slate-900">
+                <h2 className="text-xl font-semibold text-[#0C1424]">
                   Compra registrada con éxito
                 </h2>
                 <p className="text-sm text-slate-600">
@@ -854,14 +854,14 @@ export function Payment() {
                 <button
                   type="button"
                   onClick={() => finishOrderNavigation("/my-orders")}
-                  className="flex-1 h-10 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-sm font-medium cursor-pointer"
+                  className="flex-1 h-10 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium cursor-pointer"
                 >
                   Ver mis pedidos
                 </button>
                 <button
                   type="button"
                   onClick={() => finishOrderNavigation("/products")}
-                  className="flex-1 h-10 rounded-lg bg-[#EEF1F5] hover:bg-slate-200/80 text-slate-800 text-sm font-medium cursor-pointer"
+                  className="flex-1 h-10 rounded-lg bg-[#E3E8F6] hover:bg-slate-200/80 text-slate-800 text-sm font-medium cursor-pointer"
                 >
                   Seguir comprando
                 </button>

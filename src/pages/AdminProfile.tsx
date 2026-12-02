@@ -24,12 +24,14 @@ import { useAdminSessionTimeout } from "../hooks/useAdminSessionTimeout";
 import {
   IconArrowRight,
   IconCheck,
+  IconDashboard,
   IconDownload,
+  IconPackage,
+  IconReceipt,
   IconRefresh,
   IconSend,
-  IconSliders,
+  IconShoppingCart,
   IconStar,
-  IconX,
 } from "../components/ui/Icons";
 
 type PeriodFilter = "today" | "7d" | "30d" | "all";
@@ -49,7 +51,7 @@ function formatCurrency(val: number) {
 export function AdminProfile() {
   useAdminSessionTimeout();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const activeTab = searchParams.get("tab") === "profile" ? "profile" : "dashboard";
 
@@ -76,7 +78,7 @@ export function AdminProfile() {
   const [promoStatus, setPromoStatus] = useState<string | null>(null);
   const [sendingPromo, setSendingPromo] = useState(false);
 
-  // Reportes Excel & edición de perfil
+  // Reportes Excel & perfil
   const [exportingType, setExportingType] = useState<ExportType | null>(null);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
@@ -144,7 +146,7 @@ export function AdminProfile() {
     };
   }, [navigate, loadDashboardData]);
 
-  // Combinar ventas backend + espejo local en vivo
+  // Combinar ventas backend + espejo local
   const combinedSales: PaymentSale[] = useMemo(() => {
     const existingIds = new Set(sales.map((s) => s.id));
     const extraMirror: PaymentSale[] = mirrorSales
@@ -177,7 +179,7 @@ export function AdminProfile() {
     return [...extraMirror, ...sales];
   }, [sales, mirrorSales]);
 
-  // Productos con stock ajustado por overrides locales en tiempo real
+  // Stock ajustado en vivo
   const adjustedProducts = useMemo(() => {
     return products.map((p) => ({
       ...p,
@@ -260,6 +262,26 @@ export function AdminProfile() {
   const totalOrders = filteredSales.length;
   const averageTicket = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
+  const totalUnitsSold = useMemo(
+    () =>
+      filteredSales.reduce(
+        (acc, s) =>
+          acc +
+          (s.items || []).reduce((sum, it) => {
+            if (categoryFilter !== "all") {
+              const pid = it.product?.id;
+              const prod = pid ? productById.get(pid) : undefined;
+              if ((prod?.category || "").toLowerCase() !== categoryFilter.toLowerCase()) {
+                return sum;
+              }
+            }
+            return sum + (Number(it.quantity) || 0);
+          }, 0),
+        0,
+      ),
+    [filteredSales, categoryFilter, productById],
+  );
+
   const inventoryValuation = useMemo(
     () =>
       filteredProducts.reduce(
@@ -269,19 +291,19 @@ export function AdminProfile() {
     [filteredProducts],
   );
 
+  const totalStockUnits = useMemo(
+    () =>
+      filteredProducts.reduce((acc, p) => acc + Math.max(0, Number(p.stock) || 0), 0),
+    [filteredProducts],
+  );
+
   const criticalCount = useMemo(
     () => filteredProducts.filter((p) => (p.stock ?? 0) <= 5).length,
     [filteredProducts],
   );
 
-  const avgReviewScore = useMemo(() => {
-    if (reviews.length === 0) return 0;
-    const sum = reviews.reduce((acc, r) => acc + Number(r.rating || 5), 0);
-    return sum / reviews.length;
-  }, [reviews]);
-
-  // Evolución diaria de ingresos (últimos 7 días activos)
-  const revenueSeries = useMemo(() => {
+  // Gráfica 1: Evolución de Ingresos por Fecha
+  const revenueByDateSeries = useMemo(() => {
     const map = new Map<string, { label: string; revenue: number; orders: number }>();
     const sorted = [...filteredSales].sort(
       (a, b) =>
@@ -306,32 +328,34 @@ export function AdminProfile() {
     return { list, maxRev };
   }, [filteredSales]);
 
-  // Medios de pago (Tarjeta vs Yape)
+  // Gráfica 2: Donut por Medio de Pago (Tarjeta vs Yape)
   const paymentDistribution = useMemo(() => {
     const totals = {
       card: { count: 0, amount: 0 },
       yape: { count: 0, amount: 0 },
     };
+
     for (const s of filteredSales) {
       const key = normalizePaymentMethod(s.paymentMethod);
       totals[key].count += 1;
       totals[key].amount += Number(s.total) || 0;
     }
+
     const grandTotal = Math.max(totals.card.amount + totals.yape.amount, 1);
 
     return [
       {
         key: "card" as const,
-        label: "Tarjeta crédito/débito",
-        color: "#1E4068",
+        label: "Tarjeta",
+        color: "#27557a",
         count: totals.card.count,
         amount: totals.card.amount,
         pct: Math.round((totals.card.amount / grandTotal) * 100),
       },
       {
         key: "yape" as const,
-        label: "Transferencia Yape",
-        color: "#6D8CB3",
+        label: "Yape",
+        color: "#4a8db7",
         count: totals.yape.count,
         amount: totals.yape.amount,
         pct: Math.round((totals.yape.amount / grandTotal) * 100),
@@ -339,7 +363,7 @@ export function AdminProfile() {
     ];
   }, [filteredSales]);
 
-  // Ingresos vs Stock por categoría
+  // Gráfica 3: Desempeño por Categoría (Ventas vs Capital en Stock)
   const categoryAnalytics = useMemo(() => {
     const map = new Map<
       string,
@@ -388,12 +412,12 @@ export function AdminProfile() {
 
     const rows = Array.from(map.values())
       .sort((a, b) => b.revenue - a.revenue || b.stockValue - a.stockValue)
-      .slice(0, 7);
-    const maxVal = Math.max(...rows.map((r) => Math.max(r.revenue, r.stockValue)), 1);
-    return { rows, maxVal };
+      .slice(0, 8);
+    const maxMetric = Math.max(...rows.map((r) => Math.max(r.revenue, r.stockValue)), 1);
+    return { rows, maxMetric };
   }, [adjustedProducts, filteredSales, productById]);
 
-  // Top rotación y candidatos a promoción
+  // Tablas BI: Top Rotación y Candidatos a Promoción
   const { topSellers, promotionCandidates } = useMemo(() => {
     const soldMap = new Map<number, { units: number; revenue: number }>();
     for (const s of filteredSales) {
@@ -434,7 +458,7 @@ export function AdminProfile() {
     setPromoProductId(String(prod.id));
     const discounted = (Number(prod.price) * 0.85).toFixed(2);
     setPromoMessage(
-      `Oferta en ${prod.name}: 15% de descuento por stock en tienda (S/ ${discounted}).`,
+      `Promoción en ${prod.name}: 15% de descuento por tiempo limitado (S/ ${discounted}). Unidades disponibles en stock.`,
     );
     document
       .getElementById("panel-promociones-admin")
@@ -470,12 +494,12 @@ export function AdminProfile() {
           : "/products",
       });
 
-      setPromoStatus("Promoción difundida en tiempo real a los clientes");
+      setPromoStatus("Campaña difundida en tiempo real a todos los clientes conectados.");
       setPromoMessage("");
       setPromoProductId("");
       setTimeout(() => setPromoStatus(null), 4000);
     } catch {
-      setPromoStatus("No se pudo publicar la promoción en este momento");
+      setPromoStatus("No se pudo publicar la promoción en este momento.");
     } finally {
       setSendingPromo(false);
     }
@@ -508,19 +532,17 @@ export function AdminProfile() {
         address,
       });
       setEditingProfile(false);
-      setProfileFeedback("Datos de administrador actualizados");
+      setProfileFeedback("Datos de administrador actualizados.");
       await loadDashboardData(true);
       setTimeout(() => setProfileFeedback(null), 3500);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error al guardar perfil",
-      );
+      setError(err instanceof Error ? err.message : "Error al guardar perfil");
     } finally {
       setSavingProfile(false);
     }
   };
 
-  const resetFilters = () => {
+  const handleResetFilters = () => {
     setPeriodFilter("all");
     setCategoryFilter("all");
     setPaymentFilter("all");
@@ -535,48 +557,26 @@ export function AdminProfile() {
 
   return (
     <AdminLayout
-      title={activeTab === "profile" ? "Reportes y perfil" : "Resumen comercial"}
+      title={
+        activeTab === "profile"
+          ? "Reportes Excel y Configuración de Cuenta"
+          : "Panel de Inteligencia Comercial y Control en Tiempo Real"
+      }
       subtitle={
         activeTab === "profile"
-          ? "Exportación de libros Excel SUNAT/operativos y configuración de cuenta"
-          : "Indicadores de ventas, rotación de inventario y seguimiento en vivo"
+          ? `Administrador: ${profile?.fullName || profile?.email || "Hurios Rally"}`
+          : `Administrador: ${profile?.fullName || profile?.email || "Hurios Rally"} — Análisis de ingresos, rotación de inventario y difusión de promociones`
       }
       headerActions={
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void loadDashboardData(true)}
-            disabled={refreshing}
-            className="h-9 px-3 rounded-lg border border-slate-200/80 bg-white hover:bg-[#F6F7F9] text-xs font-medium text-slate-700 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-          >
-            <IconRefresh size={14} className={refreshing ? "animate-spin" : ""} />
-            <span className="hidden sm:inline">Actualizar</span>
-          </button>
-          <div className="hidden sm:inline-flex bg-[#EEF1F5] p-0.5 rounded-lg border border-slate-200/80">
-            <button
-              type="button"
-              onClick={() => setSearchParams({})}
-              className={`h-8 px-3 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer ${
-                activeTab === "dashboard"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Dashboard BI
-            </button>
-            <button
-              type="button"
-              onClick={() => setSearchParams({ tab: "profile" })}
-              className={`h-8 px-3 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer ${
-                activeTab === "profile"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Reportes y perfil
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => void loadDashboardData(true)}
+          disabled={refreshing}
+          className="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-[#F3F9FF] text-xs font-medium text-[#27557a] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+        >
+          <IconRefresh size={14} className={refreshing ? "animate-spin" : ""} />
+          <span>Actualizar datos</span>
+        </button>
       }
     >
       {error && (
@@ -586,200 +586,220 @@ export function AdminProfile() {
       )}
 
       {loading ? (
-        <div className="bg-white border border-slate-200/80 rounded-xl p-8 text-sm text-slate-500">
-          Cargando panel operativo...
+        <div className="bg-white border border-slate-200/80 rounded-xl p-10 text-center text-sm text-slate-500">
+          Cargando panel administrativo...
         </div>
       ) : activeTab === "dashboard" ? (
         <div className="space-y-6">
-          {/* Barra de filtros / Slicers */}
-          <section className="bg-white border border-slate-200/80 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 mr-1">
-                <IconSliders size={14} />
-                Segmentación
-              </span>
-
-              <div className="inline-flex rounded-lg border border-slate-200 bg-[#F6F7F9] p-0.5">
-                {(
-                  [
-                    ["today", "Hoy"],
-                    ["7d", "7 días"],
-                    ["30d", "30 días"],
-                    ["all", "Todo"],
-                  ] as const
-                ).map(([val, label]) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => setPeriodFilter(val)}
-                    className={`h-7 px-2.5 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer ${
-                      periodFilter === val
-                        ? "bg-white text-[#1E4068] shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
+          {/* Barra de Segmentadores BI de 4 columnas */}
+          <section className="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Periodo de ventas
+                  </label>
+                  <select
+                    value={periodFilter}
+                    onChange={(e) => setPeriodFilter(e.target.value as PeriodFilter)}
+                    className="w-full h-10 px-3 bg-[#F3F9FF] border border-slate-300 rounded-lg text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
                   >
-                    {label}
-                  </button>
-                ))}
+                    <option value="all">Todo el historial</option>
+                    <option value="today">Hoy</option>
+                    <option value="7d">Últimos 7 días</option>
+                    <option value="30d">Últimos 30 días</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Categoría de repuesto
+                  </label>
+                  <select
+                    value={categoryFilter}
+                    onChange={(e) => setCategoryFilter(e.target.value)}
+                    className="w-full h-10 px-3 bg-[#F3F9FF] border border-slate-300 rounded-lg text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                  >
+                    <option value="all">Todas las categorías</option>
+                    {availableCategories.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Medio de pago
+                  </label>
+                  <select
+                    value={paymentFilter}
+                    onChange={(e) => setPaymentFilter(e.target.value as PaymentFilter)}
+                    className="w-full h-10 px-3 bg-[#F3F9FF] border border-slate-300 rounded-lg text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                  >
+                    <option value="all">Todos los medios</option>
+                    <option value="card">Tarjeta</option>
+                    <option value="yape">Yape</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Estado de inventario
+                  </label>
+                  <select
+                    value={stockFilter}
+                    onChange={(e) => setStockFilter(e.target.value as StockFilter)}
+                    className="w-full h-10 px-3 bg-[#F3F9FF] border border-slate-300 rounded-lg text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                  >
+                    <option value="all">Todos los productos</option>
+                    <option value="critical">Stock crítico (1 a 5 uds.)</option>
+                    <option value="normal">Stock óptimo (&gt; 5 uds.)</option>
+                    <option value="out">Agotados (0 uds.)</option>
+                  </select>
+                </div>
               </div>
 
-              <select
-                value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
-                className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:border-[#1E4068]"
-              >
-                <option value="all">Todas las categorías</option>
-                {availableCategories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                value={paymentFilter}
-                onChange={(e) => setPaymentFilter(e.target.value as PaymentFilter)}
-                className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:border-[#1E4068]"
-              >
-                <option value="all">Todos los pagos</option>
-                <option value="card">Tarjeta</option>
-                <option value="yape">Yape</option>
-              </select>
-
-              <select
-                value={stockFilter}
-                onChange={(e) => setStockFilter(e.target.value as StockFilter)}
-                className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:border-[#1E4068]"
-              >
-                <option value="all">Todo el stock</option>
-                <option value="normal">Stock saludable (&gt;5)</option>
-                <option value="critical">Stock crítico (1-5)</option>
-                <option value="out">Agotado (0)</option>
-              </select>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="h-10 px-4 text-xs font-medium text-[#27557a] bg-[#EBF3FA] hover:bg-[#E3E8F6] rounded-lg transition-colors duration-150 cursor-pointer shrink-0"
+                >
+                  Restablecer filtros
+                </button>
+              )}
             </div>
-
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#1E4068] hover:underline cursor-pointer"
-              >
-                <IconX size={13} />
-                Limpiar filtros
-              </button>
-            )}
           </section>
 
-          {/* 4 KPIs compactos */}
+          {/* 4 Tarjetas KPI estilo FullStack en monocromo azul corporativo */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200/80 rounded-xl p-5 space-y-1.5">
-              <span className="text-xs font-medium text-slate-500">
-                Ingresos del periodo
-              </span>
-              <p className="font-mono-num text-2xl font-semibold text-slate-900">
+            <div className="bg-white rounded-xl border border-slate-200/80 border-l-4 border-l-[#27557a] p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-slate-500">
+                  Ingresos por ventas
+                </span>
+                <IconDashboard size={17} className="text-[#27557a]" />
+              </div>
+              <p className="font-mono-num text-2xl font-semibold text-[#0C1424] mt-2">
                 {formatCurrency(totalRevenue)}
               </p>
-              <p className="font-mono-num text-xs text-slate-500">
-                Ticket promedio: {formatCurrency(averageTicket)}
+              <p className="font-mono-num text-xs text-slate-500 mt-2">
+                Ticket prom.: {formatCurrency(averageTicket)}
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200/80 rounded-xl p-5 space-y-1.5">
-              <span className="text-xs font-medium text-slate-500">
-                Pedidos confirmados
-              </span>
-              <p className="font-mono-num text-2xl font-semibold text-slate-900">
+            <div className="bg-white rounded-xl border border-slate-200/80 border-l-4 border-l-[#3b7097] p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-slate-500">
+                  Órdenes procesadas
+                </span>
+                <IconReceipt size={17} className="text-[#3b7097]" />
+              </div>
+              <p className="font-mono-num text-2xl font-semibold text-[#0C1424] mt-2">
                 {totalOrders}
               </p>
-              <p className="text-xs text-[#15803D] font-medium">
-                Boletas y Facturas emitidas
+              <p className="text-xs text-[#15803D] font-medium mt-2">
+                Transacciones confirmadas
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200/80 rounded-xl p-5 space-y-1.5">
-              <span className="text-xs font-medium text-slate-500">
-                Capital en inventario
-              </span>
-              <p className="font-mono-num text-2xl font-semibold text-slate-900">
+            <div className="bg-white rounded-xl border border-slate-200/80 border-l-4 border-l-[#4a8db7] p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-slate-500">
+                  Repuestos vendidos
+                </span>
+                <IconShoppingCart size={17} className="text-[#4a8db7]" />
+              </div>
+              <p className="font-mono-num text-2xl font-semibold text-[#0C1424] mt-2">
+                {totalUnitsSold}{" "}
+                <span className="text-sm font-normal text-slate-500">uds.</span>
+              </p>
+              <p className="font-mono-num text-xs text-slate-500 mt-2">
+                Promedio:{" "}
+                {totalOrders > 0 ? (totalUnitsSold / totalOrders).toFixed(1) : "0.0"} uds. / orden
+              </p>
+            </div>
+
+            <div className="bg-white rounded-xl border border-slate-200/80 border-l-4 border-l-[#3B5180] p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-slate-500">
+                  Capital en inventario
+                </span>
+                <IconPackage size={17} className="text-[#3B5180]" />
+              </div>
+              <p className="font-mono-num text-2xl font-semibold text-[#0C1424] mt-2">
                 {formatCurrency(inventoryValuation)}
               </p>
-              <p
-                className={`font-mono-num text-xs font-medium ${
-                  criticalCount > 0 ? "text-[#B45309]" : "text-[#15803D]"
-                }`}
-              >
-                {criticalCount} repuestos en stock crítico (≤ 5)
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200/80 rounded-xl p-5 space-y-1.5">
-              <span className="text-xs font-medium text-slate-500">
-                Satisfacción en catálogo
-              </span>
-              <p className="font-mono-num text-2xl font-semibold text-slate-900">
-                {avgReviewScore > 0 ? `${avgReviewScore.toFixed(1)} / 5.0` : "4.8 / 5.0"}
-              </p>
-              <p className="font-mono-num text-xs text-slate-500">
-                {reviews.length} reseñas registradas
-              </p>
+              <div className="flex items-center justify-between text-xs mt-2">
+                <span className="font-mono-num text-slate-500">
+                  {totalStockUnits} uds.
+                </span>
+                {criticalCount > 0 && (
+                  <span className="font-mono-num font-medium text-[#B45309] bg-[#FFFBEB] px-2 py-0.5 rounded">
+                    {criticalCount} críticos
+                  </span>
+                )}
+              </div>
             </div>
           </section>
 
-          {/* Gráfica Principal + Medios de pago + Acceso ML */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-8 bg-white border border-slate-200/80 rounded-xl p-6 flex flex-col justify-between">
-              <div className="flex items-start justify-between gap-2 pb-4 border-b border-slate-100">
+          {/* Fila de Gráficas BI: Columnas de Ingresos (2 cols) + Donut SVG Medio de Pago (1 col) */}
+          <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200/80 p-6 flex flex-col justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900">
-                    Evolución diaria de ingresos
+                  <h2 className="text-base font-semibold text-[#27557a]">
+                    Evolución de ingresos y volumen de ventas
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Últimos días con ventas registradas según segmentación activa
+                    Ingresos diarios en Soles (S/) registrados en las fechas activas del periodo
                   </p>
                 </div>
-                <span className="font-mono-num text-xs font-medium text-[#1E4068] bg-[#EDF3FA] px-2.5 py-1 rounded">
-                  {revenueSeries.list.length} días activos
+                <span className="font-mono-num text-xs font-medium text-[#27557a] bg-[#EBF3FA] px-2.5 py-1 rounded">
+                  {revenueByDateSeries.list.length} días activos
                 </span>
               </div>
 
-              {revenueSeries.list.length === 0 ? (
+              {revenueByDateSeries.list.length === 0 ? (
                 <div className="py-16 text-center text-sm text-slate-500">
-                  No hay ventas para los filtros seleccionados.
+                  No hay ventas registradas para los filtros seleccionados.
                 </div>
               ) : (
-                <div className="pt-6 space-y-2">
-                  <div className="h-52 flex items-end justify-around gap-3 border-b border-slate-200 pb-2 px-2">
-                    {revenueSeries.list.map((point) => {
+                <div className="pt-6">
+                  <div className="h-56 flex items-end justify-around gap-3 border-b border-slate-200 pb-2 px-2">
+                    {revenueByDateSeries.list.map((point) => {
                       const heightPct = Math.max(
                         10,
-                        Math.round((point.revenue / revenueSeries.maxRev) * 100),
+                        Math.round((point.revenue / revenueByDateSeries.maxRev) * 100),
                       );
                       return (
                         <div
                           key={point.label}
                           className="flex-1 flex flex-col items-center justify-end h-full group"
                         >
-                          <span className="font-mono-num text-[11px] font-medium text-slate-700 mb-1.5">
+                          <span className="font-mono-num text-[11px] font-semibold text-[#27557a] mb-1.5">
                             S/ {point.revenue.toFixed(0)}
                           </span>
-                          <div className="w-full max-w-[48px] bg-[#EEF1F5] rounded-t-md h-36 flex items-end overflow-hidden">
+                          <div className="w-full max-w-[52px] bg-[#F3F9FF] rounded-t-md h-40 flex items-end overflow-hidden border border-slate-100">
                             <div
-                              className="w-full bg-[#1E4068] group-hover:bg-[#163152] transition-[height] duration-300 rounded-t-md"
+                              className="w-full bg-[#27557a] group-hover:bg-[#3b7097] transition-[height,background-color] duration-300 rounded-t-md"
                               style={{ height: `${heightPct}%` }}
-                              title={`${point.label}: ${formatCurrency(point.revenue)} (${point.orders} pedidos)`}
+                              title={`${point.label}: ${formatCurrency(point.revenue)} (${point.orders} órdenes)`}
                             />
                           </div>
                         </div>
                       );
                     })}
                   </div>
-                  <div className="flex items-center justify-around gap-3 pt-1 px-2">
-                    {revenueSeries.list.map((point) => (
+                  <div className="flex items-center justify-around gap-3 pt-2 px-2">
+                    {revenueByDateSeries.list.map((point) => (
                       <div key={point.label} className="flex-1 text-center">
-                        <p className="text-xs font-medium text-slate-700">
+                        <p className="text-xs font-medium text-[#0C1424]">
                           {point.label}
                         </p>
-                        <p className="font-mono-num text-[11px] text-slate-400">
+                        <p className="font-mono-num text-[11px] text-slate-500">
                           {point.orders} {point.orders === 1 ? "orden" : "órdenes"}
                         </p>
                       </div>
@@ -789,133 +809,134 @@ export function AdminProfile() {
               )}
             </div>
 
-            <div className="lg:col-span-4 flex flex-col gap-5">
-              {/* Medios de pago */}
-              <div className="bg-white border border-slate-200/80 rounded-xl p-5 flex-1 space-y-4">
-                <div>
-                  <h2 className="text-base font-semibold text-slate-900">
-                    Ingresos por medio de pago
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Pulsa un método para filtrar
-                  </p>
-                </div>
+            {/* Donut SVG Interactivo estilo FullStack */}
+            <div className="bg-white rounded-xl border border-slate-200/80 p-6 flex flex-col justify-between">
+              <div className="pb-4 border-b border-slate-100">
+                <h2 className="text-base font-semibold text-[#27557a]">
+                  Ingresos por medio de pago
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Haz clic en un método para segmentar el dashboard
+                </p>
+              </div>
 
-                <div className="w-full h-3 rounded-full bg-[#EEF1F5] overflow-hidden flex">
-                  {paymentDistribution.map((slice) => (
-                    <div
-                      key={slice.key}
-                      style={{
-                        width: `${slice.pct}%`,
-                        backgroundColor: slice.color,
-                      }}
-                      title={`${slice.label}: ${slice.pct}%`}
+              <div className="my-4 flex items-center justify-center">
+                <div className="relative w-36 h-36 flex items-center justify-center">
+                  <svg className="w-36 h-36 -rotate-90" viewBox="0 0 36 36">
+                    <circle
+                      cx="18"
+                      cy="18"
+                      r="15.915"
+                      fill="transparent"
+                      stroke="#E3E8F6"
+                      strokeWidth="3.8"
                     />
-                  ))}
-                </div>
-
-                <div className="space-y-2">
-                  {paymentDistribution.map((item) => {
-                    const selected = paymentFilter === item.key;
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        onClick={() =>
-                          setPaymentFilter(selected ? "all" : item.key)
-                        }
-                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg border text-xs transition-colors duration-150 cursor-pointer ${
-                          selected
-                            ? "border-[#1E4068] bg-[#EDF3FA]"
-                            : "border-slate-200/80 bg-white hover:bg-[#F6F7F9]"
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span
-                            className="w-2.5 h-2.5 rounded-xs shrink-0"
-                            style={{ backgroundColor: item.color }}
+                    {(() => {
+                      let accumulated = 0;
+                      return paymentDistribution.map((slice) => {
+                        const dash = `${slice.pct} ${100 - slice.pct}`;
+                        const offset = 100 - accumulated;
+                        accumulated += slice.pct;
+                        return (
+                          <circle
+                            key={slice.key}
+                            cx="18"
+                            cy="18"
+                            r="15.915"
+                            fill="transparent"
+                            stroke={slice.color}
+                            strokeWidth="3.8"
+                            strokeDasharray={dash}
+                            strokeDashoffset={offset}
                           />
-                          <span className="font-medium text-slate-800 truncate">
-                            {item.label}
-                          </span>
-                          <span className="font-mono-num text-slate-400">
-                            ({item.count})
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="font-mono-num font-semibold text-slate-900">
-                            {formatCurrency(item.amount)}
-                          </span>
-                          <span className="font-mono-num text-slate-500 w-9 text-right">
-                            {item.pct}%
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
+                        );
+                      });
+                    })()}
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span className="text-[11px] font-medium text-slate-500">
+                      Total
+                    </span>
+                    <span className="font-mono-num text-sm font-semibold text-[#27557a]">
+                      S/ {totalRevenue.toFixed(0)}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* Acceso directo al Clasificador ML */}
-              <div className="bg-white border border-slate-200/80 rounded-xl p-5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono-num text-xs font-medium text-[#1E4068]">
-                    Modelo v2.1.0 · Bot WhatsApp
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#15803D]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
-                    Activo
-                  </span>
-                </div>
-                <p className="text-sm font-semibold text-slate-900">
-                  Regresión Logística Multiclase
-                </p>
-                <p className="font-mono-num text-xs text-slate-600">
-                  CV F1 96.57% · Test F1 95.23% · +51 937 395 986
-                </p>
-                <Link
-                  to="/clasificador-ml"
-                  className="w-full h-9 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors duration-150"
-                >
-                  Abrir clasificador ML
-                  <IconArrowRight size={14} />
-                </Link>
+              <div className="space-y-2">
+                {paymentDistribution.map((item) => {
+                  const isSelected = paymentFilter === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() =>
+                        setPaymentFilter(isSelected ? "all" : item.key)
+                      }
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg border text-xs transition-colors duration-150 cursor-pointer ${
+                        isSelected
+                          ? "border-[#27557a] bg-[#EBF3FA] font-semibold"
+                          : "border-slate-200/80 hover:bg-[#F3F9FF]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="h-3 w-3 rounded-xs shrink-0"
+                          style={{ backgroundColor: item.color }}
+                        />
+                        <span className="text-[#0C1424]">{item.label}</span>
+                        <span className="font-mono-num text-slate-400">
+                          ({item.count})
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono-num font-semibold text-[#0C1424]">
+                          {formatCurrency(item.amount)}
+                        </span>
+                        <span className="font-mono-num text-slate-500 w-9 text-right">
+                          {item.pct}%
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </section>
 
-          {/* Categorías: Ingresos vs Capital en Stock */}
-          <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-5">
+          {/* Desempeño por Categoría en grid 2 columnas */}
+          <section className="bg-white rounded-xl border border-slate-200/80 p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  Desempeño por categoría: ingresos vs. capital en stock
+                <h2 className="text-base font-semibold text-[#27557a]">
+                  Desempeño por categoría: ingresos generados vs. capital en stock
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Haz clic en una fila para filtrar tablas por esa línea de repuestos
+                  Selecciona una categoría para filtrar tablas y detectar oportunidades de campaña
                 </p>
               </div>
               <div className="flex items-center gap-4 text-xs text-slate-600">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#1E4068]" />
-                  Ingresos
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <span className="h-3 w-3 rounded-xs bg-[#27557a]" />
+                  Ventas (S/)
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#C7D4E5]" />
-                  Capital en stock
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <span className="h-3 w-3 rounded-xs bg-[#93c5fd]" />
+                  Capital en stock (S/)
                 </span>
               </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {categoryAnalytics.rows.map((row) => {
                 const revWidth = Math.round(
-                  (row.revenue / categoryAnalytics.maxVal) * 100,
+                  (row.revenue / categoryAnalytics.maxMetric) * 100,
                 );
                 const stockWidth = Math.round(
-                  (row.stockValue / categoryAnalytics.maxVal) * 100,
+                  (row.stockValue / categoryAnalytics.maxMetric) * 100,
                 );
-                const isSelected =
+                const active =
                   categoryFilter.toLowerCase() === row.category.toLowerCase();
 
                 return (
@@ -923,36 +944,52 @@ export function AdminProfile() {
                     key={row.category}
                     type="button"
                     onClick={() =>
-                      setCategoryFilter(isSelected ? "all" : row.category)
+                      setCategoryFilter(active ? "all" : row.category)
                     }
-                    className={`w-full text-left p-3 rounded-lg border transition-colors duration-150 cursor-pointer ${
-                      isSelected
-                        ? "border-[#1E4068] bg-[#EDF3FA]/60"
-                        : "border-slate-100 hover:bg-[#F6F7F9]"
+                    className={`w-full text-left p-3.5 rounded-lg border transition-colors duration-150 cursor-pointer ${
+                      active
+                        ? "border-[#27557a] bg-[#EBF3FA]/70"
+                        : "border-slate-200/80 hover:bg-[#F3F9FF]"
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs mb-2">
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-semibold text-[#0C1424]">
                         {row.category}
                       </span>
-                      <span className="font-mono-num text-slate-600">
-                        Ventas: {formatCurrency(row.revenue)} ({row.unitsSold} uds.) ·
-                        Stock: {formatCurrency(row.stockValue)} ({row.stockUnits} uds.)
+                      <span className="font-mono-num text-slate-500">
+                        Vendidos: <strong className="text-[#0C1424]">{row.unitsSold}</strong> | Stock:{" "}
+                        <strong className="text-[#0C1424]">{row.stockUnits}</strong>
                       </span>
                     </div>
-                    <div className="space-y-1.5">
-                      <div className="h-2 bg-[#EEF1F5] rounded-full overflow-hidden">
+
+                    <div className="flex items-center gap-2 text-[11px] mb-1.5">
+                      <span className="w-14 text-slate-500 shrink-0">Ventas:</span>
+                      <div className="flex-1 bg-[#F3F9FF] h-2.5 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#1E4068] rounded-full"
-                          style={{ width: `${Math.max(2, revWidth)}%` }}
+                          className="bg-[#27557a] h-full rounded-full"
+                          style={{
+                            width: `${Math.max(revWidth, row.revenue > 0 ? 4 : 0)}%`,
+                          }}
                         />
                       </div>
-                      <div className="h-2 bg-[#EEF1F5] rounded-full overflow-hidden">
+                      <span className="w-20 text-right font-mono-num font-semibold text-[#27557a]">
+                        S/ {row.revenue.toFixed(0)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-[11px]">
+                      <span className="w-14 text-slate-500 shrink-0">Stock:</span>
+                      <div className="flex-1 bg-[#F3F9FF] h-2.5 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#C7D4E5] rounded-full"
-                          style={{ width: `${Math.max(2, stockWidth)}%` }}
+                          className="bg-[#93c5fd] h-full rounded-full"
+                          style={{
+                            width: `${Math.max(stockWidth, row.stockValue > 0 ? 4 : 0)}%`,
+                          }}
                         />
                       </div>
+                      <span className="w-20 text-right font-mono-num font-medium text-slate-600">
+                        S/ {row.stockValue.toFixed(0)}
+                      </span>
                     </div>
                   </button>
                 );
@@ -960,266 +997,328 @@ export function AdminProfile() {
             </div>
           </section>
 
-          {/* Tablas Top Rotación y Candidatos a Promoción */}
+          {/* Matriz de Decisiones Comerciales */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-4">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  Mayor rotación
+            <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-200">
+                <h2 className="text-base font-semibold text-[#27557a]">
+                  Top repuestos con mayor rotación
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Repuestos con mayor salida de unidades
+                  Productos líderes en unidades comercializadas e ingresos
                 </p>
               </div>
-              <div className="divide-y divide-slate-100">
-                {topSellers.map((prod) => (
-                  <div
-                    key={prod.id}
-                    className="py-2.5 flex items-center justify-between gap-3 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-medium text-slate-900 truncate">
-                        {prod.name}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {prod.category || "General"}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="font-mono-num font-semibold text-[#1E4068]">
-                        {formatCurrency(prod.revenue)}
-                      </p>
-                      <p className="font-mono-num text-xs text-slate-500">
-                        {prod.unitsSold} vendidas
-                      </p>
-                    </div>
-                  </div>
-                ))}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-[#F3F9FF] text-slate-600 border-b border-slate-200">
+                      <th className="py-3 px-4 font-medium">Repuesto</th>
+                      <th className="py-3 px-3 font-medium">Categoría</th>
+                      <th className="py-3 px-3 font-medium text-center">Vendidos</th>
+                      <th className="py-3 px-3 font-medium text-center">Stock</th>
+                      <th className="py-3 px-4 font-medium text-right">Ingresos</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {topSellers.map((p) => (
+                      <tr key={p.id} className="hover:bg-[#F3F9FF]/60">
+                        <td className="py-3 px-4 font-medium text-[#0C1424]">
+                          {p.name}
+                        </td>
+                        <td className="py-3 px-3 text-slate-500">
+                          {p.category || "General"}
+                        </td>
+                        <td className="py-3 px-3 text-center font-mono-num font-semibold text-[#27557a]">
+                          {p.unitsSold} uds.
+                        </td>
+                        <td className="py-3 px-3 text-center">
+                          <span
+                            className={`px-2 py-0.5 rounded font-mono-num font-medium ${
+                              p.stock <= 5
+                                ? "bg-[#FFFBEB] text-[#B45309]"
+                                : "bg-[#EBF3FA] text-[#27557a]"
+                            }`}
+                          >
+                            {p.stock} uds.
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono-num font-semibold text-[#0C1424]">
+                          {formatCurrency(p.revenue)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-4">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  Candidatos a promoción
+            <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-200">
+                <h2 className="text-base font-semibold text-[#27557a]">
+                  Sugerencias de promoción (sobrestock / baja rotación)
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Mayor disponibilidad en almacén para impulsar rotación
+                  Repuestos con inventario amplio recomendados para campañas
                 </p>
               </div>
-              <div className="divide-y divide-slate-100">
-                {promotionCandidates.map((prod) => (
-                  <div
-                    key={prod.id}
-                    className="py-2.5 flex items-center justify-between gap-3 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-medium text-slate-900 truncate">
-                        {prod.name}
-                      </p>
-                      <p className="font-mono-num text-xs text-slate-500">
-                        Stock {prod.stock} uds. · {formatCurrency(prod.price)}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectCandidateForPromo(prod)}
-                      className="h-8 px-3 rounded-lg bg-[#EDF3FA] hover:bg-[#1E4068] text-[#1E4068] hover:text-white text-xs font-medium transition-colors duration-150 shrink-0 cursor-pointer"
-                    >
-                      Promocionar
-                    </button>
-                  </div>
-                ))}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-[#F3F9FF] text-slate-600 border-b border-slate-200">
+                      <th className="py-3 px-4 font-medium">Repuesto</th>
+                      <th className="py-3 px-3 font-medium text-center">Stock</th>
+                      <th className="py-3 px-3 font-medium text-center">Ventas</th>
+                      <th className="py-3 px-3 font-medium text-right">Precio</th>
+                      <th className="py-3 px-4 font-medium text-right">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {promotionCandidates.map((p) => (
+                      <tr key={p.id} className="hover:bg-[#F3F9FF]/60">
+                        <td className="py-3 px-4 font-medium text-[#0C1424]">
+                          {p.name}
+                        </td>
+                        <td className="py-3 px-3 text-center font-mono-num font-semibold text-[#0C1424]">
+                          {p.stock} uds.
+                        </td>
+                        <td className="py-3 px-3 text-center font-mono-num text-slate-500">
+                          {p.unitsSold} uds.
+                        </td>
+                        <td className="py-3 px-3 text-right font-mono-num font-medium text-[#0C1424]">
+                          {formatCurrency(p.price)}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleSelectCandidateForPromo(p)}
+                            className="px-2.5 py-1 rounded bg-[#27557a] hover:bg-[#1e4361] text-white font-medium text-[11px] cursor-pointer"
+                          >
+                            Promocionar
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           </section>
 
-          {/* Difusión de Promoción + Últimas Valoraciones */}
-          <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <form
-              id="panel-promociones-admin"
-              onSubmit={handleSendPromotion}
-              className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-4"
-            >
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  Difundir promoción en tiempo real
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Envía una alerta directa al catálogo de clientes conectados
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                  Producto vinculado (opcional)
-                </label>
-                <select
-                  value={promoProductId}
-                  onChange={(e) => setPromoProductId(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 outline-none focus:border-[#1E4068]"
-                >
-                  <option value="">Campaña general de tienda</option>
-                  {adjustedProducts.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({formatCurrency(p.price)})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                  Mensaje promocional
-                </label>
-                <textarea
-                  rows={3}
-                  value={promoMessage}
-                  onChange={(e) => setPromoMessage(e.target.value)}
-                  placeholder="Ej. 15% de descuento en kit de arrastre durante esta semana"
-                  className="w-full rounded-lg border border-slate-300 p-3 text-sm text-slate-900 outline-none focus:border-[#1E4068]"
-                />
-              </div>
-
-              {promoStatus && (
-                <div className="text-xs font-medium text-[#15803D] bg-[#F0FDF4] border border-green-200 px-3 py-2 rounded-lg inline-flex items-center gap-1.5 w-full">
-                  <IconCheck size={14} />
-                  {promoStatus}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={sendingPromo || !promoMessage.trim()}
-                className="h-10 px-5 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+          {/* Fila inferior: Emisor Promociones + Clasificador ML (1 col) y Ventas Recientes (2 cols) */}
+          <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <div className="space-y-6">
+              <form
+                id="panel-promociones-admin"
+                onSubmit={handleSendPromotion}
+                className="bg-white rounded-xl border border-slate-200/80 p-6 space-y-4"
               >
-                <IconSend size={14} />
-                {sendingPromo ? "Publicando..." : "Publicar en vivo"}
-              </button>
-            </form>
+                <div className="pb-3 border-b border-slate-100">
+                  <h2 className="text-base font-semibold text-[#27557a]">
+                    Difusión de promoción en tiempo real
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Notificación instantánea hacia el catálogo público
+                  </p>
+                </div>
 
-            <div className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-4">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  Últimas valoraciones de clientes
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Opiniones verificadas del catálogo público
-                </p>
-              </div>
-              <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-                {reviews.slice(0, 6).map((rev) => (
-                  <div
-                    key={rev.id}
-                    className="p-3.5 rounded-lg bg-[#F6F7F9] border border-slate-200/80 space-y-1.5"
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                    Producto vinculado
+                  </label>
+                  <select
+                    value={promoProductId}
+                    onChange={(e) => setPromoProductId(e.target.value)}
+                    className="w-full h-10 px-3 bg-[#F3F9FF] border border-slate-300 rounded-lg text-xs text-[#0C1424] outline-none focus:border-[#27557a]"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-900 truncate">
-                        {rev.productName}
-                      </span>
-                      <span className="inline-flex items-center gap-0.5 shrink-0">
-                        {[1, 2, 3, 4, 5].map((s) => (
-                          <IconStar
-                            key={s}
-                            size={12}
-                            filled={s <= rev.rating}
-                            className={
-                              s <= rev.rating ? "text-[#D97706]" : "text-slate-300"
-                            }
-                          />
-                        ))}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-600">{rev.comment}</p>
-                    <p className="font-mono-num text-[11px] text-slate-500">
-                      {rev.userName}
+                    <option value="">Catálogo general</option>
+                    {adjustedProducts.map((p) => (
+                      <option key={p.id} value={String(p.id)}>
+                        {p.name} — {formatCurrency(p.price)} ({p.stock ?? 0} uds.)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                    Mensaje para el cliente
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={promoMessage}
+                    onChange={(e) => setPromoMessage(e.target.value)}
+                    placeholder="Ej. Descuento especial de 15% en kit de arrastre"
+                    className="w-full p-3 bg-[#F3F9FF] border border-slate-300 rounded-lg text-xs text-[#0C1424] outline-none focus:border-[#27557a]"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={sendingPromo || !promoMessage.trim()}
+                  className="w-full h-10 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                >
+                  <IconSend size={14} />
+                  {sendingPromo ? "Publicando..." : "Emitir promoción en vivo"}
+                </button>
+
+                {promoStatus && (
+                  <p className="text-xs font-medium text-[#15803D] bg-[#F0FDF4] border border-green-200 px-3 py-2 rounded-lg">
+                    {promoStatus}
+                  </p>
+                )}
+              </form>
+
+              {/* Tarjeta Monitor ML PROY */}
+              <div className="bg-white rounded-xl border border-slate-200/80 p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono-num text-xs font-medium text-[#27557a]">
+                    Modelo v2.1.0-PROY-20261124
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#15803D]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
+                    Activo
+                  </span>
+                </div>
+                <p className="text-sm font-semibold text-[#0C1424]">
+                  Regresión Logística Multiclase
+                </p>
+                <p className="font-mono-num text-xs text-slate-600">
+                  CV F1 96.57% · Test F1 95.23% · Bot +51 937 395 986
+                </p>
+                <Link
+                  to="/clasificador-ml"
+                  className="w-full h-9 rounded-lg bg-[#EBF3FA] hover:bg-[#27557a] text-[#27557a] hover:text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150"
+                >
+                  Abrir bandeja ML y WhatsApp
+                  <IconArrowRight size={14} />
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-2 space-y-6">
+              {/* Transacciones en vivo */}
+              <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                  <div>
+                    <h2 className="text-base font-semibold text-[#27557a]">
+                      Registro de transacciones en tiempo real
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Compras procesadas reflejadas automáticamente
                     </p>
                   </div>
-                ))}
-              </div>
-            </div>
-          </section>
+                  <Link
+                    to="/boletas-facturas"
+                    className="text-xs font-semibold text-[#27557a] hover:underline"
+                  >
+                    Ver historial completo
+                  </Link>
+                </div>
 
-          {/* Ventas recientes */}
-          <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  Ventas recientes
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-[#F3F9FF] text-slate-600 border-b border-slate-200">
+                        <th className="py-3 px-4 font-medium">Orden</th>
+                        <th className="py-3 px-3 font-medium">Cliente</th>
+                        <th className="py-3 px-3 font-medium">Detalle</th>
+                        <th className="py-3 px-3 font-medium">Pago</th>
+                        <th className="py-3 px-4 font-medium text-right">Importe</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredSales.slice(0, 7).map((sale) => (
+                        <tr key={sale.id} className="hover:bg-[#F3F9FF]/60">
+                          <td className="py-3 px-4 font-mono-num font-semibold text-[#0C1424]">
+                            #{sale.id}
+                          </td>
+                          <td className="py-3 px-3 font-medium text-[#0C1424]">
+                            {sale.fullName || "Cliente Web"}
+                          </td>
+                          <td className="py-3 px-3 text-slate-600 max-w-xs truncate">
+                            {(sale.items || [])
+                              .map(
+                                (i) =>
+                                  `${i.quantity}x ${i.product?.name || "Repuesto"}`,
+                              )
+                              .join(", ") || "Repuestos"}
+                          </td>
+                          <td className="py-3 px-3">
+                            <span className="px-2 py-0.5 rounded bg-[#EBF3FA] text-[#27557a] font-medium">
+                              {sale.paymentMethod}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono-num font-semibold text-[#27557a]">
+                            {formatCurrency(sale.total)}
+                          </td>
+                        </tr>
+                      ))}
+                      {filteredSales.length === 0 && (
+                        <tr>
+                          <td
+                            colSpan={5}
+                            className="py-8 text-center text-xs text-slate-500"
+                          >
+                            No existen transacciones con estos filtros.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Valoraciones */}
+              <div className="bg-white rounded-xl border border-slate-200/80 p-6 space-y-4">
+                <h2 className="text-base font-semibold text-[#27557a]">
+                  Últimas valoraciones de clientes
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Últimas transacciones procesadas
-                </p>
-              </div>
-              <Link
-                to="/boletas-facturas"
-                className="text-xs font-medium text-[#1E4068] hover:underline"
-              >
-                Ver comprobantes
-              </Link>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 text-xs text-slate-500">
-                    <th className="py-2.5 font-medium">Pedido</th>
-                    <th className="py-2.5 font-medium">Cliente</th>
-                    <th className="py-2.5 font-medium">Comprobante</th>
-                    <th className="py-2.5 font-medium">Pago</th>
-                    <th className="py-2.5 font-medium">Fecha</th>
-                    <th className="py-2.5 font-medium text-right">Total</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredSales.slice(0, 8).map((sale) => (
-                    <tr key={sale.id} className="hover:bg-[#F6F7F9]/60">
-                      <td className="py-3 font-mono-num text-xs font-medium text-[#1E4068]">
-                        #{sale.id}
-                      </td>
-                      <td className="py-3 text-slate-900">{sale.fullName}</td>
-                      <td className="py-3 text-xs text-slate-600">
-                        {sale.documentType?.toLowerCase() === "dni"
-                          ? "Boleta"
-                          : "Factura"}
-                      </td>
-                      <td className="py-3 text-xs text-slate-600">
-                        {sale.paymentMethod}
-                      </td>
-                      <td className="py-3 font-mono-num text-xs text-slate-500">
-                        {new Date(sale.createdAt).toLocaleDateString("es-PE")}
-                      </td>
-                      <td className="py-3 font-mono-num font-semibold text-slate-900 text-right">
-                        {formatCurrency(sale.total)}
-                      </td>
-                    </tr>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {reviews.slice(0, 4).map((rev) => (
+                    <div
+                      key={rev.id}
+                      className="p-3.5 rounded-lg bg-[#F3F9FF] border border-slate-200/80 space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#0C1424] truncate">
+                          {rev.productName}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5 shrink-0">
+                          {[1, 2, 3, 4, 5].map((s) => (
+                            <IconStar
+                              key={s}
+                              size={12}
+                              filled={s <= rev.rating}
+                              className={
+                                s <= rev.rating ? "text-[#D97706]" : "text-slate-300"
+                              }
+                            />
+                          ))}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 line-clamp-2">
+                        {rev.comment}
+                      </p>
+                      <p className="font-mono-num text-[11px] text-slate-500">
+                        {rev.userName}
+                      </p>
+                    </div>
                   ))}
-                  {filteredSales.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan={6}
-                        className="py-8 text-center text-xs text-slate-500"
-                      >
-                        No existen ventas registradas con estos filtros.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                </div>
+              </div>
             </div>
           </section>
         </div>
       ) : (
         /* Tab Reportes y Perfil */
         <div className="space-y-6">
-          {/* Exportación Excel */}
           <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-[#27557a]">
                 Exportación de reportes Excel (.xlsx)
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Descarga libros estructurados directamente desde la base de datos PostgreSQL
+                Descarga libros estructurados directamente desde PostgreSQL
               </p>
             </div>
 
@@ -1252,10 +1351,10 @@ export function AdminProfile() {
               ).map((rep) => (
                 <div
                   key={rep.type}
-                  className="border border-slate-200/80 rounded-xl p-4 bg-[#F6F7F9] flex flex-col justify-between gap-4"
+                  className="border border-slate-200/80 rounded-xl p-4 bg-[#F3F9FF] flex flex-col justify-between gap-4"
                 >
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-900">
+                    <h3 className="text-sm font-semibold text-[#0C1424]">
                       {rep.title}
                     </h3>
                     <p className="text-xs text-slate-600 mt-1">{rep.desc}</p>
@@ -1264,7 +1363,7 @@ export function AdminProfile() {
                     type="button"
                     disabled={exportingType === rep.type}
                     onClick={() => void handleDownloadReport(rep.type)}
-                    className="h-9 px-3.5 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    className="h-9 px-3.5 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   >
                     <IconDownload size={14} />
                     {exportingType === rep.type
@@ -1276,7 +1375,6 @@ export function AdminProfile() {
             </div>
           </section>
 
-          {/* Perfil del Administrador */}
           <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
               <div className="flex items-center gap-4">
@@ -1290,11 +1388,11 @@ export function AdminProfile() {
                   }
                 />
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900">
+                  <h2 className="text-lg font-semibold text-[#0C1424]">
                     {profile?.fullName || "Administrador Hurios Rally"}
                   </h2>
                   <p className="text-sm text-slate-600">{profile?.email}</p>
-                  <span className="inline-block mt-1 px-2 py-0.5 rounded bg-[#EDF3FA] text-[#1E4068] text-[11px] font-medium">
+                  <span className="inline-block mt-1 px-2 py-0.5 rounded bg-[#EBF3FA] text-[#27557a] text-[11px] font-medium">
                     {profile?.role || "ADMINISTRADOR"}
                   </span>
                 </div>
@@ -1304,7 +1402,7 @@ export function AdminProfile() {
                 <button
                   type="button"
                   onClick={() => setEditingProfile(true)}
-                  className="h-9 px-4 rounded-lg bg-[#EEF1F5] hover:bg-slate-200/80 text-slate-800 text-xs font-medium self-start sm:self-auto cursor-pointer"
+                  className="h-9 px-4 rounded-lg bg-[#E3E8F6] hover:bg-[#B2C0E6]/60 text-[#27557a] text-xs font-medium self-start sm:self-auto cursor-pointer"
                 >
                   Editar datos
                 </button>
@@ -1327,7 +1425,7 @@ export function AdminProfile() {
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                    className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
                   />
                 </div>
                 <div>
@@ -1340,7 +1438,7 @@ export function AdminProfile() {
                     onChange={(e) =>
                       setPhone(e.target.value.replace(/\D/g, "").slice(0, 9))
                     }
-                    className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                    className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
                   />
                 </div>
                 <div>
@@ -1351,21 +1449,21 @@ export function AdminProfile() {
                     type="text"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                    className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
                   />
                 </div>
                 <div className="flex gap-2">
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="h-9 px-4 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium cursor-pointer"
+                    className="h-9 px-4 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium cursor-pointer"
                   >
                     {savingProfile ? "Guardando..." : "Guardar"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingProfile(false)}
-                    className="h-9 px-4 rounded-lg bg-[#EEF1F5] text-slate-800 text-xs font-medium cursor-pointer"
+                    className="h-9 px-4 rounded-lg bg-[#E3E8F6] text-slate-800 text-xs font-medium cursor-pointer"
                   >
                     Cancelar
                   </button>
@@ -1373,21 +1471,21 @@ export function AdminProfile() {
               </form>
             ) : (
               <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                <div className="bg-[#F6F7F9] border border-slate-200/80 rounded-lg p-3.5">
+                <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5">
                   <dt className="text-xs text-slate-500">Responsable</dt>
-                  <dd className="font-medium text-slate-900 mt-0.5">
+                  <dd className="font-medium text-[#0C1424] mt-0.5">
                     {profile?.fullName || "No registrado"}
                   </dd>
                 </div>
-                <div className="bg-[#F6F7F9] border border-slate-200/80 rounded-lg p-3.5">
+                <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5">
                   <dt className="text-xs text-slate-500">Celular</dt>
-                  <dd className="font-mono-num font-medium text-slate-900 mt-0.5">
+                  <dd className="font-mono-num font-medium text-[#0C1424] mt-0.5">
                     {profile?.phone || "No registrado"}
                   </dd>
                 </div>
-                <div className="bg-[#F6F7F9] border border-slate-200/80 rounded-lg p-3.5">
+                <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5">
                   <dt className="text-xs text-slate-500">Dirección</dt>
-                  <dd className="font-medium text-slate-900 mt-0.5">
+                  <dd className="font-medium text-[#0C1424] mt-0.5">
                     {profile?.address || "Av. 22 de Agosto 1012, Comas"}
                   </dd>
                 </div>
