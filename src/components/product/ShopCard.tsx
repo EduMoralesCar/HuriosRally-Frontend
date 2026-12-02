@@ -207,11 +207,11 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         onClick={handleOpenDetails}
         className={`bg-white border rounded-xl p-4 flex flex-col cursor-pointer transition-colors duration-150 ${
           autoOpen
-            ? "border-[#1E4068] ring-2 ring-[#1E4068]/20"
+            ? "border-[#27557a] ring-2 ring-[#27557a]/20"
             : "border-slate-200/80 hover:border-slate-300"
         }`}
       >
-        <div className="relative aspect-[4/3] w-full mb-3 overflow-hidden rounded-lg bg-[#F6F7F9] border border-slate-100">
+        <div className="relative aspect-[4/3] w-full mb-3 overflow-hidden rounded-lg bg-[#F3F9FF] border border-slate-100">
           <img
             src={imgError ? "/assets/imgs/placeholder.svg" : imageUrl}
             alt={product.name}
@@ -226,7 +226,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
           )}
         </div>
 
-        <h3 className="text-base font-semibold text-slate-900 line-clamp-2 min-h-[2.75rem]">
+        <h3 className="text-base font-semibold text-[#0C1424] line-clamp-2 min-h-[2.75rem]">
           {product.name}
         </h3>
 
@@ -242,7 +242,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         </p>
 
         <div className="flex items-baseline justify-between gap-2 pt-3 border-t border-slate-100">
-          <span className="font-mono-num text-lg font-semibold text-[#1E4068]">
+          <span className="font-mono-num text-lg font-semibold text-[#27557a]">
             S/ {Number(product.price).toFixed(2)}
           </span>
           {localStock !== undefined && (
@@ -268,7 +268,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
           <button
             type="button"
             onClick={handleOpenDetails}
-            className="h-9 px-3 rounded-lg bg-[#EEF1F5] hover:bg-slate-200/80 text-slate-800 text-xs font-medium transition-colors duration-150 cursor-pointer"
+            className="h-9 px-3 rounded-lg bg-[#E3E8F6] hover:bg-slate-200/80 text-slate-800 text-xs font-medium transition-colors duration-150 cursor-pointer"
           >
             Ver detalle
           </button>
@@ -281,7 +281,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               className={`h-9 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors duration-150 ${
                 isOutOfStock
                   ? "bg-slate-200 text-slate-500 cursor-not-allowed"
-                  : "bg-[#1E4068] hover:bg-[#163152] text-white cursor-pointer active:scale-[0.98]"
+                  : "bg-[#27557a] hover:bg-[#1e4361] text-white cursor-pointer active:scale-[0.98]"
               }`}
             >
               <IconShoppingCart size={14} />
@@ -309,19 +309,19 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                       SKU #{product.id}
                     </span>
                     {product.category && (
-                      <span className="px-2 py-0.5 rounded bg-[#EDF3FA] text-[#1E4068] text-xs font-medium">
+                      <span className="px-2 py-0.5 rounded bg-[#EBF3FA] text-[#27557a] text-xs font-medium">
                         {product.category}
                       </span>
                     )}
                   </div>
-                  <h2 className="text-lg font-semibold text-slate-900 truncate mt-0.5">
+                  <h2 className="text-lg font-semibold text-[#0C1424] truncate mt-0.5">
                     {product.name}
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowDetails(false)}
-                  className="w-9 h-9 rounded-lg border border-slate-200 hover:bg-[#EEF1F5] text-slate-600 flex items-center justify-center transition-colors duration-150 cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-lg border border-slate-200 hover:bg-[#E3E8F6] text-slate-600 flex items-center justify-center transition-colors duration-150 cursor-pointer shrink-0"
                   aria-label="Cerrar detalle"
                 >
                   <IconX size={18} />
@@ -331,7 +331,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               <div className="p-6 space-y-8">
                 {/* Ficha principal */}
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-                  <div className="md:col-span-5 aspect-[4/3] rounded-xl overflow-hidden bg-[#F6F7F9] border border-slate-200/80">
+                  <div className="md:col-span-5 aspect-[4/3] rounded-xl overflow-hidden bg-[#F3F9FF] border border-slate-200/80">
                     <img
                       src={imgError ? "/assets/imgs/placeholder.svg" : imageUrl}
                       alt={product.name}
@@ -342,11 +342,11 @@ export const ShopCard: React.FC<ShopCardProps> = ({
 
                   <div className="md:col-span-7 space-y-4">
                     <div className="flex items-center justify-between flex-wrap gap-3">
-                      <span className="font-mono-num text-2xl font-semibold text-[#1E4068]">
+                      <span className="font-mono-num text-2xl font-semibold text-[#27557a]">
                         S/ {Number(product.price).toFixed(2)}
                       </span>
                       {localStock !== undefined && (
-                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F6F7F9] border border-slate-200/80 font-mono-num text-xs font-medium text-slate-800">
+                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F3F9FF] border border-slate-200/80 font-mono-num text-xs font-medium text-slate-800">
                           <span
                             className={`w-2 h-2 rounded-full ${
                               isOutOfStock
@@ -373,7 +373,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                         "Repuesto disponible en almacén Hurios Rally Comas con garantía de compatibilidad y entrega directa."}
                     </p>
 
-                    <div className="bg-[#F6F7F9] border border-slate-200/80 rounded-lg p-3.5 text-xs text-slate-600 space-y-1">
+                    <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5 text-xs text-slate-600 space-y-1">
                       <div className="flex items-center gap-2 text-slate-800 font-medium">
                         <IconCheck size={14} className="text-[#15803D]" />
                         <span>Despacho en tienda Comas o envío coordinado</span>
@@ -393,7 +393,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                           className={`h-10 px-5 rounded-lg text-sm font-medium inline-flex items-center gap-2 transition-colors duration-150 ${
                             isOutOfStock
                               ? "bg-slate-200 text-slate-500 cursor-not-allowed"
-                              : "bg-[#1E4068] hover:bg-[#163152] text-white cursor-pointer active:scale-[0.98]"
+                              : "bg-[#27557a] hover:bg-[#1e4361] text-white cursor-pointer active:scale-[0.98]"
                           }`}
                         >
                           <IconShoppingCart size={16} />
@@ -406,8 +406,8 @@ export const ShopCard: React.FC<ShopCardProps> = ({
 
                 {/* Sección de reseñas */}
                 <div className="border-t border-slate-200 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  <div className="lg:col-span-5 bg-[#F6F7F9] border border-slate-200/80 rounded-xl p-5">
-                    <h3 className="text-sm font-semibold text-slate-900 mb-3">
+                  <div className="lg:col-span-5 bg-[#F3F9FF] border border-slate-200/80 rounded-xl p-5">
+                    <h3 className="text-sm font-semibold text-[#0C1424] mb-3">
                       Escribir valoración
                     </h3>
 
@@ -422,7 +422,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                         </p>
                         <Link
                           to="/login"
-                          className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium transition-colors duration-150"
+                          className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium transition-colors duration-150"
                         >
                           Iniciar sesión
                         </Link>
@@ -466,7 +466,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                             value={newComment}
                             onChange={(e) => setNewComment(e.target.value)}
                             placeholder="Compatibilidad, acabado o tiempo de entrega"
-                            className="w-full rounded-lg bg-white border border-slate-300 p-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#1E4068] focus:ring-2 focus:ring-[#1E4068]/15"
+                            className="w-full rounded-lg bg-white border border-slate-300 p-2.5 text-sm text-[#0C1424] placeholder:text-slate-400 outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
                           />
                         </div>
 
@@ -484,7 +484,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                         <button
                           type="submit"
                           disabled={submittingReview || !newComment.trim()}
-                          className="w-full h-9 px-4 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium transition-colors duration-150 disabled:opacity-50 cursor-pointer"
+                          className="w-full h-9 px-4 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium transition-colors duration-150 disabled:opacity-50 cursor-pointer"
                         >
                           {submittingReview ? "Publicando..." : "Publicar valoración"}
                         </button>
@@ -494,10 +494,10 @@ export const ShopCard: React.FC<ShopCardProps> = ({
 
                   <div className="lg:col-span-7 flex flex-col">
                     <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-sm font-semibold text-slate-900">
+                      <h3 className="text-sm font-semibold text-[#0C1424]">
                         Comentarios recientes ({reviews.length})
                       </h3>
-                      <span className="font-mono-num text-xs font-medium text-[#1E4068] bg-[#EDF3FA] px-2.5 py-1 rounded">
+                      <span className="font-mono-num text-xs font-medium text-[#27557a] bg-[#EBF3FA] px-2.5 py-1 rounded">
                         Promedio {ratingStats.average.toFixed(1)} / 5.0
                       </span>
                     </div>
@@ -510,7 +510,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
                         >
                           <div className="flex items-center justify-between gap-2 mb-1">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="text-sm font-medium text-slate-900 truncate">
+                              <span className="text-sm font-medium text-[#0C1424] truncate">
                                 {rev.userName}
                               </span>
                               {rev.verifiedPurchase && (
