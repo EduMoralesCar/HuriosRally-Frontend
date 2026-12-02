@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
@@ -35,14 +35,14 @@ export function Cart() {
   const freeShipping = totalPrice >= 200;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7F9]">
+    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
       <Navbar />
 
       <main className="flex-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 border-b border-slate-200/80 mb-6">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0C1424]">
                 Carrito de compras
               </h1>
               <p className="text-sm text-slate-600 mt-1">
@@ -62,11 +62,11 @@ export function Cart() {
 
           {items.length === 0 ? (
             <div className="bg-white border border-slate-200/80 rounded-xl p-10 text-center max-w-lg mx-auto space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#EEF1F5] text-slate-500 flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-full bg-[#E3E8F6] text-slate-500 flex items-center justify-center mx-auto">
                 <IconShoppingCart size={22} />
               </div>
               <div className="space-y-1">
-                <h2 className="text-lg font-semibold text-slate-900">
+                <h2 className="text-lg font-semibold text-[#0C1424]">
                   No tienes repuestos en tu carrito
                 </h2>
                 <p className="text-sm text-slate-600">
@@ -75,7 +75,7 @@ export function Cart() {
               </div>
               <Link
                 to="/products"
-                className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-sm font-medium transition-colors duration-150"
+                className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium transition-colors duration-150"
               >
                 Ver catálogo
                 <IconArrowRight size={15} />
@@ -102,7 +102,7 @@ export function Cart() {
                       key={item.id}
                       className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4"
                     >
-                      <div className="w-full sm:w-28 h-28 rounded-lg bg-[#F6F7F9] border border-slate-200/80 overflow-hidden shrink-0">
+                      <div className="w-full sm:w-28 h-28 rounded-lg bg-[#F3F9FF] border border-slate-200/80 overflow-hidden shrink-0">
                         <img
                           src={imgUrl}
                           alt={item.name}
@@ -113,7 +113,7 @@ export function Cart() {
                       <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
                         <div className="flex items-start justify-between gap-4">
                           <div className="min-w-0">
-                            <h3 className="text-base font-semibold text-slate-900 truncate">
+                            <h3 className="text-base font-semibold text-[#0C1424] truncate">
                               {item.name}
                             </h3>
                             <p className="text-xs text-slate-500 line-clamp-2 mt-0.5">
@@ -127,7 +127,7 @@ export function Cart() {
                             )}
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="font-mono-num text-base font-semibold text-[#1E4068]">
+                            <p className="font-mono-num text-base font-semibold text-[#27557a]">
                               S/ {(item.price * item.quantity).toFixed(2)}
                             </p>
                             <p className="font-mono-num text-xs text-slate-500">
@@ -144,12 +144,12 @@ export function Cart() {
                                 updateQuantity(item.id, item.quantity - 1)
                               }
                               disabled={item.quantity <= 1}
-                              className="w-9 h-9 flex items-center justify-center text-slate-700 hover:bg-[#F6F7F9] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                              className="w-9 h-9 flex items-center justify-center text-slate-700 hover:bg-[#F3F9FF] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                               aria-label="Disminuir cantidad"
                             >
                               -
                             </button>
-                            <span className="w-10 text-center font-mono-num text-xs font-medium text-slate-900 border-x border-slate-300 h-9 flex items-center justify-center">
+                            <span className="w-10 text-center font-mono-num text-xs font-medium text-[#0C1424] border-x border-slate-300 h-9 flex items-center justify-center">
                               {item.quantity}
                             </span>
                             <button
@@ -158,7 +158,7 @@ export function Cart() {
                                 updateQuantity(item.id, item.quantity + 1)
                               }
                               disabled={reachedMax}
-                              className="w-9 h-9 flex items-center justify-center text-slate-700 hover:bg-[#F6F7F9] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                              className="w-9 h-9 flex items-center justify-center text-slate-700 hover:bg-[#F3F9FF] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                               aria-label="Aumentar cantidad"
                               title={
                                 reachedMax
@@ -188,7 +188,7 @@ export function Cart() {
               {/* Resumen lateral */}
               <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
                 <div className="bg-white border border-slate-200/80 rounded-xl p-5 space-y-4">
-                  <h2 className="text-base font-semibold text-slate-900">
+                  <h2 className="text-base font-semibold text-[#0C1424]">
                     Resumen del pedido
                   </h2>
 
@@ -197,16 +197,16 @@ export function Cart() {
                       Subtotal ({totalItems}{" "}
                       {totalItems === 1 ? "repuesto" : "repuestos"})
                     </span>
-                    <span className="font-mono-num font-semibold text-slate-900">
+                    <span className="font-mono-num font-semibold text-[#0C1424]">
                       S/ {Number(totalPrice).toFixed(2)}
                     </span>
                   </div>
 
                   {/* Envío gratis */}
-                  <div className="bg-[#F6F7F9] border border-slate-200/80 rounded-lg p-3.5 space-y-2">
+                  <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5 space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-slate-800 inline-flex items-center gap-1.5">
-                        <IconTruck size={14} className="text-[#1E4068]" />
+                        <IconTruck size={14} className="text-[#27557a]" />
                         Envío Lima Norte
                       </span>
                       <span
@@ -220,7 +220,7 @@ export function Cart() {
                     <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-[width] duration-300 ${
-                          freeShipping ? "bg-[#15803D]" : "bg-[#1E4068]"
+                          freeShipping ? "bg-[#15803D]" : "bg-[#27557a]"
                         }`}
                         style={{ width: `${progressPct}%` }}
                       />
@@ -234,7 +234,7 @@ export function Cart() {
                       ) : (
                         <>
                           Agrega{" "}
-                          <span className="font-mono-num font-medium text-slate-900">
+                          <span className="font-mono-num font-medium text-[#0C1424]">
                             S/ {(200 - totalPrice).toFixed(2)}
                           </span>{" "}
                           más para envío gratuito desde S/ 200.00
@@ -246,7 +246,7 @@ export function Cart() {
                   <button
                     type="button"
                     onClick={handleProceedToCheckout}
-                    className="w-full h-11 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer active:scale-[0.98]"
+                    className="w-full h-11 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer active:scale-[0.98]"
                   >
                     Continuar al checkout
                     <IconArrowRight size={16} />
@@ -254,7 +254,7 @@ export function Cart() {
 
                   <Link
                     to="/products"
-                    className="w-full h-9 rounded-lg bg-[#EEF1F5] hover:bg-slate-200/80 text-slate-800 text-xs font-medium inline-flex items-center justify-center transition-colors duration-150"
+                    className="w-full h-9 rounded-lg bg-[#E3E8F6] hover:bg-slate-200/80 text-slate-800 text-xs font-medium inline-flex items-center justify-center transition-colors duration-150"
                   >
                     Seguir agregando repuestos
                   </Link>
@@ -280,17 +280,17 @@ export function Cart() {
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-[#EDF3FA] text-[#1E4068] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-[#EBF3FA] text-[#27557a] flex items-center justify-center shrink-0">
                     <IconLock size={17} />
                   </div>
-                  <h3 className="text-base font-semibold text-slate-900">
+                  <h3 className="text-base font-semibold text-[#0C1424]">
                     Inicia sesión para finalizar
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowLoginModal(false)}
-                  className="w-8 h-8 rounded-lg hover:bg-[#EEF1F5] text-slate-500 flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-lg hover:bg-[#E3E8F6] text-slate-500 flex items-center justify-center cursor-pointer"
                   aria-label="Cerrar"
                 >
                   <IconX size={16} />
@@ -306,14 +306,14 @@ export function Cart() {
                 <Link
                   to="/login"
                   state={{ from: "/cart" }}
-                  className="w-full h-10 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-sm font-medium inline-flex items-center justify-center transition-colors duration-150"
+                  className="w-full h-10 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium inline-flex items-center justify-center transition-colors duration-150"
                 >
                   Iniciar sesión
                 </Link>
                 <button
                   type="button"
                   onClick={() => setShowLoginModal(false)}
-                  className="w-full h-9 rounded-lg text-xs font-medium text-slate-600 hover:bg-[#F6F7F9] cursor-pointer"
+                  className="w-full h-9 rounded-lg text-xs font-medium text-slate-600 hover:bg-[#F3F9FF] cursor-pointer"
                 >
                   Cancelar
                 </button>

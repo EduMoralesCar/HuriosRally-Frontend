@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import Navbar from "../components/layout/Navbar";
 import { sendVerificationCode, verifyCode } from "../api/auth";
 import { saveRole, saveToken } from "../utils/token";
-import { IconArrowLeft, IconCheck } from "../components/ui/Icons";
+import { IconCheck } from "../components/ui/Icons";
 
 export function VerifyEmail() {
   const [searchParams] = useSearchParams();
@@ -66,53 +67,40 @@ export function VerifyEmail() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F6F7F9] flex flex-col justify-center items-center px-4 py-10">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-2.5">
+    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
+      <Navbar />
+
+      <main className="flex-1 flex flex-col justify-center items-center px-4 py-10">
+        <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-5">
+          <div className="text-center space-y-2">
             <img
               src="/assets/imgs/logo.webp"
               alt="Hurios Rally"
-              className="h-8 w-auto"
+              className="h-14 w-auto mx-auto"
             />
-            <span className="text-base font-semibold tracking-tight text-slate-900">
-              Hurios Rally
-            </span>
-          </Link>
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-[#1E4068]"
-          >
-            <IconArrowLeft size={14} />
-            Ir al login
-          </Link>
-        </div>
-
-        <div className="bg-white border border-slate-200/80 rounded-xl p-6 sm:p-8 space-y-5">
-          <div className="space-y-1">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+            <h1 className="text-xl font-semibold text-[#0C1424]">
               Verifica tu correo
             </h1>
             <p className="text-sm text-slate-600">
               Ingresa el código de 6 dígitos enviado a{" "}
-              <span className="font-medium text-slate-900">
+              <span className="font-medium text-[#0C1424]">
                 {email || "tu correo"}
               </span>
             </p>
           </div>
 
           {demoCode && (
-            <div className="bg-[#EDF3FA] border border-[#1E4068]/20 rounded-lg p-3 flex items-center justify-between text-xs">
+            <div className="bg-[#EBF3FA] border border-[#27557a]/20 rounded-lg p-3 flex items-center justify-between text-xs">
               <div>
                 <span className="text-slate-600">Código recibido: </span>
-                <span className="font-mono-num font-semibold text-[#1E4068]">
+                <span className="font-mono-num font-semibold text-[#27557a]">
                   {demoCode}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setCode(demoCode)}
-                className="px-2.5 py-1 rounded bg-[#1E4068] text-white font-medium cursor-pointer"
+                className="px-2.5 py-1 rounded bg-[#27557a] text-white font-medium cursor-pointer"
               >
                 Autocompletar
               </button>
@@ -143,7 +131,7 @@ export function VerifyEmail() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="correo@ejemplo.com"
                 required
-                className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-slate-900 outline-none focus:border-[#1E4068] focus:ring-2 focus:ring-[#1E4068]/15"
+                className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
               />
             </div>
 
@@ -161,33 +149,35 @@ export function VerifyEmail() {
                 placeholder="123456"
                 inputMode="numeric"
                 required
-                className="w-full h-12 text-center font-mono-num text-xl tracking-[0.45em] bg-white border border-slate-300 rounded-lg px-3 text-slate-900 outline-none focus:border-[#1E4068] focus:ring-2 focus:ring-[#1E4068]/15"
+                className="w-full h-12 text-center font-mono-num text-xl tracking-[0.45em] bg-white border border-slate-300 rounded-lg px-3 text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading || code.trim().length !== 6}
-              className="w-full h-11 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-sm font-medium transition-colors duration-150 disabled:opacity-50 cursor-pointer"
+              className="w-full h-11 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium transition-colors duration-150 disabled:opacity-50 cursor-pointer"
             >
               {loading ? "Verificando..." : "Confirmar verificación"}
             </button>
           </form>
 
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-slate-500">¿No recibiste el código?</span>
+            <Link to="/login" className="text-slate-600 hover:text-[#27557a]">
+              Volver al login
+            </Link>
             <button
               type="button"
               onClick={handleResend}
               disabled={resending}
-              className="font-medium text-[#1E4068] hover:underline disabled:opacity-50 cursor-pointer"
+              className="font-medium text-[#27557a] hover:underline disabled:opacity-50 cursor-pointer"
             >
               {resending ? "Enviando..." : "Reenviar código"}
             </button>
           </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
 

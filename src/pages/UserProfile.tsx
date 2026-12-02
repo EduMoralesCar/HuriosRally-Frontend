@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
@@ -89,14 +89,14 @@ export function UserProfile() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7F9]">
+    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
       <Navbar />
 
       <main className="flex-1">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 border-b border-slate-200/80">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0C1424]">
                 Mi cuenta
               </h1>
               <p className="text-sm text-slate-600 mt-1">
@@ -105,7 +105,7 @@ export function UserProfile() {
             </div>
             <Link
               to="/my-orders"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white border border-slate-200 hover:bg-[#EEF1F5] text-xs font-medium text-slate-800 self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white border border-slate-200 hover:bg-[#E3E8F6] text-xs font-medium text-slate-800 self-start sm:self-auto"
             >
               <IconReceipt size={15} />
               Ver mis pedidos
@@ -144,12 +144,12 @@ export function UserProfile() {
                     }
                   />
                   <div>
-                    <h2 className="text-lg font-semibold text-slate-900">
+                    <h2 className="text-lg font-semibold text-[#0C1424]">
                       {profile?.fullName || "Usuario Hurios Rally"}
                     </h2>
                     <p className="text-sm text-slate-600">{profile?.email}</p>
                     <div className="flex items-center gap-2 mt-1.5">
-                      <span className="px-2 py-0.5 rounded bg-[#EDF3FA] text-[#1E4068] text-[11px] font-medium">
+                      <span className="px-2 py-0.5 rounded bg-[#EBF3FA] text-[#27557a] text-[11px] font-medium">
                         {profile?.role || "CLIENTE"}
                       </span>
                       {profile?.createdAt && (
@@ -168,7 +168,7 @@ export function UserProfile() {
                   <button
                     type="button"
                     onClick={() => setEditing(true)}
-                    className="h-9 px-4 rounded-lg bg-[#EEF1F5] hover:bg-slate-200/80 text-slate-800 text-xs font-medium inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+                    className="h-9 px-4 rounded-lg bg-[#E3E8F6] hover:bg-slate-200/80 text-slate-800 text-xs font-medium inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
                   >
                     <IconEdit size={14} />
                     Editar datos
@@ -187,7 +187,7 @@ export function UserProfile() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Nombre y apellidos"
-                      className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                      className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
                     />
                   </div>
 
@@ -203,7 +203,7 @@ export function UserProfile() {
                       }
                       placeholder="987654321"
                       maxLength={9}
-                      className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                      className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
                     />
                   </div>
 
@@ -216,7 +216,7 @@ export function UserProfile() {
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="Av. / Jr. / Mz. Lt."
-                      className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-slate-900 outline-none focus:border-[#1E4068]"
+                      className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
                     />
                   </div>
 
@@ -224,14 +224,14 @@ export function UserProfile() {
                     <button
                       type="submit"
                       disabled={saving}
-                      className="h-10 px-5 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-sm font-medium disabled:opacity-50 cursor-pointer"
+                      className="h-10 px-5 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium disabled:opacity-50 cursor-pointer"
                     >
                       {saving ? "Guardando..." : "Guardar cambios"}
                     </button>
                     <button
                       type="button"
                       onClick={handleCancel}
-                      className="h-10 px-4 rounded-lg bg-[#EEF1F5] hover:bg-slate-200/80 text-slate-800 text-sm font-medium cursor-pointer"
+                      className="h-10 px-4 rounded-lg bg-[#E3E8F6] hover:bg-slate-200/80 text-slate-800 text-sm font-medium cursor-pointer"
                     >
                       Cancelar
                     </button>
@@ -239,25 +239,25 @@ export function UserProfile() {
                 </form>
               ) : (
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                  <div className="bg-[#F6F7F9] border border-slate-200/80 rounded-lg p-3.5">
+                  <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5">
                     <dt className="text-xs text-slate-500">Nombre completo</dt>
-                    <dd className="font-medium text-slate-900 mt-0.5">
+                    <dd className="font-medium text-[#0C1424] mt-0.5">
                       {profile?.fullName || "No registrado"}
                     </dd>
                   </div>
 
-                  <div className="bg-[#F6F7F9] border border-slate-200/80 rounded-lg p-3.5">
+                  <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5">
                     <dt className="text-xs text-slate-500">Celular</dt>
-                    <dd className="font-mono-num font-medium text-slate-900 mt-0.5">
+                    <dd className="font-mono-num font-medium text-[#0C1424] mt-0.5">
                       {profile?.phone || "No registrado"}
                     </dd>
                   </div>
 
-                  <div className="sm:col-span-2 bg-[#F6F7F9] border border-slate-200/80 rounded-lg p-3.5">
+                  <div className="sm:col-span-2 bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5">
                     <dt className="text-xs text-slate-500">
                       Dirección de entrega
                     </dt>
-                    <dd className="font-medium text-slate-900 mt-0.5">
+                    <dd className="font-medium text-[#0C1424] mt-0.5">
                       {profile?.address || "No registrada"}
                     </dd>
                   </div>
