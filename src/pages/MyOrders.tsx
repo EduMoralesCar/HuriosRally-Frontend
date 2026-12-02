@@ -6,7 +6,13 @@ import { getMyOrders, getSaleById, type PaymentSale } from "../api/payments";
 import { submitProductReview } from "../api/realtimeSync";
 import { getUserProfile } from "../api/user";
 import { getToken } from "../utils/token";
-import { IconCheck, IconPackage, IconStar } from "../components/ui/Icons";
+import { downloadSaleReceiptPDF } from "../utils/pdfGenerator";
+import {
+  IconCheck,
+  IconDownload,
+  IconPackage,
+  IconStar,
+} from "../components/ui/Icons";
 
 function formatCurrency(value: number) {
   return `S/ ${Number(value || 0).toFixed(2)}`;
@@ -82,7 +88,8 @@ export function MyOrders() {
       setDetailsLoading(true);
       setError(null);
       setReviewingItemId(null);
-      const sale = await getSaleById(orderId);
+      const localMatch = orders.find((o) => o.id === orderId);
+      const sale = localMatch || (await getSaleById(orderId));
       setSelectedOrder(sale);
     } catch (err) {
       setError(
@@ -90,6 +97,17 @@ export function MyOrders() {
       );
     } finally {
       setDetailsLoading(false);
+    }
+  };
+
+  const handleDownloadOrderPdf = async (order: PaymentSale) => {
+    try {
+      setError(null);
+      await downloadSaleReceiptPDF(order);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "No se pudo descargar el comprobante PDF",
+      );
     }
   };
 
@@ -240,9 +258,19 @@ export function MyOrders() {
                           {selectedOrder.status}
                         </h2>
                       </div>
-                      <span className="font-mono-num text-xs text-slate-500">
-                        {formatDate(selectedOrder.createdAt)}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono-num text-xs text-slate-500">
+                          {formatDate(selectedOrder.createdAt)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => void handleDownloadOrderPdf(selectedOrder)}
+                          className="h-8 px-3 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <IconDownload size={13} />
+                          Descargar PDF
+                        </button>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#F3F9FF] border border-slate-200/80 rounded-xl p-4 text-xs">

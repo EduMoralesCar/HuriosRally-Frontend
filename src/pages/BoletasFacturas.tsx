@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminLayout from "../components/layout/AdminLayout";
 import { getAllSales, getSaleById, type PaymentSale } from "../api/payments";
-import { generateBoletaPDF, generateFacturaPDF } from "../utils/pdfGenerator";
+import { downloadSaleReceiptPDF } from "../utils/pdfGenerator";
 import { getToken } from "../utils/token";
 import {
   IconChevronLeft,
@@ -171,58 +171,9 @@ export function BoletasFacturas() {
     try {
       setDownloadId(invoiceId);
       setError(null);
-      const sale = await getSaleById(invoiceId);
-      const items = (sale.items || []).map((item) => ({
-        name: item.product?.name || `Producto #${item.id}`,
-        quantity: item.quantity,
-        unitPrice: item.unitPrice,
-        total: item.subtotal,
-      }));
-      const currentDate = new Date(sale.createdAt).toLocaleDateString("es-PE");
-      const paymentMethodLabel =
-        sale.paymentMethod?.toLowerCase().includes("yape")
-          ? "Yape"
-          : "Tarjeta";
-      const deliveryMethodLabel =
-        sale.deliveryMethod === "pickup"
-          ? "Recojo en tienda"
-          : "Entrega a domicilio";
-
-      const baseImponible = sale.total / 1.18;
-      const igvCalculado = sale.total - baseImponible;
-
-      if (getInvoiceType(sale.documentType) === "boleta") {
-        await generateBoletaPDF({
-          boletaNumber: `B001-${String(sale.id).padStart(5, "0")}`,
-          date: currentDate,
-          clientName: sale.fullName,
-          clientDNI: sale.dni || "---",
-          items,
-          subtotal: sale.subtotal,
-          igv: igvCalculado,
-          total: sale.total,
-          paymentMethod: paymentMethodLabel,
-          deliveryMethod: deliveryMethodLabel,
-        });
-      } else {
-        await generateFacturaPDF({
-          facturaNumber: `F001-${String(sale.id).padStart(5, "0")}`,
-          date: currentDate,
-          clientName: sale.companyName || sale.fullName,
-          clientRUC: sale.ruc || "---",
-          clientAddress: sale.companyAddress || "Lima, Perú",
-          items,
-          subtotal: sale.subtotal,
-          anticipos: 0,
-          descuentos: 0,
-          valorVenta: baseImponible,
-          isc: 0,
-          igv: igvCalculado,
-          total: sale.total,
-          paymentMethod: paymentMethodLabel,
-          deliveryMethod: deliveryMethodLabel,
-        });
-      }
+      const sale =
+        sales.find((s) => s.id === invoiceId) || (await getSaleById(invoiceId));
+      await downloadSaleReceiptPDF(sale);
     } catch (err) {
       setError(
         err instanceof Error
