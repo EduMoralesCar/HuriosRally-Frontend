@@ -1,84 +1,99 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../components/layout/Navbar";
+import AdminLayout from "../components/layout/AdminLayout";
 import { getAllSales, getSaleById, type PaymentSale } from "../api/payments";
 import { generateBoletaPDF, generateFacturaPDF } from "../utils/pdfGenerator";
+import { getToken } from "../utils/token";
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconDownload,
+  IconReceipt,
+  IconSearch,
+} from "../components/ui/Icons";
 
 type InvoiceRow = {
   id: number;
-  client: string;
-  amount: number;
+  number: string;
+  clientName: string;
+  document: string;
   type: "boleta" | "factura";
   date: string;
+  total: number;
   status: string;
+  paymentMethod: string;
 };
 
-function getInvoiceType(documentType: string): "boleta" | "factura" {
-  return documentType?.toLowerCase() === "dni" ? "boleta" : "factura";
+const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+
+function getInvoiceType(docType?: string): "boleta" | "factura" {
+  return docType?.toLowerCase() === "dni" ? "boleta" : "factura";
 }
 
-function formatCurrency(amount: number) {
-  return `S/ ${amount.toFixed(2)}`;
-}
-
-function formatLongDate(date: string) {
-  return new Date(date).toLocaleDateString("es-PE", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+function formatDateKey(dateValue: string) {
+  return new Date(dateValue).toISOString().slice(0, 10);
 }
 
 function mapSaleToInvoice(sale: PaymentSale): InvoiceRow {
+  const type = getInvoiceType(sale.documentType);
   return {
     id: sale.id,
-    client:
-      sale.companyName ||
-      sale.fullName ||
-      sale.user?.email ||
-      `Cliente #${sale.id}`,
-    amount: sale.total,
-    type: getInvoiceType(sale.documentType),
+    number:
+      type === "boleta"
+        ? `B001-${String(sale.id).padStart(5, "0")}`
+        : `F001-${String(sale.id).padStart(5, "0")}`,
+    clientName:
+      type === "factura"
+        ? sale.companyName || sale.fullName
+        : sale.fullName,
+    document:
+      type === "boleta" ? sale.dni || "---" : sale.ruc || "---",
+    type,
     date: sale.createdAt,
+    total: Number(sale.total || 0),
     status: sale.status,
+    paymentMethod: sale.paymentMethod,
   };
 }
 
-export default function BoletasFacturas() {
+export function BoletasFacturas() {
+  const navigate = useNavigate();
+
   const [visibleMonth, setVisibleMonth] = useState(() => {
-    const current = new Date();
-    current.setDate(1);
-    return current;
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
   });
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [docTypeFilter, setDocTypeFilter] = useState<"all" | "boleta" | "factura">("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [sales, setSales] = useState<PaymentSale[]>([]);
   const [loading, setLoading] = useState(true);
   const [downloadId, setDownloadId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const navigate = useNavigate();
-
   useEffect(() => {
-    void loadSales();
-  }, []);
-
-  const loadSales = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await getAllSales();
-      setSales(data);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Error al cargar las boletas y facturas");
-      }
-    } finally {
-      setLoading(false);
+    if (!getToken()) {
+      navigate("/login");
+      return;
     }
-  };
+
+    const fetchSales = async () => {
+      try {
+        setLoading(true);
+        const data = await getAllSales();
+        setSales(data);
+        setError(null);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Error al cargar comprobantes",
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    void fetchSales();
+  }, [navigate]);
 
   const invoices = useMemo(
     () =>
@@ -91,294 +106,367 @@ export default function BoletasFacturas() {
   );
 
   const invoicesByDate = useMemo(() => {
-    const grouped: Record<string, InvoiceRow[]> = {};
-
-    invoices.forEach((invoice) => {
-      const isoDate = new Date(invoice.date).toISOString().slice(0, 10);
-      if (!grouped[isoDate]) {
-        grouped[isoDate] = [];
-      }
-      grouped[isoDate].push(invoice);
-    });
-
-    return grouped;
+    const map: Record<string, InvoiceRow[]> = {};
+    for (const inv of invoices) {
+      const key = formatDateKey(inv.date);
+      if (!map[key]) map[key] = [];
+      map[key].push(inv);
+    }
+    return map;
   }, [invoices]);
-
-  const selectedInvoices = selectedDate ? invoicesByDate[selectedDate] || [] : [];
 
   const daysInVisibleMonth = useMemo(() => {
     const year = visibleMonth.getFullYear();
     const month = visibleMonth.getMonth();
-    const lastDay = new Date(year, month + 1, 0).getDate();
+    const firstDay = new Date(year, month, 1);
+    const totalDays = new Date(year, month + 1, 0).getDate();
+    const startOffset = (firstDay.getDay() + 6) % 7;
 
-    return Array.from({ length: lastDay }, (_, index) => {
-      const date = new Date(year, month, index + 1);
-      const iso = date.toISOString().slice(0, 10);
+    const cells: Array<{
+      iso: string | null;
+      dayNum: number | null;
+      count: number;
+    }> = [];
 
-      return {
+    for (let i = 0; i < startOffset; i++) {
+      cells.push({ iso: null, dayNum: null, count: 0 });
+    }
+
+    for (let day = 1; day <= totalDays; day++) {
+      const d = new Date(year, month, day);
+      const iso = d.toISOString().slice(0, 10);
+      cells.push({
         iso,
-        dayNumber: index + 1,
-        items: invoicesByDate[iso] || [],
-      };
-    });
-  }, [invoicesByDate, visibleMonth]);
+        dayNum: day,
+        count: (invoicesByDate[iso] || []).length,
+      });
+    }
+
+    return cells;
+  }, [visibleMonth, invoicesByDate]);
+
+  const displayedInvoices = useMemo(() => {
+    let list = selectedDate
+      ? invoicesByDate[selectedDate] || []
+      : invoices;
+
+    if (docTypeFilter !== "all") {
+      list = list.filter((i) => i.type === docTypeFilter);
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter(
+        (i) =>
+          i.number.toLowerCase().includes(q) ||
+          i.clientName.toLowerCase().includes(q) ||
+          i.document.includes(q),
+      );
+    }
+
+    return list;
+  }, [selectedDate, invoicesByDate, invoices, docTypeFilter, searchQuery]);
 
   const handleDownload = async (invoiceId: number) => {
     try {
       setDownloadId(invoiceId);
       setError(null);
-
       const sale = await getSaleById(invoiceId);
       const items = (sale.items || []).map((item) => ({
-        name: item.product?.name || `Producto #${item.product?.id || item.id}`,
+        name: item.product?.name || `Producto #${item.id}`,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
         total: item.subtotal,
       }));
-
       const currentDate = new Date(sale.createdAt).toLocaleDateString("es-PE");
-      const paymentMethodLabel = sale.paymentMethod;
-      const deliveryMethodLabel = sale.deliveryMethod;
-      const invoiceType = getInvoiceType(sale.documentType);
-      const paddedId = String(sale.id).padStart(5, "0");
+      const paymentMethodLabel =
+        sale.paymentMethod?.toLowerCase().includes("yape")
+          ? "Yape"
+          : "Tarjeta";
+      const deliveryMethodLabel =
+        sale.deliveryMethod === "pickup"
+          ? "Recojo en tienda"
+          : "Entrega a domicilio";
 
-      if (invoiceType === "boleta") {
+      const baseImponible = sale.total / 1.18;
+      const igvCalculado = sale.total - baseImponible;
+
+      if (getInvoiceType(sale.documentType) === "boleta") {
         await generateBoletaPDF({
-          boletaNumber: `B001-${paddedId}`,
+          boletaNumber: `B001-${String(sale.id).padStart(5, "0")}`,
           date: currentDate,
           clientName: sale.fullName,
           clientDNI: sale.dni || "---",
           items,
           subtotal: sale.subtotal,
-          igv: sale.total - sale.total / 1.18,
+          igv: igvCalculado,
           total: sale.total,
           paymentMethod: paymentMethodLabel,
           deliveryMethod: deliveryMethodLabel,
         });
       } else {
         await generateFacturaPDF({
-          facturaNumber: `F001-${paddedId}`,
+          facturaNumber: `F001-${String(sale.id).padStart(5, "0")}`,
           date: currentDate,
           clientName: sale.companyName || sale.fullName,
           clientRUC: sale.ruc || "---",
-          clientAddress: sale.companyAddress || sale.deliveryAddress || "---",
+          clientAddress: sale.companyAddress || "Lima, Perú",
           items,
           subtotal: sale.subtotal,
           anticipos: 0,
           descuentos: 0,
-          valorVenta: sale.total / 1.18,
+          valorVenta: baseImponible,
           isc: 0,
-          igv: sale.total - sale.total / 1.18,
+          igv: igvCalculado,
           total: sale.total,
           paymentMethod: paymentMethodLabel,
           deliveryMethod: deliveryMethodLabel,
         });
       }
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("No se pudo descargar el comprobante");
-      }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo regenerar el comprobante PDF",
+      );
     } finally {
       setDownloadId(null);
     }
   };
 
-  const goPrevMonth = () =>
-    setVisibleMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
-
-  const goNextMonth = () =>
-    setVisibleMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
-
-  const firstWeekday = new Date(
-    visibleMonth.getFullYear(),
-    visibleMonth.getMonth(),
-    1,
-  ).getDay();
+  const monthLabel = visibleMonth.toLocaleDateString("es-PE", {
+    month: "long",
+    year: "numeric",
+  });
 
   return (
-    <>
-      <Navbar />
-      <main className="px-4 py-5 sm:px-6 max-w-5xl mx-auto">
-        <section className="bg-white/90 border border-white/20 rounded-xl p-4 shadow-sm">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
-            <div className="flex items-center gap-4">
+    <AdminLayout
+      title="Boletas y facturas"
+      subtitle="Registro histórico tributario SUNAT y reimpresión en PDF"
+      headerActions={
+        <span className="font-mono-num text-xs font-medium text-slate-600 bg-white border border-slate-200/80 px-3 py-1.5 rounded-lg">
+          {invoices.length} comprobantes
+        </span>
+      }
+    >
+      {error && (
+        <div className="bg-[#FEF2F2] border border-red-200 rounded-xl p-4 text-sm text-[#DC2626]">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Calendario mensual */}
+        <section className="lg:col-span-5 bg-white border border-slate-200/80 rounded-xl p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-900 capitalize">
+              {monthLabel}
+            </h2>
+            <div className="flex items-center gap-1">
               <button
-                onClick={() => navigate("/admin-profile")}
-                className="px-4 py-2 border rounded-md text-sm hover:bg-gray-50"
+                type="button"
+                onClick={() =>
+                  setVisibleMonth(
+                    (d) => new Date(d.getFullYear(), d.getMonth() - 1, 1),
+                  )
+                }
+                className="w-8 h-8 rounded-lg border border-slate-200 hover:bg-[#F6F7F9] flex items-center justify-center text-slate-700 cursor-pointer"
+                aria-label="Mes anterior"
               >
-                Regresar
+                <IconChevronLeft size={15} />
               </button>
-              <div>
-                <h1 className="text-2xl font-semibold">Boletas/Facturas</h1>
-                <p className="text-sm text-gray-500">
-                  Revisa ventas reales registradas en el sistema.
-                </p>
-              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setVisibleMonth(
+                    (d) => new Date(d.getFullYear(), d.getMonth() + 1, 1),
+                  )
+                }
+                className="w-8 h-8 rounded-lg border border-slate-200 hover:bg-[#F6F7F9] flex items-center justify-center text-slate-700 cursor-pointer"
+                aria-label="Mes siguiente"
+              >
+                <IconChevronRight size={15} />
+              </button>
             </div>
           </div>
 
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-5">
-              {error}
+          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-slate-500">
+            {WEEKDAYS.map((w) => (
+              <div key={w} className="py-1">
+                {w}
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1.5">
+            {daysInVisibleMonth.map((day, idx) => {
+              if (!day.iso) {
+                return <div key={`empty-${idx}`} className="h-11" />;
+              }
+              const isSelected = selectedDate === day.iso;
+              const hasDocs = day.count > 0;
+              return (
+                <button
+                  key={day.iso}
+                  type="button"
+                  onClick={() =>
+                    setSelectedDate((curr) =>
+                      curr === day.iso ? null : day.iso,
+                    )
+                  }
+                  className={`h-11 rounded-lg border flex flex-col items-center justify-center transition-colors duration-150 cursor-pointer ${
+                    isSelected
+                      ? "border-[#1E4068] bg-[#1E4068] text-white"
+                      : hasDocs
+                        ? "border-[#1E4068]/25 bg-[#EDF3FA]/60 text-slate-900 hover:bg-[#EDF3FA]"
+                        : "border-slate-100 bg-[#F6F7F9] text-slate-500 hover:bg-slate-100"
+                  }`}
+                >
+                  <span className="font-mono-num text-xs font-medium">
+                    {day.dayNum}
+                  </span>
+                  {hasDocs && (
+                    <span
+                      className={`font-mono-num text-[10px] ${
+                        isSelected ? "text-slate-200" : "text-[#1E4068]"
+                      }`}
+                    >
+                      {day.count} doc
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedDate && (
+            <button
+              type="button"
+              onClick={() => setSelectedDate(null)}
+              className="w-full h-9 rounded-lg bg-[#EEF1F5] hover:bg-slate-200/80 text-xs font-medium text-slate-800 cursor-pointer"
+            >
+              Ver todos los comprobantes
+            </button>
+          )}
+        </section>
+
+        {/* Listado y filtros */}
+        <section className="lg:col-span-7 bg-white border border-slate-200/80 rounded-xl p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="relative flex-1">
+              <IconSearch
+                size={15}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar por serie, nombre o DNI/RUC"
+                className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-300 text-xs text-slate-900 outline-none focus:border-[#1E4068]"
+              />
+            </div>
+
+            <div className="inline-flex bg-[#F6F7F9] border border-slate-200 p-0.5 rounded-lg shrink-0">
+              {(
+                [
+                  ["all", "Todos"],
+                  ["boleta", "Boletas"],
+                  ["factura", "Facturas"],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setDocTypeFilter(key)}
+                  className={`h-7 px-2.5 rounded-md text-xs font-medium cursor-pointer ${
+                    docTypeFilter === key
+                      ? "bg-white text-[#1E4068] shadow-xs"
+                      : "text-slate-600"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {selectedDate && (
+            <div className="text-xs text-slate-600 bg-[#EDF3FA] border border-[#1E4068]/20 rounded-lg px-3 py-2 flex items-center justify-between">
+              <span>
+                Mostrando comprobantes del{" "}
+                <strong className="font-mono-num text-slate-900">
+                  {selectedDate}
+                </strong>
+              </span>
+              <span className="font-mono-num font-medium text-[#1E4068]">
+                {displayedInvoices.length} encontrados
+              </span>
             </div>
           )}
 
-          <div className="border rounded-xl p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="text-sm font-medium text-gray-500 tracking-wide">
-                {visibleMonth
-                  .toLocaleString("es-PE", { month: "long", year: "numeric" })
-                  .toUpperCase()}
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={goPrevMonth}
-                  className="w-9 h-9 border rounded-md hover:bg-gray-50"
-                >
-                  {"<"}
-                </button>
-                <button
-                  onClick={goNextMonth}
-                  className="w-9 h-9 border rounded-md hover:bg-gray-50"
-                >
-                  {">"}
-                </button>
-              </div>
+          {loading ? (
+            <div className="py-12 text-center text-sm text-slate-500">
+              Cargando comprobantes...
             </div>
+          ) : displayedInvoices.length === 0 ? (
+            <div className="py-12 text-center space-y-2">
+              <IconReceipt size={22} className="text-slate-400 mx-auto" />
+              <p className="text-sm text-slate-500">
+                No hay comprobantes emitidos para el criterio seleccionado.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto pr-1">
+              {displayedInvoices.map((invoice) => (
+                <div
+                  key={invoice.id}
+                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono-num text-xs font-semibold text-[#1E4068]">
+                        {invoice.number}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-[#EEF1F5] text-slate-700 text-[11px] font-medium capitalize">
+                        {invoice.type}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-[#F0FDF4] text-[#15803D] text-[11px] font-medium">
+                        {invoice.status}
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium text-slate-900 truncate">
+                      {invoice.clientName}
+                    </p>
+                    <p className="font-mono-num text-xs text-slate-500">
+                      Doc: {invoice.document} ·{" "}
+                      {new Date(invoice.date).toLocaleDateString("es-PE")} ·{" "}
+                      {invoice.paymentMethod}
+                    </p>
+                  </div>
 
-            <div className="grid grid-cols-7 gap-2 text-center mb-2">
-              {["Dom", "Lun", "Mar", "Mie", "Jue", "Vie", "Sab"].map((day) => (
-                <div key={day} className="text-sm font-medium text-gray-500 py-1">
-                  {day}
+                  <div className="flex items-center gap-3 shrink-0 self-start sm:self-center">
+                    <span className="font-mono-num text-sm font-semibold text-slate-900">
+                      S/ {invoice.total.toFixed(2)}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={downloadId === invoice.id}
+                      onClick={() => void handleDownload(invoice.id)}
+                      className="h-8 px-3 rounded-lg bg-[#1E4068] hover:bg-[#163152] text-white text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    >
+                      <IconDownload size={13} />
+                      {downloadId === invoice.id ? "Generando..." : "PDF"}
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
-
-            <div className="grid grid-cols-7 gap-1.5 auto-rows-[64px] sm:auto-rows-[74px]">
-              {Array.from({ length: firstWeekday }, (_, index) => (
-                <div key={`empty-${index}`} />
-              ))}
-
-              {daysInVisibleMonth.map((day) => {
-                const count = day.items.length;
-                const isSelected = selectedDate === day.iso;
-                const hasPurchases = count > 0;
-
-                let cellClassName =
-                  "h-full rounded-lg border p-2 text-left transition-colors ";
-
-                if (isSelected) {
-                  cellClassName +=
-                    "bg-emerald-600 border-emerald-600 text-white shadow-sm ";
-                } else if (hasPurchases) {
-                  cellClassName +=
-                    "bg-emerald-100 border-emerald-300 text-emerald-900 hover:bg-emerald-200 ";
-                } else {
-                  cellClassName +=
-                    "bg-white border-gray-200 text-gray-900 hover:bg-gray-50 ";
-                }
-
-                return (
-                  <button
-                    key={day.iso}
-                    onClick={() =>
-                      setSelectedDate((current) =>
-                        current === day.iso ? null : day.iso,
-                      )
-                    }
-                    className={cellClassName}
-                  >
-                    <div className="flex h-full flex-col justify-between">
-                      <span className="text-base font-semibold">{day.dayNumber}</span>
-
-                      {hasPurchases && (
-                        <div
-                          className={`text-[11px] leading-tight ${isSelected ? "text-emerald-50" : "text-emerald-700"}`}
-                        >
-                          <div className="font-medium">
-                            {count} compra{count === 1 ? "" : "s"}
-                          </div>
-                          <div>registrada{count === 1 ? "" : "s"}</div>
-                        </div>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="mt-4 bg-gray-50 border border-gray-200 rounded-xl p-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
-              <div>
-                <h2 className="text-xl font-semibold">Compras del día</h2>
-                <p className="text-sm text-gray-500">
-                  {selectedDate
-                    ? formatLongDate(selectedDate)
-                    : "Selecciona un dia del calendario para ver sus compras."}
-                </p>
-              </div>
-
-              {selectedDate && (
-                <button
-                  onClick={() => setSelectedDate(null)}
-                  className="px-4 py-2 border rounded-md text-sm hover:bg-white"
-                >
-                  Limpiar filtro
-                </button>
-              )}
-            </div>
-
-            {loading ? (
-              <p className="text-sm text-gray-600">Cargando ventas...</p>
-            ) : !selectedDate ? (
-              <p className="text-sm text-gray-500">
-                Elige un día resaltado en verde para revisar las compras de esa fecha.
-              </p>
-            ) : selectedInvoices.length === 0 ? (
-              <p className="text-sm text-gray-500">No hay compras registradas para este día.</p>
-            ) : (
-              <div className="space-y-4">
-                {selectedInvoices.map((invoice) => (
-                  <article
-                    key={invoice.id}
-                    className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm"
-                  >
-                    <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                      <div>
-                        <p className="text-sm text-gray-500">Compra #{invoice.id}</p>
-                        <h3 className="text-xl font-semibold text-gray-900">{invoice.client}</h3>
-                        <div className="mt-1 text-sm text-gray-600">
-                          <span className="capitalize">{invoice.type}</span>
-                          <span className="mx-2">•</span>
-                          <span>{invoice.status}</span>
-                          <span className="mx-2">•</span>
-                          <span>{new Date(invoice.date).toLocaleDateString("es-PE")}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col items-start gap-3 md:items-end">
-                        <p className="text-2xl font-bold text-[var(--Primary_5)]">
-                          {formatCurrency(invoice.amount)}
-                        </p>
-                        <button
-                          onClick={() => void handleDownload(invoice.id)}
-                          disabled={downloadId === invoice.id}
-                          className="px-4 py-2 rounded-md bg-[var(--Primary_5)] text-white hover:bg-[#1e4a6f] disabled:opacity-60"
-                        >
-                          {downloadId === invoice.id ? "Generando..." : "Descargar comprobante"}
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
+          )}
         </section>
-      </main>
-    </>
+      </div>
+    </AdminLayout>
   );
 }
+
+export default BoletasFacturas;
