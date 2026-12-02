@@ -18,7 +18,7 @@ import {
   pushRealtimeNotification,
   recordStockOverride,
 } from "../api/realtimeSync";
-import { API_BASE_URL } from "../config/api";
+import { resolveProductImage } from "../utils/productImages";
 import { getRole, getToken } from "../utils/token";
 import {
   IconCheck,
@@ -573,6 +573,7 @@ export function Inventory() {
                       price: p.price,
                       imageUrl: p.imageUrl,
                       stock: p.stock,
+                      category: p.category,
                     }}
                   />
                   <div className="grid grid-cols-4 gap-2">
@@ -743,14 +744,16 @@ export function Inventory() {
                   }}
                   className="text-xs text-slate-600"
                 />
-                {editPreview && (
+                {(editPreview || showEditModal != null) && (
                   <img
                     src={
-                      editPreview.startsWith("blob:") ||
-                      editPreview.startsWith("/assets") ||
-                      editPreview.startsWith("http")
+                      editSelectedFile && editPreview
                         ? editPreview
-                        : `${API_BASE_URL}${editPreview}`
+                        : resolveProductImage(
+                            products.find((p) => p.id === showEditModal) || {
+                              imageUrl: editPreview || undefined,
+                            },
+                          )
                     }
                     alt="Vista previa"
                     className="mt-2 h-24 rounded-lg border border-slate-200 object-contain"

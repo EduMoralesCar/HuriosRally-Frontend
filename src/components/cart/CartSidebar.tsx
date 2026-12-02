@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
-import { API_BASE_URL } from "../../config/api";
+import { resolveProductImage } from "../../utils/productImages";
 import { IconArrowRight, IconShoppingCart, IconX } from "../ui/Icons";
 
 const CartSidebar: React.FC = () => {
@@ -59,13 +59,7 @@ const CartSidebar: React.FC = () => {
         <>
           <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 p-3">
             {items.slice(-3).map((item) => {
-              const imgUrl = item.imageUrl
-                ? item.imageUrl.startsWith("http") ||
-                  item.imageUrl.startsWith("/assets") ||
-                  item.imageUrl.startsWith("blob:")
-                  ? item.imageUrl
-                  : `${API_BASE_URL}${item.imageUrl}`
-                : "/assets/imgs/placeholder.svg";
+              const imgUrl = resolveProductImage(item);
 
               return (
                 <div key={item.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">

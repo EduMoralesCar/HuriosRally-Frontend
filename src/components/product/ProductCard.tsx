@@ -1,5 +1,5 @@
 import React from "react";
-import { API_BASE_URL } from "../../config/api";
+import { resolveProductImage } from "../../utils/productImages";
 
 type Product = {
   id: number;
@@ -8,6 +8,7 @@ type Product = {
   price: number;
   imageUrl?: string;
   stock?: number;
+  category?: string;
 };
 
 type ProductCardProps = {
@@ -17,13 +18,7 @@ type ProductCardProps = {
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const [imgError, setImgError] = React.useState(false);
 
-  const imageUrl = product.imageUrl
-    ? product.imageUrl.startsWith("http") ||
-      product.imageUrl.startsWith("/assets") ||
-      product.imageUrl.startsWith("blob:")
-      ? product.imageUrl
-      : `${API_BASE_URL}${product.imageUrl}`
-    : "/assets/imgs/placeholder.svg";
+  const imageUrl = resolveProductImage(product);
 
   return (
     <div className="bg-white border border-slate-200/80 rounded-xl p-4 flex flex-col">

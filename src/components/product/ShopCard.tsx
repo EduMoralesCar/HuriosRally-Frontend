@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { getRole, getToken } from "../../utils/token";
-import { API_BASE_URL } from "../../config/api";
+import { resolveProductImage } from "../../utils/productImages";
 import { getUserProfile } from "../../api/user";
 import {
   getLocalStockDeltas,
@@ -117,13 +117,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
     stock: localStock,
   };
 
-  const imageUrl = product.imageUrl
-    ? product.imageUrl.startsWith("http") ||
-      product.imageUrl.startsWith("/assets") ||
-      product.imageUrl.startsWith("blob:")
-      ? product.imageUrl
-      : `${API_BASE_URL}${product.imageUrl}`
-    : "/assets/imgs/placeholder.svg";
+  const imageUrl = resolveProductImage(product);
 
   const handleOpenDetails = (e: React.MouseEvent) => {
     e.stopPropagation();

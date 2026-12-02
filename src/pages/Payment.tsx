@@ -8,6 +8,7 @@ import { getToken, handleUnauthorizedResponse } from "../utils/token";
 import { generateBoletaPDF, generateFacturaPDF } from "../utils/pdfGenerator";
 import { useRoleProtection } from "../hooks/useRoleProtection";
 import { API_BASE_URL } from "../config/api";
+import { resolveProductImage } from "../utils/productImages";
 import { recordSaleAndNotify, recordStockOverride } from "../api/realtimeSync";
 import { Input } from "../components/ui/Input";
 import ButtonShowPsd from "../components/ui/ButtonShowPwd";
@@ -390,18 +391,6 @@ export function Payment() {
     navigate(target);
   };
 
-  const resolveImg = (url?: string) => {
-    if (!url) return "/assets/imgs/placeholder.svg";
-    if (
-      url.startsWith("http") ||
-      url.startsWith("/assets") ||
-      url.startsWith("blob:")
-    ) {
-      return url;
-    }
-    return `${API_BASE_URL}${url}`;
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
       <Navbar />
@@ -765,7 +754,7 @@ export function Payment() {
                     {items.map((item) => (
                       <div key={item.id} className="flex items-center gap-3">
                         <img
-                          src={resolveImg(item.imageUrl)}
+                          src={resolveProductImage(item)}
                           alt={item.name}
                           className="w-12 h-12 rounded-lg object-cover border border-slate-200/80 bg-[#F3F9FF] shrink-0"
                         />

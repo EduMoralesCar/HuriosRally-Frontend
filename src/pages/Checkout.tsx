@@ -5,7 +5,7 @@ import Navbar from "../components/layout/Navbar";
 import { useCart } from "../context/CartContext";
 import { getToken } from "../utils/token";
 import { useRoleProtection } from "../hooks/useRoleProtection";
-import { API_BASE_URL } from "../config/api";
+import { resolveProductImage } from "../utils/productImages";
 import { getUserProfile } from "../api/user";
 import {
   IconArrowLeft,
@@ -565,13 +565,7 @@ export function Checkout() {
 
                   <div className="border-t border-slate-100 pt-4 space-y-3 max-h-60 overflow-y-auto">
                     {items.map((item) => {
-                      const imgUrl = item.imageUrl
-                        ? item.imageUrl.startsWith("http") ||
-                          item.imageUrl.startsWith("/assets") ||
-                          item.imageUrl.startsWith("blob:")
-                          ? item.imageUrl
-                          : `${API_BASE_URL}${item.imageUrl}`
-                        : "/assets/imgs/placeholder.svg";
+                      const imgUrl = resolveProductImage(item);
 
                       return (
                         <div key={item.id} className="flex items-center gap-3">

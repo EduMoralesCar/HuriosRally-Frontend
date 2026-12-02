@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import { useCart } from "../context/CartContext";
-import { API_BASE_URL } from "../config/api";
+import { resolveProductImage } from "../utils/productImages";
 import { getToken } from "../utils/token";
 import {
   IconArrowRight,
@@ -86,13 +86,7 @@ export function Cart() {
               {/* Lista de ítems */}
               <div className="lg:col-span-8 space-y-4">
                 {items.map((item) => {
-                  const imgUrl = item.imageUrl
-                    ? item.imageUrl.startsWith("http") ||
-                      item.imageUrl.startsWith("/assets") ||
-                      item.imageUrl.startsWith("blob:")
-                      ? item.imageUrl
-                      : `${API_BASE_URL}${item.imageUrl}`
-                    : "/assets/imgs/placeholder.svg";
+                  const imgUrl = resolveProductImage(item);
 
                   const reachedMax =
                     item.stock !== undefined && item.quantity >= item.stock;
