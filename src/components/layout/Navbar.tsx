@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+﻿import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { getToken, clearToken, getRole } from "../../utils/token";
@@ -57,7 +57,7 @@ const Navbar: React.FC = () => {
   const isAuthenticated = !!getToken();
   const isAdmin = getRole() === "ADMINISTRADOR";
 
-  const refreshNotifications = () => {
+  const refreshNotifications = useCallback(() => {
     const list = getStoredNotifications();
     const readSet = getReadNotificationIds(isAdmin);
     setNotifications(list);
@@ -77,7 +77,7 @@ const Navbar: React.FC = () => {
       }
       lastTopNotifIdRef.current = newest.id;
     }
-  };
+  }, [isAdmin]);
 
   useEffect(() => {
     refreshNotifications();
@@ -98,7 +98,7 @@ const Navbar: React.FC = () => {
       window.removeEventListener("storage", handleStorageEvent);
       clearInterval(interval);
     };
-  }, [isAdmin]);
+  }, [refreshNotifications]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

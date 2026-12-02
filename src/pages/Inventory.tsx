@@ -104,13 +104,18 @@ export function Inventory() {
     }
   };
 
+  const queryRef = useRef(query);
+  useEffect(() => {
+    queryRef.current = query;
+  }, [query]);
+
   useEffect(() => {
     if (!getToken() || getRole() !== "ADMINISTRADOR") {
       navigate("/login");
       return;
     }
     void loadProducts("");
-    const onRealtime = () => void loadProducts(query);
+    const onRealtime = () => void loadProducts(queryRef.current);
     window.addEventListener("hurios-realtime-updated", onRealtime);
     return () => {
       window.removeEventListener("hurios-realtime-updated", onRealtime);
