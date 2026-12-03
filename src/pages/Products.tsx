@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { getAllProducts } from "../api/products";
 import { getLocalStockDeltas } from "../api/realtimeSync";
@@ -184,27 +184,26 @@ export function Products() {
     ratingsMap,
   ]);
 
-  // Reiniciar a página 1 al cambiar filtros (excepto si venimos por highlight directo)
+  const filteredProductsRef = useRef(filteredProducts);
   useEffect(() => {
-    if (highlightedProductId) {
-      const idx = filteredProducts.findIndex(
-        (p) => p.id === highlightedProductId,
-      );
-      if (idx >= 0) {
-        setCurrentPage(Math.floor(idx / PAGE_SIZE) + 1);
-        return;
-      }
-    }
+    filteredProductsRef.current = filteredProducts;
+  }, [filteredProducts]);
+
+  // Reiniciar a página 1 únicamente al cambiar filtros del usuario
+  useEffect(() => {
     setCurrentPage(1);
-  }, [
-    selectedCategory,
-    searchQuery,
-    minRating,
-    maxPrice,
-    sortBy,
-    highlightedProductId,
-    filteredProducts,
-  ]);
+  }, [selectedCategory, searchQuery, minRating, maxPrice, sortBy]);
+
+  // Posicionar en la página del producto resaltado cuando carguen los productos
+  useEffect(() => {
+    if (!highlightedProductId) return;
+    const idx = filteredProductsRef.current.findIndex(
+      (p) => p.id === highlightedProductId,
+    );
+    if (idx >= 0) {
+      setCurrentPage(Math.floor(idx / PAGE_SIZE) + 1);
+    }
+  }, [highlightedProductId, products.length]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);

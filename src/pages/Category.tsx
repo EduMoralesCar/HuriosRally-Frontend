@@ -38,27 +38,38 @@ export function Category() {
 
   const categoryName = categoryId ? CATEGORIES[categoryId] : undefined;
 
-  const loadCategoryProducts = useCallback(async () => {
-    if (!categoryName) return;
-    try {
-      setLoading(true);
-      const allProducts = await getAllProducts();
-      const deltas = getLocalStockDeltas();
-      const target = normalizeCategory(categoryName);
-      const filtered = allProducts
-        .filter((p) => normalizeCategory(p.category) === target)
-        .map((p) => ({
-          ...p,
-          stock: deltas[p.id] !== undefined ? deltas[p.id] : p.stock,
-        }));
-      setProducts(filtered);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar productos");
-    } finally {
-      setLoading(false);
-    }
-  }, [categoryName]);
+  const loadCategoryProducts = useCallback(
+    async (silent = false) => {
+      if (!categoryName) return;
+      try {
+        if (!silent) {
+          setLoading(true);
+        }
+        const allProducts = await getAllProducts();
+        const deltas = getLocalStockDeltas();
+        const target = normalizeCategory(categoryName);
+        const filtered = allProducts
+          .filter((p) => normalizeCategory(p.category) === target)
+          .map((p) => ({
+            ...p,
+            stock: deltas[p.id] !== undefined ? deltas[p.id] : p.stock,
+          }));
+        setProducts(filtered);
+        setError(null);
+      } catch (err) {
+        if (!silent) {
+          setError(
+            err instanceof Error ? err.message : "Error al cargar productos",
+          );
+        }
+      } finally {
+        if (!silent) {
+          setLoading(false);
+        }
+      }
+    },
+    [categoryName],
+  );
 
   useEffect(() => {
     if (!categoryName) {
@@ -66,10 +77,11 @@ export function Category() {
       return;
     }
 
-    void loadCategoryProducts();
-    window.addEventListener("hurios-realtime-updated", loadCategoryProducts);
+    void loadCategoryProducts(false);
+    const onRealtime = () => void loadCategoryProducts(true);
+    window.addEventListener("hurios-realtime-updated", onRealtime);
     return () => {
-      window.removeEventListener("hurios-realtime-updated", loadCategoryProducts);
+      window.removeEventListener("hurios-realtime-updated", onRealtime);
     };
   }, [categoryName, navigate, loadCategoryProducts]);
 
@@ -80,7 +92,7 @@ export function Category() {
       <main className="flex-1">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
           <div className="pb-6 border-b border-white/[0.08] mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2">
+            <div className="flex flex-col items-start gap-2.5">
               <div className="flex items-center gap-2 text-xs text-[#7d8da1]">
                 <Link to="/" className="hover:text-[#f2f6fb]">
                   Inicio
