@@ -30,7 +30,7 @@ export function Input({
   const id = label.toLowerCase().replace(/\s+/g, "-");
   return (
     <div className="flex flex-col">
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700 mb-1.5">
+      <label htmlFor={id} className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
         {label}
       </label>
       <div className="relative flex items-center">
@@ -46,10 +46,10 @@ export function Input({
           onChange={onChange}
           onKeyPress={onKeyPress}
           required
-          className="w-full h-10 bg-white border border-slate-300 rounded-lg outline-none px-3 pr-10 text-sm text-[#0C1424] placeholder:text-slate-400 focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15 transition-colors duration-150"
+          className="w-full h-11 bg-[#0a121d] border border-[#2a384a] rounded-lg outline-none px-3.5 pr-10 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] focus:border-[#0a7cff] focus:ring-2 focus:ring-[#14283f] transition-colors duration-150"
         />
         {rightIcon && (
-          <div className="absolute right-3 text-slate-500 flex items-center">
+          <div className="absolute right-3 text-[#a9b8ca] flex items-center">
             {rightIcon}
           </div>
         )}

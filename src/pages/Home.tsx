@@ -11,17 +11,6 @@ import { getLocalStockDeltas } from "../api/realtimeSync";
 import { buildWhatsAppUrl } from "../config/whatsapp";
 import { IconArrowRight } from "../components/ui/Icons";
 
-const QUICK_CATEGORIES = [
-  { id: 1, name: "Motor" },
-  { id: 6, name: "Frenos" },
-  { id: 7, name: "Eléctrico" },
-  { id: 9, name: "Transmisión" },
-  { id: 10, name: "Lubricantes" },
-  { id: 2, name: "Neumáticos" },
-  { id: 4, name: "Filtros" },
-  { id: 5, name: "Suspensión" },
-];
-
 export const Home: React.FC = () => {
   useReveal();
 
@@ -54,8 +43,12 @@ export const Home: React.FC = () => {
     };
   }, []);
 
+  const newArrivals = products.slice(0, 4);
+  const bestSellers =
+    products.length >= 8 ? products.slice(-4) : products.slice(0, 4);
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
+    <div className="min-h-screen flex flex-col bg-[#060b12]">
       <Navbar />
 
       <main className="flex-1">
@@ -64,22 +57,17 @@ export const Home: React.FC = () => {
         {/* Nuevos repuestos */}
         <section
           data-reveal
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-10"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight text-[#0C1424]">
-                Ingresos recientes al catálogo
-              </h2>
-              <p className="text-sm text-slate-600 mt-0.5">
-                Repuestos disponibles para entrega inmediata en Comas
-              </p>
-            </div>
+          <div className="flex items-baseline justify-between gap-3 mb-6">
+            <h2 className="section-heading-bars text-xl sm:text-2xl font-bold italic text-[#f2f6fb]">
+              Nuevos repuestos
+            </h2>
             <Link
               to="/products"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#27557a] hover:underline shrink-0"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#d5dfeb] hover:text-white transition-colors duration-150 shrink-0"
             >
-              Explorar todo el catálogo
+              Ver más
               <IconArrowRight size={15} />
             </Link>
           </div>
@@ -89,105 +77,71 @@ export const Home: React.FC = () => {
               {[1, 2, 3, 4].map((skeleton) => (
                 <div
                   key={skeleton}
-                  className="bg-white border border-slate-200/80 rounded-xl p-4 h-72 flex flex-col justify-between"
+                  className="bg-[#0e1621] border border-[#2a384a] rounded-xl p-3 h-80 flex flex-col justify-between"
                 >
-                  <div className="aspect-[4/3] w-full rounded-lg bg-[#E3E8F6]" />
+                  <div className="aspect-[5/3] w-full rounded-lg bg-[#131e2c]" />
                   <div className="space-y-2 pt-3">
-                    <div className="h-4 w-3/4 rounded bg-[#E3E8F6]" />
-                    <div className="h-3 w-1/2 rounded bg-[#E3E8F6]" />
+                    <div className="h-4 w-3/4 rounded bg-[#131e2c]" />
+                    <div className="h-3 w-1/2 rounded bg-[#131e2c]" />
                   </div>
                 </div>
               ))}
             </div>
           ) : error ? (
-            <div className="bg-white border border-red-200 rounded-xl p-6 text-sm text-[#DC2626]">
+            <div className="bg-[#0e1621] border border-[#e5484d]/40 rounded-xl p-6 text-sm text-[#ff8a8a]">
               {error}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {products.slice(0, 4).map((product) => (
+              {newArrivals.map((product) => (
                 <ShopCard key={product.id} product={product} />
               ))}
             </div>
           )}
         </section>
 
-        {/* Navegación rápida por categorías */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-          <div className="bg-white border border-slate-200/80 rounded-xl p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-              <h2 className="text-base font-semibold text-[#0C1424]">
-                Buscar por sistema del vehículo
-              </h2>
-              <Link
-                to="/products"
-                className="text-xs font-medium text-[#27557a] hover:underline"
-              >
-                Ver las 10 categorías
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-              {QUICK_CATEGORIES.map((cat) => (
-                <Link
-                  key={cat.id}
-                  to={`/category/${cat.id}`}
-                  className="h-10 px-3 rounded-lg bg-[#F3F9FF] hover:bg-[#EBF3FA] border border-slate-200/80 hover:border-[#27557a]/30 text-xs font-medium text-slate-800 hover:text-[#27557a] flex items-center justify-between transition-colors duration-150"
-                >
-                  <span className="truncate">{cat.name}</span>
-                  <IconArrowRight size={13} className="shrink-0 text-slate-400" />
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <BrandsCarousel />
-
-        {/* Más solicitados */}
+        {/* Los más vendidos */}
         <section
           data-reveal
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
+          className="max-w-6xl mx-auto px-4 sm:px-6 pb-12"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight text-[#0C1424]">
-                Los más solicitados en taller
-              </h2>
-              <p className="text-sm text-slate-600 mt-0.5">
-                Componentes de mayor rotación semanal
-              </p>
-            </div>
+          <div className="flex items-baseline justify-between gap-3 mb-6">
+            <h2 className="section-heading-bars text-xl sm:text-2xl font-bold italic text-[#f2f6fb]">
+              Los más vendidos
+            </h2>
             <Link
               to="/products"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#27557a] hover:underline shrink-0"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#d5dfeb] hover:text-white transition-colors duration-150 shrink-0"
             >
-              Ver catálogo completo
+              Ver más
               <IconArrowRight size={15} />
             </Link>
           </div>
 
           {!loading && !error && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {products.slice(-4).map((product) => (
-                <ShopCard key={product.id} product={product} />
+              {bestSellers.map((product) => (
+                <ShopCard key={`top-${product.id}`} product={product} />
               ))}
             </div>
           )}
         </section>
 
-        {/* Bloque de atención directa Comas + Bot */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-          <div className="bg-white border border-slate-200/80 rounded-xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <BrandsCarousel />
+
+        {/* Atención técnica WhatsApp 24/7 + Tienda Comas */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+          <div className="bg-[#0e1621] border border-[#2a384a] rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-1.5 max-w-2xl">
-              <span className="font-mono-num text-xs font-medium text-[#27557a]">
-                Atención asistida 24/7 · RUC 20492248933
+              <span className="font-mono-num text-xs font-medium text-[#5fb0ff]">
+                Atención técnica 24/7 · Comas, Lima
               </span>
-              <h3 className="text-xl font-semibold text-[#0C1424]">
+              <h3 className="text-xl font-semibold text-[#f2f6fb]">
                 ¿Necesitas verificar compatibilidad o cotizar por mayor?
               </h3>
-              <p className="text-sm text-slate-600">
-                Nuestro asistente en WhatsApp consulta stock y precios al instante fuera de horario,
-                y puedes recoger tu pedido en Av. 22 de Agosto 1012, Comas.
+              <p className="text-sm text-[#a9b8ca]">
+                Nuestro canal de WhatsApp responde consultas de stock y precios al
+                instante y puedes recoger tu compra en Av. 22 de Agosto 1012.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -197,16 +151,16 @@ export const Home: React.FC = () => {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-10 px-5 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium inline-flex items-center gap-2 transition-colors duration-150"
+                className="btn-primary h-10 px-5 text-sm inline-flex items-center gap-2"
               >
                 Consultar por WhatsApp
                 <IconArrowRight size={15} />
               </a>
               <Link
                 to="/about"
-                className="h-10 px-4 rounded-lg bg-[#E3E8F6] hover:bg-slate-200/80 text-slate-800 text-sm font-medium inline-flex items-center transition-colors duration-150"
+                className="btn-outline-dark h-10 px-4 text-sm font-medium inline-flex items-center"
               >
-                Ubicación y horarios
+                Conocer tienda
               </Link>
             </div>
           </div>

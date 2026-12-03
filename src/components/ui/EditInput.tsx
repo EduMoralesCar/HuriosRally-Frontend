@@ -41,10 +41,10 @@ export function EditInput({ value = "", onSave, placeholder = "", type = "text" 
     };
 
     return (
-        <div className="flex items-center justify-between gap-2 border rounded-md px-3 py-2 w-full max-w-sm mx-auto">
+        <div className="flex items-center justify-between gap-2 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 py-2 w-full max-w-sm mx-auto text-[#f2f6fb]">
             <input
                 ref={inputRef}
-                className="outline-none bg-transparent w-full"
+                className="outline-none bg-transparent w-full text-sm text-[#f2f6fb] placeholder:text-[#7d8da1]"
                 type={type}
                 value={val}
                 onChange={(e) => setVal(e.target.value)}
@@ -56,7 +56,7 @@ export function EditInput({ value = "", onSave, placeholder = "", type = "text" 
                 type="button"
                 onClick={handleToggle}
                 aria-label={editing ? "Guardar" : "Editar"}
-                className="bg-[var(--Primary_5)] p-2 rounded-md hover:bg-[#1e4a6f] transition-colors flex items-center justify-center cursor-pointer"
+                className="bg-[#0057d9] hover:bg-[#0a7cff] p-2 rounded-md transition-colors flex items-center justify-center cursor-pointer text-white"
             >
                 {editing ? (
                     // check icon

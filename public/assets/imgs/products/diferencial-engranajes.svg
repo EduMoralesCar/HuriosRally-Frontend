@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#182538"/>
+      <stop offset="55%" stop-color="#0e1623"/>
+      <stop offset="100%" stop-color="#070c14"/>
+    </radialGradient>
+    <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0a7cff" stop-opacity="0.16"/>
+      <stop offset="60%" stop-color="#0a7cff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0a7cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef3f8"/>
+      <stop offset="35%" stop-color="#9fb0c4"/>
+      <stop offset="70%" stop-color="#4e5d70"/>
+      <stop offset="100%" stop-color="#222c3a"/>
+    </linearGradient>
+    <linearGradient id="steelH" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dde6f0"/>
+      <stop offset="45%" stop-color="#7c8da1"/>
+      <stop offset="100%" stop-color="#2b3646"/>
+    </linearGradient>
+    <linearGradient id="darkMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3c495c"/>
+      <stop offset="50%" stop-color="#1e2734"/>
+      <stop offset="100%" stop-color="#0e141d"/>
+    </linearGradient>
+    <linearGradient id="goldMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6d365"/>
+      <stop offset="50%" stop-color="#c9932c"/>
+      <stop offset="100%" stop-color="#704a10"/>
+    </linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e99665"/>
+      <stop offset="50%" stop-color="#b85a2a"/>
+      <stop offset="100%" stop-color="#5c2810"/>
+    </linearGradient>
+    <linearGradient id="blueAccent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4ba6ff"/>
+      <stop offset="100%" stop-color="#0057d9"/>
+    </linearGradient>
+    <linearGradient id="rubber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#303846"/>
+      <stop offset="50%" stop-color="#171c24"/>
+      <stop offset="100%" stop-color="#0a0d12"/>
+    </linearGradient>
+    
+  </defs>
+  <rect width="800" height="600" fill="url(#studioBg)"/>
+  <ellipse cx="400" cy="485" rx="280" ry="52" fill="url(#floorGlow)"/>
+  <ellipse cx="400" cy="488" rx="220" ry="26" fill="#03060b" fill-opacity="0.72"/>
+  
+    <!-- Crown gear -->
+    <g>
+      <path d="M469.0 300.0 L496.7 309.3 L495.7 320.3 L466.8 324.4 L464.4 334.7 L488.8 350.9 L485.0 361.2 L455.9 357.7 L451.0 367.0 L470.4 388.9 L464.0 397.9 L436.9 387.0 L429.8 394.8 L442.8 421.0 L434.3 428.0 L410.9 410.4 L402.0 416.0 L407.8 444.7 L397.8 449.3 L379.7 426.3 L369.7 429.4 L367.9 458.6 L357.0 460.5 L345.5 433.6 L335.0 434.0 L325.7 461.7 L314.7 460.7 L310.6 431.8 L300.3 429.4 L284.1 453.8 L273.8 450.0 L277.3 420.9 L268.0 416.0 L246.1 435.4 L237.1 429.0 L248.0 401.9 L240.2 394.8 L214.0 407.8 L207.0 399.3 L224.6 375.9 L219.0 367.0 L190.3 372.8 L185.7 362.8 L208.7 344.7 L205.6 334.7 L176.4 332.9 L174.5 322.0 L201.4 310.5 L201.0 300.0 L173.3 290.7 L174.3 279.7 L203.2 275.6 L205.6 265.3 L181.2 249.1 L185.0 238.8 L214.1 242.3 L219.0 233.0 L199.6 211.1 L206.0 202.1 L233.1 213.0 L240.2 205.2 L227.2 179.0 L235.7 172.0 L259.1 189.6 L268.0 184.0 L262.2 155.3 L272.2 150.7 L290.3 173.7 L300.3 170.6 L302.1 141.4 L313.0 139.5 L324.5 166.4 L335.0 166.0 L344.3 138.3 L355.3 139.3 L359.4 168.2 L369.7 170.6 L385.9 146.2 L396.2 150.0 L392.7 179.1 L402.0 184.0 L423.9 164.6 L432.9 171.0 L422.0 198.1 L429.8 205.2 L456.0 192.2 L463.0 200.7 L445.4 224.1 L451.0 233.0 L479.7 227.2 L484.3 237.2 L461.3 255.3 L464.4 265.3 L493.6 267.1 L495.5 278.0 L468.6 289.5 Z" fill="url(#steel)" stroke="#1f2938" stroke-width="2.5"/>
+      <circle cx="335" cy="300" r="106" fill="url(#darkMetal)" stroke="#5b6d85" stroke-width="2"/>
+      <circle cx="413.0" cy="300.0" r="8" fill="#091019" stroke="#8597ad" stroke-width="1.5"/><circle cx="374.0" cy="367.5" r="8" fill="#091019" stroke="#8597ad" stroke-width="1.5"/><circle cx="296.0" cy="367.5" r="8" fill="#091019" stroke="#8597ad" stroke-width="1.5"/><circle cx="257.0" cy="300.0" r="8" fill="#091019" stroke="#8597ad" stroke-width="1.5"/><circle cx="296.0" cy="232.5" r="8" fill="#091019" stroke="#8597ad" stroke-width="1.5"/><circle cx="374.0" cy="232.5" r="8" fill="#091019" stroke="#8597ad" stroke-width="1.5"/>
+      <circle cx="335" cy="300" r="48" fill="#080e16" stroke="#0a7cff" stroke-width="2.5"/>
+    </g>
+    <!-- Bevel pinion shaft -->
+    <g transform="translate(530, 325) rotate(-26)">
+      <rect x="-26" y="-120" width="52" height="145" rx="6" fill="url(#steelH)" stroke="#243040" stroke-width="2"/>
+      <path d="M-48 20 L48 20 L38 78 L-38 78 Z" fill="url(#steel)" stroke="#1d2736" stroke-width="2"/>
+      <line x1="-32" y1="22" x2="-25.0" y2="76" stroke="#222d3d" stroke-width="3"/><line x1="-16" y1="22" x2="-12.5" y2="76" stroke="#222d3d" stroke-width="3"/><line x1="0" y1="22" x2="0.0" y2="76" stroke="#222d3d" stroke-width="3"/><line x1="16" y1="22" x2="12.5" y2="76" stroke="#222d3d" stroke-width="3"/><line x1="32" y1="22" x2="25.0" y2="76" stroke="#222d3d" stroke-width="3"/>
+      <rect x="-20" y="78" width="40" height="36" rx="4" fill="url(#darkMetal)" stroke="#4c5c72" stroke-width="2"/>
+    </g>
+  
+</svg>

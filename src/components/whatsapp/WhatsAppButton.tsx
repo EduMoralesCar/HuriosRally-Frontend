@@ -11,7 +11,7 @@ export default function WhatsAppButton({ message }: Props) {
       onClick={() => openWhatsApp(message)}
       aria-label="Consultar por WhatsApp (+51 937 395 986)"
       title="Consultar por WhatsApp (+51 937 395 986)"
-      className="fixed bottom-6 right-6 z-40 h-12 w-12 rounded-full bg-[#15803D] hover:bg-[#166534] text-white border border-black/10 shadow-md flex items-center justify-center cursor-pointer transition-colors duration-150 active:scale-[0.98]"
+      className="fixed bottom-6 right-6 z-40 h-12 w-12 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white border border-white/15 shadow-lg flex items-center justify-center cursor-pointer transition-colors duration-150 active:scale-[0.98]"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

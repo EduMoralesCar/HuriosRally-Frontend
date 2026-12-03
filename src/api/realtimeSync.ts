@@ -276,10 +276,15 @@ export function getReviewsForProduct(
 
 export function getProductRatingStats(
   productId: number,
-  _productName?: string,
+  productName?: string,
 ): { average: number; count: number } {
+  const normalizedName = productName?.trim().toLowerCase();
   const all = getStoredReviews().filter(
-    (r) => Number(r.productId) === Number(productId),
+    (r) =>
+      Number(r.productId) === Number(productId) ||
+      (!r.productId &&
+        Boolean(normalizedName) &&
+        r.productName?.toLowerCase() === normalizedName),
   );
   // Base determinística (entre 4.2 y 4.9) combinada con las reseñas nuevas en vivo
   const baseCount = 2 + (Math.abs(Number(productId) || 1) % 6);
