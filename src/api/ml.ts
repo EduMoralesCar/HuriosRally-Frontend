@@ -68,7 +68,7 @@ const STORAGE_KEY = "hurios_consultas_ml_registradas_v1";
 
 export const MODELOS_COMPARADOS: ModeloComparadoInfo[] = [
   {
-    nombre: "Regresión Logística Multiclase (Ganador 5-Fold CV)",
+    nombre: "Regresión Logística Multiclase (C=1.0)",
     cv_f1: 0.9657,
     train_f1: 0.9834,
     test_accuracy: 0.949,
@@ -78,7 +78,7 @@ export const MODELOS_COMPARADOS: ModeloComparadoInfo[] = [
     ganador: true,
   },
   {
-    nombre: "Random Forest (120 Árboles, max_depth=12)",
+    nombre: "Random Forest (120 árboles, prof. 12)",
     cv_f1: 0.9547,
     train_f1: 0.9952,
     test_accuracy: 0.898,
@@ -88,7 +88,7 @@ export const MODELOS_COMPARADOS: ModeloComparadoInfo[] = [
     ganador: false,
   },
   {
-    nombre: "SVM (Support Vector Machine Lineal C=0.5)",
+    nombre: "SVM Lineal (C=0.5)",
     cv_f1: 0.9531,
     train_f1: 0.9878,
     test_accuracy: 0.949,
@@ -98,7 +98,7 @@ export const MODELOS_COMPARADOS: ModeloComparadoInfo[] = [
     ganador: false,
   },
   {
-    nombre: "K-Nearest Neighbors (KNN k=13, cosine)",
+    nombre: "K-Nearest Neighbors (k=13, coseno)",
     cv_f1: 0.9513,
     train_f1: 1.0,
     test_accuracy: 0.9184,
@@ -108,7 +108,7 @@ export const MODELOS_COMPARADOS: ModeloComparadoInfo[] = [
     ganador: false,
   },
   {
-    nombre: "Modelo Base APF3 Corregido (Paso 2a)",
+    nombre: "Versión anterior (base v1.0)",
     cv_f1: 0.9108,
     train_f1: 0.9412,
     test_accuracy: 0.8469,
@@ -118,7 +118,7 @@ export const MODELOS_COMPARADOS: ModeloComparadoInfo[] = [
     ganador: false,
   },
   {
-    nombre: "Línea Base (DummyClassifier Estratificado)",
+    nombre: "Línea base estratificada",
     cv_f1: 0.2579,
     train_f1: 0.2431,
     test_accuracy: 0.1531,
@@ -341,14 +341,14 @@ export async function clasificarConsultaML(
           const enriquecido: PrediccionMLResponse = {
             ...data,
             timestamp_primer_mensaje: data.timestamp_primer_mensaje || fechaStr,
-            version_modelo: data.version_modelo || "v2.1.0-PROY-20261124",
+            version_modelo: data.version_modelo || "v2.1.0",
             hash_modelo: data.hash_modelo || "3e43fb2482f6",
             umbral_aplicado: data.umbral_aplicado || umbralDecision,
             modo_operacion: data.modo_operacion || "INFERENCIA_ML_NORMAL",
             monto_potencial_soles: montoPot,
             explicacion_negocio:
               data.explicacion_negocio ||
-              `QUÉ PREDICE: Intención comercial (${data.intencion_predicha}, ${(data.confianza_modelo * 100).toFixed(1)}%). POR QUÉ GENERA LA VENTA: Vincula stock real de PostgreSQL (venta potencial S/ ${montoPot.toFixed(2)}) y responde en 1.3 s con pago Yape/Plin.`,
+              `Clasificación ${data.intencion_predicha} (${(data.confianza_modelo * 100).toFixed(1)}%): repuestos vinculados en catálogo por S/ ${montoPot.toFixed(2)} con respuesta inmediata.`,
             accion_negocio_sugerida:
               data.accion_negocio_sugerida ||
               limpiarTextoAccion(
@@ -496,10 +496,10 @@ export async function clasificarConsultaML(
         : 183.4;
 
   const explicacionesMap: Record<TipoIntencion, string> = {
-    COTIZACION: `QUÉ PREDICE: Intención comercial de compra directa (COTIZACION, ${(confianza_modelo * 100).toFixed(1)}%). POR QUÉ GENERA LA VENTA: Identifica el repuesto en PostgreSQL (venta potencial en juego: S/ ${montoPotencial.toFixed(2)}) y envía en 1.3 s el stock real y pago Yape/Plin para cerrar la venta nocturna.`,
-    ESTADO_PEDIDO: `QUÉ PREDICE: Seguimiento posventa o confirmación de pago (ESTADO_PEDIDO, ${(confianza_modelo * 100).toFixed(1)}%). POR QUÉ ASEGURA LA VENTA: Prioriza la validación del voucher Yape/Plin (S/ ${montoPotencial.toFixed(2)}) para agilizar el despacho de almacén.`,
-    CONSULTA_TECNICA: `QUÉ PREDICE: Consulta técnica de preventa y compatibilidad (CONSULTA_TECNICA, ${(confianza_modelo * 100).toFixed(1)}%). POR QUÉ IMPULSA LA VENTA: Resuelve la duda mecánica y vincula el repuesto compatible en stock (S/ ${montoPotencial.toFixed(2)}) para convertir la duda en compra.`,
-    SPAM: `QUÉ PREDICE: Publicidad externa sin valor comercial (SPAM, ${(confianza_modelo * 100).toFixed(1)}%). POR QUÉ APORTA VALOR: Filtra ruido con 100% de precisión sin bloquear a ningún cliente real, liberando 48 horas/mes en tienda.`,
+    COTIZACION: `Intención de compra directa (${(confianza_modelo * 100).toFixed(1)}%): repuesto localizado en inventario (valor estimado S/ ${montoPotencial.toFixed(2)}) con precio y opciones de pago Yape o tarjeta.`,
+    ESTADO_PEDIDO: `Seguimiento posventa o confirmación de pago (${(confianza_modelo * 100).toFixed(1)}%): consulta priorizada para verificar voucher o despacho de pedido (S/ ${montoPotencial.toFixed(2)}).`,
+    CONSULTA_TECNICA: `Consulta técnica de compatibilidad (${(confianza_modelo * 100).toFixed(1)}%): asocia el modelo consultado con repuestos compatibles en stock (S/ ${montoPotencial.toFixed(2)}).`,
+    SPAM: `Mensaje promocional sin intención comercial (${(confianza_modelo * 100).toFixed(1)}%): descartado automáticamente para mantener limpia la bandeja de atención.`,
   };
 
   const localResult: PrediccionMLResponse = {
@@ -513,7 +513,7 @@ export async function clasificarConsultaML(
     hora_del_dia: hora,
     es_fuera_horario: fueraHorario,
     requiere_derivacion_humana,
-    version_modelo: "v2.1.0-PROY-20261124",
+    version_modelo: "v2.1.0",
     hash_modelo: "3e43fb2482f6",
     umbral_aplicado: umbralDecision,
     modo_operacion: requiere_derivacion_humana
@@ -530,7 +530,7 @@ export async function clasificarConsultaML(
       productosDemo,
       requiere_derivacion_humana,
     ),
-    modelo_utilizado: "Regresión Logística Multiclase PROY (C=1.0)",
+    modelo_utilizado: "Regresión Logística Multiclase (C=1.0)",
     productos_sugeridos_supabase: productosDemo,
   };
 

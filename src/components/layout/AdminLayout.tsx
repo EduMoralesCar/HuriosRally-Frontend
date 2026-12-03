@@ -38,31 +38,31 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
   const modules = [
     {
-      label: "Dashboard BI",
+      label: "Resumen comercial",
       to: "/admin-profile",
       active: isActiveRoute("/admin-profile", null),
       icon: <IconDashboard size={15} />,
     },
     {
-      label: "Clasificador ML",
+      label: "Clasificador WhatsApp",
       to: "/clasificador-ml",
       active: isActiveRoute("/clasificador-ml"),
       icon: <IconMessageSquare size={15} />,
     },
     {
-      label: "Inventario y stock",
+      label: "Inventario",
       to: "/inventario",
       active: isActiveRoute("/inventario"),
       icon: <IconPackage size={15} />,
     },
     {
-      label: "Boletas y facturas",
+      label: "Comprobantes",
       to: "/boletas-facturas",
       active: isActiveRoute("/boletas-facturas"),
       icon: <IconReceipt size={15} />,
     },
     {
-      label: "Reportes y perfil",
+      label: "Reportes y cuenta",
       to: "/admin-profile?tab=profile",
       active: isActiveRoute("/admin-profile", "profile"),
       icon: <IconUser size={15} />,
@@ -70,66 +70,85 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F9FF] text-[#0C1424]">
+    <div className="min-h-screen flex flex-col bg-[#060b12] text-[#f2f6fb]">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Encabezado corporativo estilo FullStack */}
-        <section className="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-              <div className="h-11 w-11 rounded-lg bg-[#27557a] text-white flex items-center justify-center shrink-0">
-                <IconDashboard size={20} />
-              </div>
+      <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
+          {/* Sidebar fijo en escritorio */}
+          <aside className="hidden lg:block w-60 shrink-0 sticky top-24">
+            <div className="bg-[#090e17] border border-white/[0.08] rounded-xl p-3 space-y-1">
+              <p className="px-3 pt-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7d8da1]">
+                Administración
+              </p>
+              <nav aria-label="Módulos de administración" className="space-y-1">
+                {modules.map((mod) => (
+                  <Link
+                    key={mod.to}
+                    to={mod.to}
+                    className={`h-10 px-3 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors duration-150 ${
+                      mod.active
+                        ? "bg-[#0a7cff]/15 text-[#f2f6fb] border border-[#0a7cff]/40"
+                        : "text-[#a9b8ca] hover:bg-white/[0.04] hover:text-[#f2f6fb] border border-transparent"
+                    }`}
+                  >
+                    <span className={mod.active ? "text-[#5fb0ff]" : "text-[#7d8da1]"}>
+                      {mod.icon}
+                    </span>
+                    <span className="truncate">{mod.label}</span>
+                  </Link>
+                ))}
+              </nav>
+            </div>
+          </aside>
+
+          {/* Contenido principal */}
+          <main className="flex-1 min-w-0 w-full space-y-6">
+            {/* Navegación móvil compacta */}
+            <nav
+              className="lg:hidden flex items-center gap-2 overflow-x-auto pb-1"
+              aria-label="Módulos de administración móvil"
+            >
+              {modules.map((mod) => (
+                <Link
+                  key={mod.to}
+                  to={mod.to}
+                  className={`h-9 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors duration-150 ${
+                    mod.active
+                      ? "bg-[#0a7cff] text-white border-[#0a7cff]"
+                      : "bg-[#0e1621] text-[#a9b8ca] border-[#2a384a] hover:text-[#f2f6fb]"
+                  }`}
+                >
+                  {mod.icon}
+                  <span>{mod.label}</span>
+                </Link>
+              ))}
+            </nav>
+
+            {/* Encabezado limpio */}
+            <header className="bg-[#0e1621] border border-white/[0.08] rounded-xl px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-xl sm:text-2xl font-semibold text-[#27557a] truncate">
-                    {title}
-                  </h1>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EBF3FA] text-[#27557a] text-xs font-medium">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
-                    Sincronización activa
-                  </span>
-                </div>
+                <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#f2f6fb] truncate">
+                  {title}
+                </h1>
                 {subtitle && (
-                  <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                  <p className="text-xs sm:text-sm text-[#a9b8ca] mt-1">
                     {subtitle}
                   </p>
                 )}
               </div>
-            </div>
 
-            {headerActions && (
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                {headerActions}
-              </div>
-            )}
-          </div>
+              {headerActions && (
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {headerActions}
+                </div>
+              )}
+            </header>
 
-          {/* Módulos de navegación corporativos */}
-          <nav
-            className="pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"
-            aria-label="Módulos de administración"
-          >
-            {modules.map((mod) => (
-              <Link
-                key={mod.to}
-                to={mod.to}
-                className={`h-10 px-3 rounded-lg border text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors duration-150 ${
-                  mod.active
-                    ? "bg-[#27557a] text-white border-[#27557a]"
-                    : "bg-[#F3F9FF] hover:bg-[#E3E8F6] text-[#27557a] border-[#B2C0E6]/70"
-                }`}
-              >
-                {mod.icon}
-                <span className="truncate">{mod.label}</span>
-              </Link>
-            ))}
-          </nav>
-        </section>
-
-        {children}
-      </main>
+            {children}
+          </main>
+        </div>
+      </div>
 
       <Footer />
     </div>
