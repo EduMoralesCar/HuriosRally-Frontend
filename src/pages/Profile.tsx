@@ -1,25 +1,28 @@
-﻿import { useEffect } from "react";
+﻿// src/pages/Profile.tsx
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getToken, getRole } from "../utils/token";
 import { getUserProfile } from "../api/user";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
-
 export function Profile() {
   const navigate = useNavigate();
-
   useEffect(() => {
     const redirectToCorrectProfile = async () => {
+      // Verificar autenticación
       if (!getToken()) {
         navigate("/login");
         return;
       }
       try {
+        // Intentar obtener el rol del localStorage primero
         let userRole = getRole();
+        // Si no hay rol en localStorage, obtenerlo del backend
         if (!userRole) {
           const profile = await getUserProfile();
           userRole = profile.role || "CLIENTE";
         }
+        // Redirigir según el rol
         if (userRole === "ADMINISTRADOR") {
           navigate("/admin-profile", { replace: true });
         } else {
@@ -31,19 +34,21 @@ export function Profile() {
       }
     };
 
-    void redirectToCorrectProfile();
+    redirectToCorrectProfile();
   }, [navigate]);
-
+  // Mostrar loading mientras se determina el rol
   return (
-    <div className="min-h-screen flex flex-col bg-[#060b12]">
+    <>
       <Navbar />
-      <main className="flex-1 flex items-center justify-center">
-        <div className="text-center space-y-3">
-          <div className="inline-block animate-spin rounded-full h-10 w-10 border-2 border-[#0a7cff] border-t-transparent" />
-          <p className="text-sm text-[#a9b8ca]">Cargando perfil...</p>
+      <main className="min-h-screen bg-[var(--Primary_0)] flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--Primary_5)]"></div>
+          <p className="mt-4 text-gray-600">Cargando perfil...</p>
         </div>
       </main>
       <Footer />
-    </div>
+    </>
   );
 }
+
+

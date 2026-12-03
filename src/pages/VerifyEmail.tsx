@@ -1,186 +1,162 @@
-import React, { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
-import { BrandLogo } from "../components/ui/BrandLogo";
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { sendVerificationCode, verifyCode } from "../api/auth";
 import { saveRole, saveToken } from "../utils/token";
-import { IconCheck } from "../components/ui/Icons";
 
 export function VerifyEmail() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState(searchParams.get("email") || "");
+  const preEmail = searchParams.get("email") || "";
+  const [email, setEmail] = useState(preEmail);
   const [code, setCode] = useState("");
-  const [demoCode, setDemoCode] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [resending, setResending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const handleResend = async () => {
-    if (!email.trim()) {
-      setError("Ingresa tu correo electrónico primero");
-      return;
-    }
-
-    setResending(true);
-    setError(null);
+  const resend = async () => {
     setMsg(null);
-
-    try {
-      const res = await sendVerificationCode(email.trim());
-      if (res?.code) {
-        setDemoCode(String(res.code));
-      }
-      setMsg("Código enviado a tu correo electrónico");
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "No se pudo reenviar el código",
-      );
-    } finally {
-      setResending(false);
-    }
-  };
-
-  const handleVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || code.trim().length !== 6) {
-      setError("Ingresa el correo y el código de 6 dígitos");
+    if (!email) {
+      setMsg("Ingresa un correo primero");
       return;
     }
 
     setLoading(true);
-    setError(null);
-    setMsg(null);
-
     try {
-      const result = await verifyCode(email.trim(), code.trim());
-      saveToken(result.token);
-      saveRole(result.role);
-      setMsg("Cuenta verificada correctamente");
-      setTimeout(() => navigate("/"), 800);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Código inválido o expirado");
+      await sendVerificationCode(email);
+      setMsg("Te enviamos un nuevo código a tu correo.");
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setMsg(err.message);
+      } else {
+        setMsg("Error al reenviar código");
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="min-h-screen flex flex-col bg-[#060b12] text-[#f2f6fb]">
-      <Navbar />
+  const verify = async () => {
+    setMsg(null);
+    if (!email || !code) {
+      setMsg("Completa correo y código");
+      return;
+    }
 
-      <main className="flex-1 flex flex-col justify-center items-center px-4 py-10">
-        <div className="w-full max-w-md bg-[#0e1621] border border-[#2a384a] rounded-2xl p-6 sm:p-8 space-y-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]">
-          <div className="flex flex-col items-center text-center space-y-3">
-            <BrandLogo />
-            <div className="pt-1">
-              <h1 className="font-display italic font-black text-2xl text-[#f2f6fb] uppercase">
-                Verifica tu correo
-              </h1>
-              <p className="text-sm text-[#a9b8ca] mt-1">
-                Ingresa el código de 6 dígitos enviado a{" "}
-                <span className="font-medium text-[#f2f6fb]">
-                  {email || "tu correo"}
-                </span>
-              </p>
+    setLoading(true);
+    try {
+      const result = await verifyCode(email, code);
+      saveToken(result.token);
+      saveRole(result.role);
+      setMsg("Correo verificado. Sesión iniciada, redirigiendo...");
+      setTimeout(() => navigate("/"), 800);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setMsg(err.message);
+      } else {
+        setMsg("Error al verificar código");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const isSuccessMessage =
+    !!msg &&
+    (msg.toLowerCase().includes("verificado") ||
+      msg.toLowerCase().includes("enviamos") ||
+      msg.toLowerCase().includes("reenviado"));
+
+  return (
+    <main className="min-h-screen bg-gradient-to-br from-[var(--Primary_0)] via-[var(--Primary_1)] to-[var(--Primary_2)] flex items-center justify-center relative overflow-hidden py-8">
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute -top-40 -left-40 w-80 h-80 bg-[var(--Primary_3)] rounded-full opacity-15 blur-3xl animate-pulse"></div>
+        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-[var(--Primary_4)] rounded-full opacity-10 blur-3xl"></div>
+      </div>
+
+      <div className="relative z-10 w-full max-w-md mx-8 sm:mx-6 md:mx-4">
+        <div className="bg-white/90 backdrop-blur-sm shadow-2xl border border-white/20 rounded-2xl p-8">
+          <div className="text-center mb-8">
+            <div className="w-20 h-20 bg-gradient-to-br from-[var(--Primary_4)] to-[var(--Primary_5)] rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+              <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 7.89a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
             </div>
+            <h2 className="text-2xl font-bold text-[var(--Primary_7)] mb-2">Verificar correo electrónico</h2>
+            <p className="text-[var(--Primary_5)] text-sm">Ingresa el código de verificación que llegó a tu correo</p>
           </div>
 
-          {demoCode && (
-            <div className="bg-[#0a121d] border border-[#0a7cff]/35 rounded-lg p-3 flex items-center justify-between text-xs">
-              <div>
-                <span className="text-[#a9b8ca]">Código recibido: </span>
-                <span className="font-mono-num font-semibold text-[#5fb0ff]">
-                  {demoCode}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCode(demoCode)}
-                className="px-2.5 py-1 rounded bg-[#0a7cff] hover:bg-[#0057d9] text-white font-medium cursor-pointer"
-              >
-                Autocompletar
-              </button>
-            </div>
-          )}
-
-          {msg && (
-            <div className="bg-[#0f241c] border border-[#4cc38a]/40 text-[#4cc38a] px-3.5 py-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-2 w-full">
-              <IconCheck size={15} />
-              {msg}
-            </div>
-          )}
-
-          {error && (
-            <div className="bg-[#2a1215] border border-[#ef4444]/40 text-[#ff8a8a] px-3.5 py-2.5 rounded-lg text-xs font-medium">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleVerify} className="space-y-4">
+          <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
-                Correo electrónico
-              </label>
+              <label className="block text-sm font-medium text-[var(--Primary_6)] mb-2">Correo electrónico</label>
               <input
-                type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="correo@ejemplo.com"
-                required
-                className="w-full h-11 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3.5 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff] focus:ring-2 focus:ring-[#14283f]"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--Primary_4)] focus:border-transparent transition-all duration-200 bg-white/90"
+                placeholder="ejemplo@gmail.com"
+                type="email"
               />
             </div>
+
+            <button
+              onClick={resend}
+              disabled={loading || !email}
+              className="w-full bg-gradient-to-r from-[var(--Primary_2)] to-[var(--Primary_3)] text-[var(--Primary_7)] py-3 px-4 rounded-lg font-medium hover:from-[var(--Primary_3)] hover:to-[var(--Primary_4)] hover:text-white transition-all duration-300 transform hover:scale-[1.02] shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none border border-[var(--Primary_3)]"
+            >
+              {loading ? "Reenviando..." : "Reenviar código"}
+            </button>
 
             <div>
-              <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
-                Código de verificación
-              </label>
+              <label className="block text-sm font-medium text-[var(--Primary_6)] mb-2">Código de verificación</label>
               <input
-                type="text"
                 value={code}
-                onChange={(e) =>
-                  setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
-                }
-                maxLength={6}
+                onChange={(e) => setCode(e.target.value)}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--Primary_4)] focus:border-transparent transition-all duration-200 bg-white/90 text-center text-lg font-mono tracking-wider"
                 placeholder="123456"
-                inputMode="numeric"
-                required
-                className="w-full h-12 text-center font-mono-num text-xl tracking-[0.45em] bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff] focus:ring-2 focus:ring-[#14283f]"
+                maxLength={6}
+                pattern="[0-9]{6}"
               />
+              <p className="text-xs text-[var(--Primary_5)] mt-1 text-center">Ingresa el código de 6 dígitos</p>
             </div>
 
             <button
-              type="submit"
-              disabled={loading || code.trim().length !== 6}
-              className="btn-primary w-full h-11 text-sm disabled:opacity-50 cursor-pointer"
+              onClick={verify}
+              disabled={loading || !email || !code}
+              className="w-full bg-gradient-to-r from-[var(--Primary_4)] to-[var(--Primary_5)] text-white py-3 px-4 rounded-lg font-medium hover:from-[var(--Primary_5)] hover:to-[var(--Primary_6)] transition-all duration-300 transform hover:scale-[1.02] shadow-lg disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed disabled:transform-none"
             >
-              {loading ? "Verificando..." : "Confirmar verificación"}
+              {loading ? "Verificando..." : "Verificar código"}
             </button>
-          </form>
 
-          <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs">
-            <Link to="/login" className="text-[#a9b8ca] hover:text-[#f2f6fb]">
-              Volver al login
-            </Link>
-            <button
-              type="button"
-              onClick={handleResend}
-              disabled={resending}
-              className="font-medium text-[#5fb0ff] hover:text-[#93c5fd] hover:underline disabled:opacity-50 cursor-pointer"
-            >
-              {resending ? "Enviando..." : "Reenviar código"}
-            </button>
+            {msg && (
+              <div
+                className={`p-4 rounded-lg text-sm font-medium ${
+                  isSuccessMessage
+                    ? "bg-green-50 border border-green-200 text-green-700"
+                    : "bg-red-50 border border-red-200 text-red-700"
+                }`}
+              >
+                {msg}
+              </div>
+            )}
+
+            <div className="bg-[var(--Primary_0)] border border-[var(--Primary_2)] rounded-lg p-4">
+              <div className="text-xs text-[var(--Primary_6)] leading-relaxed">
+                <p className="font-medium mb-1">¿No recibiste el correo?</p>
+                <p>- Revisa tu bandeja de entrada y la carpeta de spam.</p>
+                <p>- Usa "Reenviar código" si necesitas generar uno nuevo.</p>
+              </div>
+            </div>
+
+            <div className="text-center">
+              <a
+                href="/login"
+                className="text-[var(--Primary_5)] hover:text-[var(--Primary_6)] text-sm font-medium transition-colors duration-200"
+              >
+                Volver al inicio de sesión
+              </a>
+            </div>
           </div>
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </main>
   );
 }
-
-export default VerifyEmail;

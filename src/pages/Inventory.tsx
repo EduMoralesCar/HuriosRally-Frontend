@@ -1,837 +1,782 @@
-import React, { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
-import AdminLayout from "../components/layout/AdminLayout";
+﻿import React from "react";
+import Navbar from "../components/layout/Navbar";
+import { useState, useRef, useEffect } from "react";
 import ProductCard from "../components/product/ProductCard";
-import {
-  addStockToProduct,
-  createProduct,
-  deleteProduct,
-  searchProducts,
-  syncProductsFromApi,
-  updateProduct,
-  uploadImage,
-  type Product,
-} from "../api/products";
-import {
-  getLocalStockDeltas,
-  pushRealtimeNotification,
-  recordStockOverride,
-} from "../api/realtimeSync";
-import { resolveProductImage } from "../utils/productImages";
-import { getRole, getToken } from "../utils/token";
-import {
-  IconCheck,
-  IconEdit,
-  IconPlus,
-  IconRefresh,
-  IconSearch,
-  IconTrash,
-  IconX,
-} from "../components/ui/Icons";
+import { useNavigate } from "react-router-dom";
+import { searchProducts, addStockToProduct, createProduct, uploadImage, deleteProduct, updateProduct, syncProductsFromApi, type Product as ProductType } from "../api/products";
+import { API_BASE_URL } from "../config/api";
+import { pushRealtimeNotification, recordStockOverride } from "../api/realtimeSync";
 
-const CATEGORIES = [
-  "Motor",
-  "Suspensión",
-  "Frenos",
-  "Eléctrico",
-  "Accesorios",
-  "Transmisión",
-  "Carrocería",
-  "Neumáticos",
-  "Lubricantes",
-  "Filtros",
-];
+
+type Product = ProductType & {
+    expectedArrival?: string | null;
+};
 
 export function Inventory() {
-  const navigate = useNavigate();
+    const API_BASE = API_BASE_URL;
+    const [activeTab, setActiveTab] = useState("search");
+    const [query, setQuery] = useState("");
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<"search" | "add">("search");
-  const [query, setQuery] = useState("");
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [syncingApi, setSyncingApi] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+    const [showAddStockFor, setShowAddStockFor] = useState<number | null>(null);
+    const [addQuantity, setAddQuantity] = useState<string>("");
+    const [stockLoading, setStockLoading] = useState(false);
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
+    
+    // Estado para confirmar eliminación
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState<number | null>(null);
+    const [deleteLoading, setDeleteLoading] = useState(false);
+    
+    // Estado para editar producto
+    const [showEditModal, setShowEditModal] = useState<number | null>(null);
+    const [editLoading, setEditLoading] = useState(false);
+    const [editName, setEditName] = useState("");
+    const [editDesc, setEditDesc] = useState("");
+    const [editPrice, setEditPrice] = useState("");
+    const [editPreview, setEditPreview] = useState<string | null>(null);
+    const [editSelectedFile, setEditSelectedFile] = useState<File | null>(null);
+    const editFileRef = useRef<HTMLInputElement | null>(null);
 
-  // Stock modal
-  const [showAddStockFor, setShowAddStockFor] = useState<number | null>(null);
-  const [addQuantity, setAddQuantity] = useState("");
-  const [stockLoading, setStockLoading] = useState(false);
+    // form for creating a new product
+    const [newName, setNewName] = useState("");
+    const [newPrice, setNewPrice] = useState("");
+    const [newDesc, setNewDesc] = useState("");
+    const [newStock, setNewStock] = useState("");
+    const [newCategory, setNewCategory] = useState("");
+    const [syncingApi, setSyncingApi] = useState(false);
 
-  // Delete modal
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState<number | null>(null);
-  const [deleteLoading, setDeleteLoading] = useState(false);
+    // preview URL for uploaded image
+    const [preview, setPreview] = useState<string | null>(null);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const fileRef = useRef<HTMLInputElement | null>(null);
 
-  // Edit modal
-  const [showEditModal, setShowEditModal] = useState<number | null>(null);
-  const [editName, setEditName] = useState("");
-  const [editDesc, setEditDesc] = useState("");
-  const [editPrice, setEditPrice] = useState("");
-  const [editPreview, setEditPreview] = useState<string | null>(null);
-  const [editSelectedFile, setEditSelectedFile] = useState<File | null>(null);
-  const [editLoading, setEditLoading] = useState(false);
-  const editFileRef = useRef<HTMLInputElement | null>(null);
+    // Cargar productos al montar el componente o cuando cambia la query
+    const queryRef = useRef(query);
+    const isInitialSearchEffectRef = useRef(true);
+    useEffect(() => {
+        queryRef.current = query;
+    }, [query]);
 
-  // Nuevo producto
-  const [newName, setNewName] = useState("");
-  const [newPrice, setNewPrice] = useState("");
-  const [newDesc, setNewDesc] = useState("");
-  const [newStock, setNewStock] = useState("");
-  const [newCategory, setNewCategory] = useState("");
-  const [preview, setPreview] = useState<string | null>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const fileRef = useRef<HTMLInputElement | null>(null);
+    useEffect(() => {
+        loadProducts();
+        const onRealtime = () => {
+            loadProducts(queryRef.current, true);
+        };
+        window.addEventListener("hurios-realtime-updated", onRealtime);
+        window.addEventListener("storage", onRealtime);
+        return () => {
+            window.removeEventListener("hurios-realtime-updated", onRealtime);
+            window.removeEventListener("storage", onRealtime);
+        };
+    }, []);
 
-  const loadProducts = async (searchQuery = "", silent = false) => {
-    try {
-      if (!silent) {
-        setLoading(true);
-      }
-      setError(null);
-      const data = await searchProducts(searchQuery);
-      const deltas = getLocalStockDeltas();
-      setProducts(
-        data.map((p) => ({
-          ...p,
-          stock: deltas[p.id] !== undefined ? deltas[p.id] : p.stock,
-        })),
-      );
-    } catch (err) {
-      if (!silent) {
-        setError(
-          err instanceof Error ? err.message : "Error al cargar inventario",
-        );
-      }
-    } finally {
-      if (!silent) {
-        setLoading(false);
-      }
-    }
-  };
+    // Buscar productos cuando cambia la query (con debounce)
+    useEffect(() => {
+        if (isInitialSearchEffectRef.current) {
+            isInitialSearchEffectRef.current = false;
+            return;
+        }
+        const timer = setTimeout(() => {
+            if (activeTab === "search") {
+                loadProducts();
+            }
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [query, activeTab]);
 
-  const queryRef = useRef(query);
-  const isInitialSearchEffectRef = useRef(true);
-  useEffect(() => {
-    queryRef.current = query;
-  }, [query]);
-
-  useEffect(() => {
-    if (!getToken() || getRole() !== "ADMINISTRADOR") {
-      navigate("/login");
-      return;
-    }
-    void loadProducts("", false);
-    const onRealtime = () => void loadProducts(queryRef.current, true);
-    window.addEventListener("hurios-realtime-updated", onRealtime);
-    return () => {
-      window.removeEventListener("hurios-realtime-updated", onRealtime);
+    const loadProducts = async (searchQuery = query, silent = false) => {
+        try {
+            if (!silent) setLoading(true);
+            setError(null);
+            const data = await searchProducts(searchQuery);
+            console.log('Productos cargados:', data);
+            console.log('URLs de imágenes:', data.map(p => ({ id: p.id, name: p.name, imageUrl: p.imageUrl })));
+            setProducts(data);
+        } catch (err: unknown) {
+            if (silent) return;
+            if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError("Error al cargar productos");
+            }
+        } finally {
+            if (!silent) setLoading(false);
+        }
     };
-  }, [navigate]);
 
-  useEffect(() => {
-    if (isInitialSearchEffectRef.current) {
-      isInitialSearchEffectRef.current = false;
-      return;
-    }
-    if (activeTab === "search") {
-      const timer = setTimeout(() => {
-        void loadProducts(query, true);
-      }, 280);
-      return () => clearTimeout(timer);
-    }
-  }, [query, activeTab]);
+    const filtered = products;
+    const navigate = useNavigate();
+    const productsByArrivalDate: Record<string, Product[]> = {};
+    products.forEach(p => {
+        if (p.expectedArrival) {
+            const iso = new Date(p.expectedArrival).toISOString().slice(0, 10);
+            if (!productsByArrivalDate[iso]) productsByArrivalDate[iso] = [];
+            productsByArrivalDate[iso].push(p);
+        }
+    });
+    const openAddStock = (id: number) => {
+        setShowAddStockFor(id);
+        setAddQuantity("");
+    };
 
-  const confirmAddStock = async () => {
-    if (showAddStockFor == null) return;
-    const qty = parseInt(addQuantity, 10);
-    if (isNaN(qty) || qty <= 0) {
-      setError("Ingresa una cantidad válida mayor a 0");
-      return;
-    }
+    const confirmAddStock = async () => {
+        if (showAddStockFor == null) return;
+        const qty = Number(addQuantity || 0);
+        if (Number.isNaN(qty) || qty <= 0) {
+            setError("La cantidad debe ser mayor a 0");
+            return;
+        }
 
-    try {
-      setStockLoading(true);
-      setError(null);
-      const prodTarget = products.find((p) => p.id === showAddStockFor);
-      const result = await addStockToProduct(showAddStockFor, qty);
-      recordStockOverride(showAddStockFor, result.newStock);
+        try {
+            setStockLoading(true);
+            setError(null);
+            const result = await addStockToProduct(showAddStockFor, qty);
+            const targetProduct = products.find(p => p.id === showAddStockFor);
+            const prodName = targetProduct?.name || `Producto #${showAddStockFor}`;
 
-      setProducts((prev) =>
-        prev.map((p) =>
-          p.id === showAddStockFor ? { ...p, stock: result.newStock } : p,
-        ),
-      );
+            // Actualizar el producto en el estado local
+            setProducts(prev => prev.map(p => 
+                p.id === showAddStockFor 
+                    ? { ...p, stock: result.newStock } 
+                    : p
+            ));
 
-      if (prodTarget) {
-        await pushRealtimeNotification({
-          type: "STOCK_UPDATE",
-          targetRole: "ALL",
-          productId: prodTarget.id,
-          titleAdmin: `Stock actualizado: ${prodTarget.name}`,
-          messageAdmin: `Se agregaron ${qty} uds. Stock actual: ${result.newStock} uds.`,
-          linkAdmin: "/inventario",
-          titleClient: `Stock disponible: ${prodTarget.name}`,
-          messageClient: `${prodTarget.name} cuenta con ${result.newStock} unidades listas para despacho.`,
-          linkClient: `/products?productId=${prodTarget.id}`,
-        });
-      }
+            recordStockOverride(showAddStockFor, result.newStock);
+            await pushRealtimeNotification({
+                type: "STOCK_UPDATE",
+                targetRole: "ALL",
+                titleAdmin: `Inventario actualizado: ${prodName}`,
+                messageAdmin: `Se agregaron +${qty} unidades en almacén. Stock actual: ${result.newStock} und.`,
+                titleClient: `¡Unidades disponibles en almacén!`,
+                messageClient: `Ya contamos con nuevo stock de ${prodName} (${result.newStock} unidades disponibles). Haz clic para verlo.`,
+                linkAdmin: "/inventario",
+                linkClient: `/products?productId=${showAddStockFor}`,
+                productId: showAddStockFor,
+            });
+            
+            setSuccessMessage(result.message);
+            setShowAddStockFor(null);
+            setAddQuantity("");
+            
+            // Ocultar mensaje después de 3 segundos
+            setTimeout(() => setSuccessMessage(null), 3000);
+        } catch (err: unknown) {
+            if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError("Error al agregar stock");
+            }
+        } finally {
+            setStockLoading(false);
+        }
+    };
 
-      setSuccessMessage(
-        `Stock actualizado correctamente (${result.newStock} uds.)`,
-      );
-      setShowAddStockFor(null);
-      setAddQuantity("");
-      setTimeout(() => setSuccessMessage(null), 3500);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error al agregar stock",
-      );
-    } finally {
-      setStockLoading(false);
-    }
-  };
+    const handleFile = (f?: File) => {
+        if (!f) return;
+        // Guardar el archivo para subir después
+        setSelectedFile(f);
+        // Crear preview temporal para mostrar al usuario
+        const url = URL.createObjectURL(f);
+        setPreview(url);
+    };
 
-  const handleCreateProduct = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const priceNum = parseFloat(newPrice);
-    const stockNum = parseInt(newStock || "0", 10);
+    const handleCreateProduct = async (e?: React.FormEvent) => {
+        if (e) {
+            e.preventDefault();
+        }
+        
+        // Validar campos mínimos
+        if (!newName.trim()) {
+            setError("El nombre del producto es requerido");
+            return;
+        }
+        if (!newPrice) {
+            setError("El precio del producto es requerido");
+            return;
+        }
 
-    if (!newName.trim()) {
-      setError("Ingresa el nombre del repuesto");
-      return;
-    }
-    if (isNaN(priceNum) || priceNum < 0) {
-      setError("Ingresa un precio válido");
-      return;
-    }
+        try {
+            setLoading(true);
+            setError(null);
 
-    try {
-      setLoading(true);
-      setError(null);
+            // Primero subir la imagen si hay una seleccionada
+            let imageUrl: string | undefined = undefined;
+            if (selectedFile) {
+                const uploadResult = await uploadImage(selectedFile);
+                imageUrl = uploadResult.imageUrl;
+            }
 
-      let uploadedUrl: string | undefined;
-      if (selectedFile) {
-        const res = await uploadImage(selectedFile);
-        uploadedUrl = res.imageUrl;
-      }
+            // Crear el producto en el backend
+            const productData = {
+                name: newName.trim(),
+                price: Number(newPrice),
+                description: newDesc.trim() || undefined,
+                stock: Number(newStock) || 0,
+                category: newCategory || undefined,
+                imageUrl: imageUrl,
+            };
 
-      const productData = {
-        name: newName.trim(),
-        price: priceNum,
-        description: newDesc.trim() || undefined,
-        stock: isNaN(stockNum) ? 0 : stockNum,
-        category: newCategory || undefined,
-        imageUrl: uploadedUrl,
-      };
+            const newProduct = await createProduct(productData);
+            
+            // Agregar el producto al estado local
+            setProducts(prev => [newProduct, ...prev]);
 
-      const created = await createProduct(productData);
-      setProducts((prev) => [created, ...prev]);
+            await pushRealtimeNotification({
+                type: "NEW_PRODUCT",
+                targetRole: "ALL",
+                titleAdmin: `Nuevo producto registrado: ${newProduct.name}`,
+                messageAdmin: `Catálogo actualizado (${newProduct.category || "General"}) — S/ ${Number(newProduct.price).toFixed(2)} (${newProduct.stock ?? 0} und.).`,
+                titleClient: `¡Nuevo repuesto disponible: ${newProduct.name}!`,
+                messageClient: `Acabamos de incorporar ${newProduct.name} a S/ ${Number(newProduct.price).toFixed(2)}. Haz clic para ver detalles.`,
+                linkAdmin: "/inventario",
+                linkClient: `/products?productId=${newProduct.id}`,
+                productId: newProduct.id,
+            });
+            
+            // Limpiar formulario
+            setNewName("");
+            setNewPrice("");
+            setNewDesc("");
+            setNewStock("");
+            setNewCategory("");
+            setPreview(null);
+            setSelectedFile(null);
+            if (fileRef.current) fileRef.current.value = "";
+            
+            // Mostrar mensaje de éxito
+            setSuccessMessage("Producto creado correctamente");
+            setTimeout(() => setSuccessMessage(null), 3000);
+            
+            // Cambiar a pestaña de búsqueda para ver el producto añadido
+            setActiveTab("search");
+        } catch (err: unknown) {
+            if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError("Error al crear el producto");
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
 
-      await pushRealtimeNotification({
-        type: "PROMOTION",
-        targetRole: "ALL",
-        productId: created.id,
-        titleAdmin: `Nuevo repuesto: ${created.name}`,
-        messageAdmin: `Registrado a S/ ${Number(created.price).toFixed(2)} (${created.stock ?? 0} uds.).`,
-        linkAdmin: "/inventario",
-        titleClient: `Nuevo ingreso: ${created.name}`,
-        messageClient: `Disponible ahora en catálogo a S/ ${Number(created.price).toFixed(2)}.`,
-        linkClient: `/products?productId=${created.id}`,
-      });
+    const handleSyncFromApi = async () => {
+        try {
+            setSyncingApi(true);
+            setError(null);
+            const result = await syncProductsFromApi();
+            setSuccessMessage(`${result.message}. (${result.nuevos_productos} productos añadidos)`);
+            await loadProducts();
+            setTimeout(() => setSuccessMessage(null), 4000);
+        } catch (err: unknown) {
+            if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError("Error al sincronizar con la API");
+            }
+        } finally {
+            setSyncingApi(false);
+        }
+    };
 
-      setNewName("");
-      setNewPrice("");
-      setNewDesc("");
-      setNewStock("");
-      setNewCategory("");
-      setPreview(null);
-      setSelectedFile(null);
-      if (fileRef.current) fileRef.current.value = "";
-      setActiveTab("search");
-      setSuccessMessage("Producto creado y publicado en el catálogo");
-      setTimeout(() => setSuccessMessage(null), 3500);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error al crear el producto",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+    const handleClearForm = () => {
 
-  const handleSyncFromApi = async () => {
-    try {
-      setSyncingApi(true);
-      setError(null);
-      const result = await syncProductsFromApi();
-      setSuccessMessage(
-        `${result.message} (${result.nuevos_productos} nuevos productos)`,
-      );
-      await loadProducts(query);
-      setTimeout(() => setSuccessMessage(null), 4000);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error al sincronizar con la API",
-      );
-    } finally {
-      setSyncingApi(false);
-    }
-  };
+        setNewName("");
+        setNewPrice("");
+        setNewDesc("");
+        setNewStock("");
+        setNewCategory("");
+        setPreview(null);
+        setSelectedFile(null);
+        if (fileRef.current) fileRef.current.value = "";
+        setError(null);
+    };
 
-  const openEditModal = (prod: Product) => {
-    setShowEditModal(prod.id);
-    setEditName(prod.name);
-    setEditDesc(prod.description || "");
-    setEditPrice(String(prod.price));
-    setEditPreview(prod.imageUrl || null);
-    setEditSelectedFile(null);
-    setError(null);
-  };
+    const handleDeleteProduct = async (id: number) => {
+        try {
+            setDeleteLoading(true);
+            setError(null);
+            
+            const result = await deleteProduct(id);
+            
+            // Eliminar el producto del estado local
+            setProducts(prev => prev.filter(p => p.id !== id));
+            
+            setSuccessMessage(result.message);
+            setShowDeleteConfirm(null);
+            
+            // Ocultar mensaje después de 3 segundos
+            setTimeout(() => setSuccessMessage(null), 3000);
+        } catch (err: unknown) {
+            if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError("Error al eliminar el producto");
+            }
+        } finally {
+            setDeleteLoading(false);
+        }
+    };
 
-  const handleUpdateProduct = async () => {
-    if (showEditModal == null) return;
-    const priceNum = parseFloat(editPrice);
-    if (!editName.trim() || isNaN(priceNum) || priceNum < 0) {
-      setError("Verifica nombre y precio válidos");
-      return;
-    }
+    const openEditModal = (id: number) => {
+        const product = products.find(p => p.id === id);
+        if (product) {
+            setShowEditModal(id);
+            setEditName(product.name);
+            setEditDesc(product.description || "");
+            setEditPrice(product.price.toString());
+            setEditPreview(product.imageUrl || null);
+            setEditSelectedFile(null);
+        }
+    };
 
-    try {
-      setEditLoading(true);
-      setError(null);
+    const handleEditFile = (f?: File) => {
+        if (!f) return;
+        setEditSelectedFile(f);
+        const url = URL.createObjectURL(f);
+        setEditPreview(url);
+    };
 
-      let imageUrl: string | undefined;
-      if (editSelectedFile) {
-        const up = await uploadImage(editSelectedFile);
-        imageUrl = up.imageUrl;
-      }
+    const handleUpdateProduct = async () => {
+        if (showEditModal === null) return;
+        
+        if (!editName.trim()) {
+            setError("El nombre del producto es requerido");
+            return;
+        }
+        
+        if (!editPrice.trim()) {
+            setError("El precio del producto es requerido");
+            return;
+        }
+        
+        const priceNum = Number(editPrice);
+        if (isNaN(priceNum) || priceNum <= 0) {
+            setError("El precio debe ser un número mayor a 0");
+            return;
+        }
 
-      const updated = await updateProduct(showEditModal, {
-        name: editName.trim(),
-        description: editDesc.trim() || undefined,
-        price: priceNum,
-        ...(imageUrl ? { imageUrl } : {}),
-      });
+        try {
+            setEditLoading(true);
+            setError(null);
 
-      setProducts((prev) =>
-        prev.map((p) => (p.id === showEditModal ? updated : p)),
-      );
+            let imageUrl: string | undefined = undefined;
+            
+            // Si hay una nueva imagen, subirla
+            if (editSelectedFile) {
+                const uploadResult = await uploadImage(editSelectedFile);
+                imageUrl = uploadResult.imageUrl;
+            }
 
-      await pushRealtimeNotification({
-        type: "PROMOTION",
-        targetRole: "ALL",
-        productId: updated.id,
-        titleAdmin: `Producto actualizado: ${updated.name}`,
-        messageAdmin: `Precio actualizado en catálogo: S/ ${Number(updated.price).toFixed(2)}.`,
-        linkAdmin: "/inventario",
-        titleClient: `Actualización en ${updated.name}`,
-        messageClient: `Disponible ahora a S/ ${Number(updated.price).toFixed(2)}.`,
-        linkClient: `/products?productId=${updated.id}`,
-      });
+            // Actualizar el producto
+            const updateData: { name: string; description?: string; price: number; imageUrl?: string } = {
+                name: editName.trim(),
+                description: editDesc.trim() || undefined,
+                price: priceNum,
+            };
+            
+            // Solo incluir imageUrl si se subió una nueva imagen
+            if (imageUrl) {
+                updateData.imageUrl = imageUrl;
+            }
 
-      setShowEditModal(null);
-      setSuccessMessage("Producto actualizado correctamente");
-      setTimeout(() => setSuccessMessage(null), 3500);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error al actualizar producto",
-      );
-    } finally {
-      setEditLoading(false);
-    }
-  };
+            const updatedProduct = await updateProduct(showEditModal, updateData);
+            
+            // Actualizar el producto en el estado local
+            setProducts(prev => prev.map(p => 
+                p.id === showEditModal ? updatedProduct : p
+            ));
 
-  const handleDeleteProduct = async (id: number) => {
-    try {
-      setDeleteLoading(true);
-      setError(null);
-      const res = await deleteProduct(id);
-      setProducts((prev) => prev.filter((p) => p.id !== id));
-      setShowDeleteConfirm(null);
-      setSuccessMessage(res.message || "Producto eliminado");
-      setTimeout(() => setSuccessMessage(null), 3500);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error al eliminar producto",
-      );
-    } finally {
-      setDeleteLoading(false);
-    }
-  };
+            await pushRealtimeNotification({
+                type: "PROMOTION",
+                targetRole: "ALL",
+                titleAdmin: `Producto actualizado: ${updatedProduct.name}`,
+                messageAdmin: `Precio/datos actualizados en catálogo (S/ ${Number(updatedProduct.price).toFixed(2)}).`,
+                titleClient: `¡Actualización y oferta en ${updatedProduct.name}!`,
+                messageClient: `Consulta ${updatedProduct.name} disponible ahora a S/ ${Number(updatedProduct.price).toFixed(2)}. Haz clic para verlo.`,
+                linkAdmin: "/inventario",
+                linkClient: `/products?productId=${updatedProduct.id}`,
+                productId: updatedProduct.id,
+            });
+            
+            setSuccessMessage("Producto actualizado correctamente");
+            setShowEditModal(null);
+            setEditName("");
+            setEditDesc("");
+            setEditPrice("");
+            setEditPreview(null);
+            setEditSelectedFile(null);
+            if (editFileRef.current) editFileRef.current.value = "";
+            
+            setTimeout(() => setSuccessMessage(null), 3000);
+        } catch (err: unknown) {
+            if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError("Error al actualizar el producto");
+            }
+        } finally {
+            setEditLoading(false);
+        }
+    };
 
-  return (
-    <AdminLayout
-      title="Inventario y stock"
-      subtitle="Gestión de catálogo, reposición de unidades y actualización de precios"
-      headerActions={
-        <button
-          type="button"
-          onClick={handleSyncFromApi}
-          disabled={syncingApi}
-          className="btn-primary h-9 px-3.5 text-xs inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
-        >
-          <IconRefresh size={14} className={syncingApi ? "animate-spin" : ""} />
-          <span>{syncingApi ? "Sincronizando..." : "Sincronizar catálogo"}</span>
-        </button>
-      }
-    >
-      {/* Pestañas superiores */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex bg-[#0e1621] border border-white/[0.08] p-1 rounded-xl">
-          <button
-            type="button"
-            onClick={() => setActiveTab("search")}
-            className={`h-8 px-4 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
-              activeTab === "search"
-                ? "bg-[#0a7cff] text-white"
-                : "text-[#a9b8ca] hover:text-[#f2f6fb]"
-            }`}
-          >
-            <IconSearch size={14} />
-            Búsqueda de artículos ({products.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("add")}
-            className={`h-8 px-4 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
-              activeTab === "add"
-                ? "bg-[#0a7cff] text-white"
-                : "text-[#a9b8ca] hover:text-[#f2f6fb]"
-            }`}
-          >
-            <IconPlus size={14} />
-            Registrar repuesto
-          </button>
-        </div>
-      </div>
+    return (
+        <>
+            <Navbar />
 
-      {successMessage && (
-        <div className="bg-[#0f241c] border border-[#4cc38a]/40 text-[#4cc38a] px-4 py-3 rounded-xl text-sm inline-flex items-center gap-2 w-full">
-          <IconCheck size={16} />
-          {successMessage}
-        </div>
-      )}
+            <main className="p-4 sm:p-6 max-w-5xl mx-auto">
+                <section className="bg-white/90 border border-white/20 rounded-lg p-4 shadow-sm">
+                    <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                            <button onClick={() => navigate('/admin-profile')} className="px-2 py-1 border rounded text-sm cursor-pointer">Regresar</button>
+                            <h1 className="text-2xl font-semibold">Inventario</h1>
+                        </div>
+                    </div>
 
-      {error && (
-        <div className="bg-[#2a1215] border border-[#ef4444]/40 text-[#ff8a8a] px-4 py-3 rounded-xl text-sm">
-          {error}
-        </div>
-      )}
+                    {/* Tabs */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => setActiveTab("search")}
+                                className={`px-3 py-1 rounded-md text-sm cursor-pointer ${activeTab === "search" ? "bg-[var(--Primary_3)] text-white" : "bg-transparent border border-[var(--Primary_3)] text-[var(--Primary_3)] "}`}>
+                                Búsqueda de artículos
+                            </button>
+                            <button
+                                onClick={() => setActiveTab("add")}
+                                className={`px-3 py-1 rounded-md text-sm cursor-pointer ${activeTab === "add" ? "bg-[var(--Primary_3)] text-white" : "bg-transparent border border-gray-200 text-gray-700"}`}>
+                                Añadir stock / Producto
+                            </button>
+                        </div>
+                        <button
+                            onClick={handleSyncFromApi}
+                            disabled={syncingApi}
+                            className="flex items-center gap-2 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-sm font-medium transition-colors shadow-sm disabled:opacity-50 cursor-pointer">
+                            <svg className={`w-4 h-4 ${syncingApi ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            {syncingApi ? "Sincronizando..." : "Sincronizar Repuestos (API)"}
+                        </button>
+                    </div>
 
-      {activeTab === "add" && (
-        <form
-          onSubmit={handleCreateProduct}
-          className="bg-[#0e1621] border border-white/[0.08] rounded-xl p-6 space-y-5"
-        >
-          <h2 className="text-base font-semibold text-[#f2f6fb]">
-            Nuevo repuesto en catálogo
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div className="sm:col-span-2 lg:col-span-1">
-              <label className="block text-xs font-medium text-[#d5dfeb] mb-1.5">
-                Nombre del repuesto
-              </label>
-              <input
-                type="text"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                placeholder="Ej. Kit pistón Torito RE"
-                className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#d5dfeb] mb-1.5">
-                Precio (S/)
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={newPrice}
-                onChange={(e) => setNewPrice(e.target.value)}
-                placeholder="0.00"
-                className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 font-mono-num text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#d5dfeb] mb-1.5">
-                Stock inicial
-              </label>
-              <input
-                type="number"
-                min="0"
-                value={newStock}
-                onChange={(e) => setNewStock(e.target.value)}
-                placeholder="0"
-                className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 font-mono-num text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#d5dfeb] mb-1.5">
-                Categoría
-              </label>
-              <select
-                value={newCategory}
-                onChange={(e) => setNewCategory(e.target.value)}
-                className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-sm text-[#f2f6fb] outline-none focus:border-[#0a7cff]"
-              >
-                <option value="">Seleccionar categoría</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#d5dfeb] mb-1.5">
-                Descripción técnica
-              </label>
-              <input
-                type="text"
-                value={newDesc}
-                onChange={(e) => setNewDesc(e.target.value)}
-                placeholder="Compatibilidad, cilindrada y fabricante"
-                className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
-              />
-            </div>
-            <div className="sm:col-span-2 lg:col-span-3">
-              <label className="block text-xs font-medium text-[#d5dfeb] mb-1.5">
-                Imagen del repuesto
-              </label>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) {
-                    setSelectedFile(file);
-                    setPreview(URL.createObjectURL(file));
-                  }
-                }}
-                className="text-xs text-[#a9b8ca] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-[#2a384a] file:bg-[#0a121d] file:text-xs file:font-medium file:text-[#d5dfeb] hover:file:border-[#0a7cff]"
-              />
-              {preview && (
-                <img
-                  src={preview}
-                  alt="Vista previa"
-                  className="mt-3 h-24 rounded-lg bg-[#0a121d] border border-[#2a384a] p-1 object-contain"
-                />
-              )}
-            </div>
-          </div>
+                    {/* Mensajes de éxito/error */}
+                    {successMessage && (
+                        <div className="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg flex items-center gap-2">
+                            <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                <polyline points="22 4 12 14.01 9 11.01" />
+                            </svg>
+                            {successMessage}
+                        </div>
+                    )}
 
-          <div className="flex gap-2 pt-2">
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn-primary h-10 px-5 text-xs disabled:opacity-50 cursor-pointer"
-            >
-              {loading ? "Guardando..." : "Guardar producto"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("search")}
-              className="btn-outline-dark h-10 px-4 text-xs cursor-pointer"
-            >
-              Cancelar
-            </button>
-          </div>
-        </form>
-      )}
+                    {error && (
+                        <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+                            {error}
+                        </div>
+                    )}
 
-      {activeTab === "search" && (
-        <div className="space-y-5">
-          <div className="bg-[#0e1621] border border-white/[0.08] rounded-xl p-3.5 flex items-center gap-3">
-            <IconSearch size={16} className="text-[#7d8da1] shrink-0" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar repuesto por nombre o descripción"
-              className="flex-1 bg-transparent text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="text-xs text-[#a9b8ca] hover:text-[#f2f6fb] cursor-pointer"
-              >
-                Limpiar
-              </button>
-            )}
-          </div>
+                    {/* Search bar */}
+                    {activeTab === "search" && (
+                        <div className="mb-4">
+                            <div className="flex items-center gap-2">
+                                <input
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
+                                    placeholder="Buscar..."
+                                    className="w-full px-3 py-2 border rounded-md outline-none"
+                                />
+                                {loading && <span className="text-sm text-gray-500">Buscando...</span>}
+                            </div>
+                        </div>
+                    )}
 
-          {loading ? (
-            <div className="bg-[#0e1621] border border-white/[0.08] rounded-xl p-8 text-sm text-[#7d8da1]">
-              Cargando inventario...
-            </div>
-          ) : products.length === 0 ? (
-            <div className="bg-[#0e1621] border border-white/[0.08] rounded-xl p-10 text-center text-sm text-[#a9b8ca]">
-              No se encontraron productos para esta búsqueda.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {products.map((p) => (
-                <div key={p.id} className="flex flex-col gap-2">
-                  <ProductCard
-                    product={{
-                      id: p.id,
-                      name: p.name,
-                      description: p.description,
-                      price: p.price,
-                      imageUrl: p.imageUrl,
-                      stock: p.stock,
-                      category: p.category,
-                    }}
-                  />
-                  <div className="grid grid-cols-4 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowAddStockFor(p.id);
-                        setAddQuantity("");
-                        setError(null);
-                      }}
-                      className="btn-primary col-span-2 h-9 text-xs inline-flex items-center justify-center gap-1 cursor-pointer"
-                    >
-                      <IconPlus size={14} />
-                      Stock
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(p)}
-                      className="h-9 rounded-lg bg-[#0e1621] border border-[#2a384a] hover:border-[#0a7cff] text-[#d5dfeb] hover:text-[#f2f6fb] flex items-center justify-center cursor-pointer"
-                      title="Editar producto"
-                    >
-                      <IconEdit size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowDeleteConfirm(p.id)}
-                      className="h-9 rounded-lg bg-[#2a1215] border border-[#ef4444]/35 hover:bg-[#ef4444]/20 text-[#ff8a8a] flex items-center justify-center cursor-pointer"
-                      title="Eliminar producto"
-                    >
-                      <IconTrash size={15} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+                    {/* Add product form */}
+                    {activeTab === "add" && (
+                        <form onSubmit={handleCreateProduct} className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Nombre</label>
+                                <input value={newName} type="text" onChange={(e) => setNewName(e.target.value)} className="w-full px-3 py-2 border rounded-md" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Precio (S/)</label>
+                                <input value={newPrice} onChange={(e) => { const val = e.target.value; if (val === "" || parseFloat(val) >= 0) setNewPrice(val); }} type="number" step="0.01" min="0" className="w-full px-3 py-2 border rounded-md" />
+                            </div>
+                            <div className="sm:col-span-2">
+                                <label className="block text-sm font-medium mb-1">Descripción</label>
+                                <textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} className="w-full px-3 py-2 border rounded-md" rows={3} />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Stock inicial</label>
+                                <input value={newStock} onChange={(e) => { const val = e.target.value; if (val === "" || parseInt(val) >= 0) setNewStock(val); }} type="number" min="0" className="w-full px-3 py-2 border rounded-md" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Categoría</label>
+                                <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className="w-full px-3 py-2 border rounded-md">
+                                    <option value="">Seleccionar categoría</option>
+                                    <option value="Motor">Motor</option>
+                                    <option value="Suspensión">Suspensión</option>
+                                    <option value="Frenos">Frenos</option>
+                                    <option value="Eléctrico">Eléctrico</option>
+                                    <option value="Accesorios">Accesorios</option>
+                                    <option value="Transmisión">Transmisión</option>
+                                    <option value="Carrocería">Carrocería</option>
+                                    <option value="Neumáticos">Neumáticos</option>
+                                    <option value="Lubricantes">Lubricantes</option>
+                                    <option value="Filtros">Filtros</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Foto del producto</label>
+                                <input ref={fileRef} onChange={(e) => { if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]); }} type="file" accept="image/*" className="w-full" />
+                                {preview && <img src={preview} alt="preview" className="mt-2 h-28 object-contain" />}
+                            </div>
+                            <div className="sm:col-span-2">
+                                <div className="flex gap-2">
+                                    <button 
+                                        type="submit" 
+                                        disabled={loading}
+                                        className="px-4 py-2 bg-[var(--Primary_5)] text-white rounded-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        {loading ? "Creando..." : "Crear producto"}
+                                    </button>
+                                    <button 
+                                        type="button" 
+                                        onClick={handleClearForm}
+                                        disabled={loading}
+                                        className="px-4 py-2 border rounded-md disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                                    >
+                                        Limpiar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    )}
 
-      {/* Modal Agregar Stock */}
-      {showAddStockFor != null &&
-        createPortal(
-          <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-            <div className="bg-[#0e1621] border border-[#2a384a] rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-[#f2f6fb]">
-                  Agregar unidades al stock
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowAddStockFor(null)}
-                  className="p-1 text-[#a9b8ca] hover:text-[#f2f6fb] cursor-pointer"
-                >
-                  <IconX size={16} />
-                </button>
-              </div>
-              <p className="text-xs text-[#a9b8ca]">
-                Repuesto:{" "}
-                <strong className="text-[#f2f6fb]">
-                  {products.find((p) => p.id === showAddStockFor)?.name}
-                </strong>
-              </p>
-              <input
-                type="number"
-                min="1"
-                value={addQuantity}
-                onChange={(e) => setAddQuantity(e.target.value.replace(/\D/g, ""))}
-                placeholder="Cantidad a ingresar"
-                disabled={stockLoading}
-                className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 font-mono-num text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
-              />
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddStockFor(null)}
-                  className="btn-outline-dark h-9 px-4 text-xs cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  disabled={stockLoading || !addQuantity}
-                  onClick={confirmAddStock}
-                  className="btn-primary h-9 px-4 text-xs disabled:opacity-50 cursor-pointer"
-                >
-                  {stockLoading ? "Guardando..." : "Confirmar"}
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
+                    {/* Product grid/list (mostrar en todas las pestañas excepto 'supply') */}
+                    {activeTab !== "supply" && (
+                        <>
+                            {loading ? (
+                                <div className="flex items-center justify-center py-12">
+                                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--Primary_5)]"></div>
+                                </div>
+                            ) : filtered.length === 0 ? (
+                                <div className="text-center py-12 text-gray-500">
+                                    {query ? "No se encontraron productos" : "No hay productos disponibles"}
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {filtered.map((p) => (
+                                        <div key={p.id} className="relative">
+                                            <ProductCard product={{ id: p.id, name: p.name, description: p.description, price: p.price, imageUrl: p.imageUrl, stock: p.stock }} />
+                                            {/* botones para añadir stock, editar y eliminar */}
+                                            <div className="mt-2 flex gap-2">
+                                                <button 
+                                                    onClick={() => openAddStock(p.id)} 
+                                                    className="flex-1 px-3 py-2 bg-[var(--Primary_5)] text-white rounded-md hover:bg-[#1e4a6f] cursor-pointer transition-colors text-sm"
+                                                >
+                                                    Stock
+                                                </button>
+                                                <button 
+                                                    onClick={() => openEditModal(p.id)} 
+                                                    className="px-3 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors cursor-pointer"
+                                                    title="Editar producto"
+                                                >
+                                                    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                    </svg>
+                                                </button>
+                                                <button 
+                                                    onClick={() => setShowDeleteConfirm(p.id)} 
+                                                    className="px-3 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors cursor-pointer"
+                                                    title="Eliminar producto"
+                                                >
+                                                    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </>
+                    )}
 
-      {/* Modal Editar */}
-      {showEditModal != null &&
-        createPortal(
-          <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-            <div className="bg-[#0e1621] border border-[#2a384a] rounded-xl max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-[#f2f6fb]">
-                  Editar repuesto
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowEditModal(null)}
-                  className="p-1 text-[#a9b8ca] hover:text-[#f2f6fb] cursor-pointer"
-                >
-                  <IconX size={16} />
-                </button>
-              </div>
+                    {/* modal para editar producto */}
+                    {showEditModal != null && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+                            <div className="bg-white rounded-md p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                                <h3 className="text-lg font-semibold mb-4 text-green-600">Editar producto</h3>
+                                <div className="space-y-4">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">Nombre *</label>
+                                            <input 
+                                                value={editName} 
+                                                type="text"
+                                                onChange={(e) => setEditName(e.target.value)} 
+                                                className="w-full px-3 py-2 border rounded-md" 
+                                                placeholder="Nombre del producto"
+                                                disabled={editLoading}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium mb-1">Precio (S/) *</label>
+                                            <input 
+                                                value={editPrice} 
+                                                onChange={(e) => { const val = e.target.value; if (val === "" || parseFloat(val) >= 0) setEditPrice(val); }} 
+                                                type="number"
+                                                step="0.01"
+                                                min="0"
+                                                className="w-full px-3 py-2 border rounded-md" 
+                                                placeholder="0.00"
+                                                disabled={editLoading}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium mb-1">Descripción</label>
+                                        <textarea 
+                                            value={editDesc} 
+                                            onChange={(e) => setEditDesc(e.target.value)} 
+                                            className="w-full px-3 py-2 border rounded-md" 
+                                            rows={3}
+                                            placeholder="Descripción del producto"
+                                            disabled={editLoading}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium mb-1">Cambiar imagen (opcional)</label>
+                                        <input 
+                                            ref={editFileRef}
+                                            onChange={(e) => { if (e.target.files && e.target.files[0]) handleEditFile(e.target.files[0]); }} 
+                                            type="file" 
+                                            accept="image/*" 
+                                            className="w-full"
+                                            disabled={editLoading}
+                                        />
+                                        {editPreview && (
+                                            <div className="mt-2">
+                                                <img 
+                                                    src={
+                                                        editPreview.startsWith('blob:') ||
+                                                        editPreview.startsWith('/assets') ||
+                                                        editPreview.startsWith('http')
+                                                            ? editPreview
+                                                            : `${API_BASE}${editPreview}`
+                                                    } 
+                                                    alt="preview" 
+                                                    className="h-32 object-contain border rounded" 
+                                                />
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="flex gap-2 justify-end mt-6">
+                                    <button 
+                                        className="px-4 py-2 border rounded-md hover:bg-gray-100 transition-colors cursor-pointer" 
+                                        onClick={() => { 
+                                            setShowEditModal(null); 
+                                            setEditName("");
+                                            setEditDesc("");
+                                            setEditPrice("");
+                                            setEditPreview(null);
+                                            setEditSelectedFile(null);
+                                            if (editFileRef.current) editFileRef.current.value = "";
+                                            setError(null); 
+                                        }}
+                                        disabled={editLoading}
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button 
+                                        className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed" 
+                                        onClick={handleUpdateProduct}
+                                        disabled={editLoading}
+                                    >
+                                        {editLoading ? "Actualizando..." : "Guardar cambios"}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-[#d5dfeb] mb-1">
-                    Nombre
-                  </label>
-                  <input
-                    type="text"
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    disabled={editLoading}
-                    className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-sm text-[#f2f6fb] outline-none focus:border-[#0a7cff]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#d5dfeb] mb-1">
-                    Precio (S/)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={editPrice}
-                    onChange={(e) => setEditPrice(e.target.value)}
-                    disabled={editLoading}
-                    className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 font-mono-num text-sm text-[#f2f6fb] outline-none focus:border-[#0a7cff]"
-                  />
-                </div>
-              </div>
+                    {/* modal para confirmar eliminación */}
+                    {showDeleteConfirm != null && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+                            <div className="bg-white rounded-md p-6 w-full max-w-md">
+                                <h3 className="text-lg font-semibold mb-2 text-red-600">Eliminar producto</h3>
+                                <p className="text-sm text-gray-600 mb-4">
+                                    ¿Estás seguro de que quieres eliminar el producto <strong>{products.find(p => p.id === showDeleteConfirm)?.name}</strong>?
+                                </p>
+                                <p className="text-xs text-gray-500 mb-6">
+                                    Esta acción no se puede deshacer.
+                                </p>
+                                <div className="flex gap-2 justify-end">
+                                    <button 
+                                        className="px-4 py-2 border rounded-md hover:bg-gray-100 transition-colors cursor-pointer" 
+                                        onClick={() => { setShowDeleteConfirm(null); setError(null); }}
+                                        disabled={deleteLoading}
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button 
+                                        className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" 
+                                        onClick={() => handleDeleteProduct(showDeleteConfirm)}
+                                        disabled={deleteLoading}
+                                    >
+                                        {deleteLoading ? "Eliminando..." : "Eliminar"}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
-              <div>
-                <label className="block text-xs font-medium text-[#d5dfeb] mb-1">
-                  Descripción
-                </label>
-                <textarea
-                  rows={3}
-                  value={editDesc}
-                  onChange={(e) => setEditDesc(e.target.value)}
-                  disabled={editLoading}
-                  className="w-full bg-[#0a121d] border border-[#2a384a] rounded-lg p-3 text-sm text-[#f2f6fb] outline-none focus:border-[#0a7cff]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#d5dfeb] mb-1">
-                  Actualizar imagen (opcional)
-                </label>
-                <input
-                  ref={editFileRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      setEditSelectedFile(file);
-                      setEditPreview(URL.createObjectURL(file));
-                    }
-                  }}
-                  className="text-xs text-[#a9b8ca] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-[#2a384a] file:bg-[#0a121d] file:text-xs file:font-medium file:text-[#d5dfeb] hover:file:border-[#0a7cff]"
-                />
-                {(editPreview || showEditModal != null) && (
-                  <img
-                    src={
-                      editSelectedFile && editPreview
-                        ? editPreview
-                        : resolveProductImage(
-                            products.find((p) => p.id === showEditModal) || {
-                              imageUrl: editPreview || undefined,
-                            },
-                          )
-                    }
-                    alt="Vista previa"
-                    className="mt-2 h-24 rounded-lg bg-[#0a121d] border border-[#2a384a] p-1 object-contain"
-                  />
-                )}
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowEditModal(null)}
-                  className="btn-outline-dark h-9 px-4 text-xs cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  disabled={editLoading}
-                  onClick={handleUpdateProduct}
-                  className="btn-primary h-9 px-4 text-xs disabled:opacity-50 cursor-pointer"
-                >
-                  {editLoading ? "Guardando..." : "Guardar cambios"}
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
-
-      {/* Modal Eliminar */}
-      {showDeleteConfirm != null &&
-        createPortal(
-          <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-            <div className="bg-[#0e1621] border border-[#2a384a] rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-              <h3 className="text-base font-semibold text-[#ff8a8a]">
-                Eliminar repuesto
-              </h3>
-              <p className="text-sm text-[#a9b8ca]">
-                ¿Confirmas eliminar{" "}
-                <strong className="text-[#f2f6fb]">
-                  {products.find((p) => p.id === showDeleteConfirm)?.name}
-                </strong>
-                ? Esta acción no se puede revertir.
-              </p>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowDeleteConfirm(null)}
-                  className="btn-outline-dark h-9 px-4 text-xs cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  disabled={deleteLoading}
-                  onClick={() => void handleDeleteProduct(showDeleteConfirm)}
-                  className="h-9 px-4 rounded-lg bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
-                >
-                  {deleteLoading ? "Eliminando..." : "Eliminar"}
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
-    </AdminLayout>
-  );
+                    {/* modal para añadir stock (simulado) */}
+                    {showAddStockFor != null && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+                            <div className="bg-white rounded-md p-6 w-full max-w-md">
+                                <h3 className="text-lg font-semibold mb-2">Agregar stock</h3>
+                                <p className="text-sm text-gray-600 mb-4">Producto: {products.find(p => p.id === showAddStockFor)?.name}</p>
+                                <input 
+                                    type="number" 
+                                    value={addQuantity} 
+                                    onChange={(e) => {
+                                            const val = e.target.value;
+                                            if (val === "" || Number(val) >= 0) setAddQuantity(val);
+                                    }}
+                                    onKeyDown={(e) => ["e", "E", "+", "-", "."].includes(e.key) && e.preventDefault()} 
+                                    className="w-full px-3 py-2 border rounded-md mb-4" 
+                                    placeholder="Cantidad a agregar"
+                                    disabled={stockLoading}
+                                />
+                                <div className="flex gap-2 justify-end">
+                                    <button 
+                                        className="px-4 py-2 border rounded-md cursor-pointer" 
+                                        onClick={() => { setShowAddStockFor(null); setAddQuantity(""); setError(null); }}
+                                        disabled={stockLoading}
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button 
+                                        className="px-4 py-2 bg-[var(--Primary_5)] text-white rounded-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer" 
+                                        onClick={confirmAddStock}
+                                        disabled={stockLoading}
+                                    >
+                                        {stockLoading ? "Guardando..." : "Confirmar"}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </section>
+            </main>
+        </>
+    );
 }
-
-export default Inventory;

@@ -18,10 +18,10 @@ export function ButtonNormal({defaultText}: ButtonProps) {
         <button
             onClick={handleClick}
             className={clsx(
-                "btn-primary py-3 px-4 text-sm",
+                "bg-[var(--Primary_3)] text-white rounded-lg py-3 px-3.5",
                 clicked
-                    ? "hover:cursor-default opacity-80"
-                    : "hover:cursor-pointer"
+                    ? "hover:cursor-default"
+                    : "hover:cursor-pointer hover:bg-[var(--Primary_4)]"
             )}
         >
             {text}
