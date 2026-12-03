@@ -1,48 +1,46 @@
 @import 'tailwindcss';
 
-/*
-  Hurios Rally — Dark Motorsport Design System + Unslop Craft (CC BY 4.0 credit: Damir Sokolovsky @heydamir).
-  Deep asphalt canvas (#060b12), steel-navy surfaces (#0e1621, #131e2c), hairline dividers, single electric blue accent (#0a7cff).
-*/
 :root {
-  color-scheme: dark;
-
-  --page: #060b12;
-  --surface: #0e1621;
-  --surface-2: #131e2c;
-  --surface-inset: #0a121d;
-  --surface-sidebar: #090e17;
-
-  --line: #2a384a;
-  --line-hairline: rgba(242, 246, 251, 0.08);
-  --line-strong: rgba(242, 246, 251, 0.16);
-
-  --accent: #0a7cff;
-  --accent-strong: #0057d9;
-  --accent-soft: #5fb0ff;
-
-  --text: #f2f6fb;
-  --text-secondary: #d5dfeb;
-  --muted: #a9b8ca;
-  --subtle: #7d8da1;
-
-  --positive: #4cc38a;
-  --warning: #eab308;
-  --negative: #e5484d;
-
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* Compatibilidad con variables históricas */
-  --Primary_0: #060b12;
-  --Primary_1: #0a121d;
-  --Primary_2: #14283f;
-  --Primary_3: #1769d1;
-  --Primary_4: #0a6ae0;
-  --Primary_5: #0a7cff;
-  --Primary_6: #b9d6f7;
-  --Primary_7: #f2f6fb;
+  --Primary_0: #F3F9FF;
+  --Primary_1: #E3E8F6;
+  --Primary_2: #B2C0E6;
+  --Primary_3: #7F99D6;
+  --Primary_4: #5574B3;
+  --Primary_5: #3B5180;
+  --Primary_6: #223150;
+  --Primary_7: #0C1424;
 }
 
+@font-face {
+  font-family: 'Poppins';
+  src: url('./assets/fonts/Poppins-Regular.woff2') format('woff2'),
+    url('./assets/fonts/Poppins-Regular.woff') format('woff');
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: var(--Primary_0);
+}
+
+/* Variables de colores (ya tenías algunas) */
+:root {
+  --Primary-0: #F3F9FF;
+  --Primary-1: #E3E8F6;
+  --Primary-2: #B2C0E6;
+  --Primary-3: #7F99D6;
+  --Primary-4: #5574B3;
+  --Primary-5: #3B5180;
+  --Primary-6: #223150;
+  --Primary-7: #0C1424;
+}
+
+/* tipografías */
+@font-face {
+  font-family: 'Poppins';
+  src: url('/assets/fonts/Poppins-Regular.woff2') format('woff2');
+}
+
+/* reset y base */
 html,
 body,
 #root {
@@ -50,108 +48,72 @@ body,
 }
 
 body {
-  font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  color: var(--text);
-  background: radial-gradient(ellipse at 15% 35%, #0d1b2d 0%, transparent 55%), #060b12;
-  background-color: var(--page);
+  font-family: 'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background-color: var(--Primary-0);
   margin: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-.font-display {
-  font-family: 'Saira', 'Figtree', system-ui, sans-serif;
+/* ---------- HERO slides (crossfade) ----------
+   Implementamos N capas .hero-slide-N que aparecerán en secuencia.
+   Ajusta --hero-fade-duration si quieres que el crossfade sea más lento/rápido.
+*/
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transform: scale(1.02);
+  animation: heroFade var(--hero-fade-duration, 12s) linear infinite;
 }
 
-.font-mono-num {
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
+.hero-slide-0 {
+  animation-delay: 0s;
 }
 
-.site-header-bg {
-  background:
-    linear-gradient(
-      125deg,
-      #0a7cff 0 1.2%,
-      transparent 1.2% 2%,
-      #0057d9 2% 2.8%,
-      transparent 2.8%
-    ),
-    rgba(4, 9, 15, 0.96);
-  backdrop-filter: blur(8px);
+.hero-slide-1 {
+  animation-delay: calc(var(--hero-fade-duration, 12s) / 3 * 1);
 }
 
-.btn-primary {
-  background: linear-gradient(180deg, #1a90ff 0%, #0057d9 100%);
-  color: #ffffff;
-  font-weight: 600;
-  border-radius: 0.55rem;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transition: filter 150ms var(--ease-out), transform 120ms var(--ease-out), opacity 150ms var(--ease-out);
+.hero-slide-2 {
+  animation-delay: calc(var(--hero-fade-duration, 12s) / 3 * 2);
 }
 
-.btn-primary:hover:not(:disabled) {
-  filter: brightness(1.1);
-}
-
-.btn-primary:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.btn-outline-dark {
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #f2f6fb;
-  border-radius: 0.55rem;
-  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
-}
-
-.btn-outline-dark:hover:not(:disabled) {
-  background-color: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.45);
-}
-
-.section-heading-bars {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.section-heading-bars::before {
-  content: "";
-  display: inline-block;
-  width: 0.95rem;
-  height: 1.2rem;
-  background: linear-gradient(
-    90deg,
-    #0a7cff 0 36%,
-    transparent 36% 62%,
-    #0a7cff 62% 98%
-  );
-  transform: skewX(-18deg);
-  border-radius: 1px;
-  flex-shrink: 0;
-}
-
-.checkers-pattern {
-  background-image:
-    linear-gradient(45deg, currentColor 25%, transparent 25%),
-    linear-gradient(-45deg, currentColor 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, currentColor 75%),
-    linear-gradient(-45deg, transparent 75%, currentColor 75%);
-  background-size: 16px 16px;
-  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-}
-
-@media (min-width: 768px) {
-  .story-clip-left {
-    clip-path: polygon(0 0, 100% 0, 92% 100%, 0% 100%);
+/* keyframes: cada slide aparece, se mantiene y desaparece */
+@keyframes heroFade {
+  0% {
+    opacity: 0;
+    transform: scale(1.02);
   }
 
-  .story-clip-right {
-    clip-path: polygon(8% 0, 100% 0, 100% 100%, 0% 100%);
+  8% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  33% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  41% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.98);
   }
 }
 
+/* overlay text readability */
+.relative.z-10 h1,
+.relative.z-10 p {
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Brands carousel styling helpers ---------- */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -161,22 +123,36 @@ body {
   scrollbar-width: none;
 }
 
+/* ---------- Reveal on scroll ---------- */
+/* initial state for elements with data-reveal */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out);
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
 }
 
+/* when intersection observer adds .reveal */
 .reveal {
   opacity: 1 !important;
   transform: translateY(0) !important;
 }
 
+/* ---------- small layout tweaks ---------- */
+@media (max-width: 640px) {
+  .hero-slide {
+    background-position: center 40%;
+  }
+
+  /* ajustar foco en mobile */
+}
+
+/* ensure images in cards don't overflow */
 img {
   max-width: 100%;
   display: block;
 }
 
+/* ---------- Utility classes for cart ---------- */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -184,6 +160,26 @@ img {
   overflow: hidden;
 }
 
+/* Cart animation for smoother transitions */
+.cart-slide-enter {
+  transform: translateX(100%);
+}
+
+.cart-slide-enter-active {
+  transform: translateX(0%);
+  transition: transform 300ms ease-in-out;
+}
+
+.cart-slide-exit {
+  transform: translateX(0%);
+}
+
+.cart-slide-exit-active {
+  transform: translateX(100%);
+  transition: transform 300ms ease-in-out;
+}
+
+/* ---------- Thank You Modal Animations ---------- */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -192,22 +188,25 @@ img {
     opacity: 1;
   }
 }
-
-@keyframes modalRise {
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-display: block; /* oculta el fallback hasta que cargue */
+}
+@keyframes scaleIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: scale(0.9);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1);
   }
 }
 
 .animate-fadeIn {
-  animation: fadeIn 180ms var(--ease-out);
+  animation: fadeIn 0.3s ease-out;
 }
 
 .animate-scaleIn {
-  animation: modalRise 220ms var(--ease-out);
+  animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }

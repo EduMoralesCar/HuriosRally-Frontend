@@ -1,4 +1,13 @@
+// src/components/BrandsCarousel.tsx
 import React, { useEffect, useRef } from "react";
+
+/*
+ BrandsCarousel.tsx
+ - Carrusel continuo horizontal sin librerías.
+ - Duplicamos los items en DOM para crear loop infinito.
+ - Se mueve modificando scrollLeft con requestAnimationFrame.
+ - Pausa on hover (accesible).
+*/
 
 const logos = [
   "/assets/imgs/marca1.webp",
@@ -32,60 +41,50 @@ const BrandsCarousel: React.FC = () => {
     const el = containerRef.current;
     if (!el) return;
 
-    const speed = 0.45;
+    // Si no hay suficiente ancho, no animamos
+    const speed = 0.5; // px per tick (ajustable)
+    // asegurar que content sea lo suficientemente largo; duplicar manualmente en render
 
     const step = () => {
       if (!el || pausedRef.current) {
         rafRef.current = requestAnimationFrame(step);
         return;
       }
+      // avance
       el.scrollLeft += speed;
+      // cuando lleguemos a la mitad (porque duplicamos), resetear
       if (el.scrollLeft >= el.scrollWidth / 2) {
         el.scrollLeft = 0;
       }
       rafRef.current = requestAnimationFrame(step);
     };
 
+    // iniciar animación
     rafRef.current = requestAnimationFrame(step);
+
+    // limpiar
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
   return (
-    <section className="py-10 border-y border-white/[0.08] bg-[#080e17]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5">
-          <h2 className="section-heading-bars text-xl font-bold italic text-[#f2f6fb]">
-            Marcas asociadas
-          </h2>
-          <span className="font-mono-num text-xs text-[#7d8da1] shrink-0">
-            20 fabricantes
-          </span>
-        </div>
+    <section className="py-8 bg-gray-100">
+      <div className="max-w-7xl mx-auto px-4">
+        <h2 className="text-2xl font-bold mb-4">Marcas asociadas</h2>
 
+        {/* contenedor con overflow hidden */}
         <div
           ref={containerRef}
-          className="flex gap-3 overflow-hidden no-scrollbar"
-          onMouseEnter={() => {
-            pausedRef.current = true;
-          }}
-          onMouseLeave={() => {
-            pausedRef.current = false;
-          }}
-          aria-label="Carrusel de marcas asociadas"
+          className="flex gap-6 overflow-hidden no-scrollbar"
+          onMouseEnter={() => { pausedRef.current = true; }}
+          onMouseLeave={() => { pausedRef.current = false; }}
+          aria-label="Carrusel de marcas"
         >
+          {/* renderizamos logos dos veces para efecto loop */}
           {[...logos, ...logos].map((src, idx) => (
-            <div
-              key={`${src}-${idx}`}
-              className="flex-shrink-0 w-38 h-14 bg-[#f4f6f8] rounded-lg flex items-center justify-center px-3 border border-[#2a384a]"
-            >
-              <img
-                src={src}
-                alt={`Marca asociada ${(idx % logos.length) + 1}`}
-                className="max-h-9 w-auto object-contain"
-                loading="lazy"
-              />
+            <div key={idx} className="flex-shrink-0 w-48 h-20 bg-white rounded flex items-center justify-center shadow">
+              <img src={src} alt={`logo-${idx}`} className="max-h-14 object-contain" />
             </div>
           ))}
         </div>
