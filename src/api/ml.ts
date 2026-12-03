@@ -407,17 +407,17 @@ export async function clasificarConsultaML(
       hora_del_dia: hora,
       es_fuera_horario: fueraHorario,
       requiere_derivacion_humana: true,
-      version_modelo: "v2.1.0-PROY-20261124 (Fallback Regla Manual)",
+      version_modelo: "v2.1.0 (Respaldo manual)",
       hash_modelo: "3e43fb2482f6",
       umbral_aplicado: umbralDecision,
       modo_operacion: "DEGRADACION_CONTROLADA_FALLBACK",
       monto_potencial_soles: 185.0,
       accion_negocio_sugerida:
-        "DEGRADACIÓN CONTROLADA ACTIVADA: El motor ML no respondió o superó el tiempo límite. Se aplicó la regla léxica manual de respaldo y se escaló directamente al asesor humano (+51 937 395 986).",
+        "Servicio ML temporalmente no disponible: se aplicó regla léxica de respaldo y se derivó al asesor (+51 937 395 986).",
       explicacion_negocio:
-        "Qué ocurrió: El servicio de inferencia ML entró en protocolo de degradación controlada. Qué debe hacer el usuario: El sistema asignó una categoría preventiva por regla manual, envió acuse de recibo al cliente y notificó al vendedor de mostrador para no perder la venta.",
+        "Ante indisponibilidad temporal del servicio de inferencia, se asignó una categoría preventiva por regla léxica y se notificó al asesor de mostrador.",
       respuesta_automatica_bot:
-        "¡Hola! Recibimos tu consulta en Hurios Rally E.I.R.L. En este momento nuestro sistema inteligente ha derivado tu mensaje con nuestro asesor de mostrador (+51 937 395 986) para confirmarte stock y precio exacto de inmediato.",
+        "Hola, recibimos tu consulta en Hurios Rally E.I.R.L. En este momento nuestro asesor de mostrador (+51 937 395 986) confirmará stock y precio exacto a la brevedad.",
       modelo_utilizado: "Regla Manual de Respaldo (Fallback)",
       productos_sugeridos_supabase: prodsFallback,
     };
