@@ -288,7 +288,9 @@ export function ClasificadorML() {
     void refrescarWhatsApp();
 
     const timer = window.setInterval(() => {
-      void refrescarWhatsApp();
+      if (!document.hidden) {
+        void refrescarWhatsApp();
+      }
     }, 6000);
 
     return () => {

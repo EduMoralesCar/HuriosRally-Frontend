@@ -446,6 +446,9 @@ export async function syncFromBackendFeed(): Promise<void> {
     if (!res.ok) return;
     const data = await res.json();
 
+    let notificationsChanged = false;
+    let reviewsChanged = false;
+
     if (Array.isArray(data.notifications) && data.notifications.length > 0) {
       const local = getStoredNotifications();
       const seen = new Set<string>();
@@ -456,10 +459,14 @@ export async function syncFromBackendFeed(): Promise<void> {
           merged.push(n);
         }
       }
-      localStorage.setItem(
-        NOTIF_STORAGE_KEY,
-        JSON.stringify(merged.slice(0, 60)),
-      );
+      const nextNotifs = merged.slice(0, 60);
+      notificationsChanged =
+        nextNotifs.length !== local.length ||
+        nextNotifs.some((item, idx) => item.id !== local[idx]?.id);
+
+      if (notificationsChanged) {
+        localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(nextNotifs));
+      }
     }
 
     if (Array.isArray(data.reviews) && data.reviews.length > 0) {
@@ -472,13 +479,27 @@ export async function syncFromBackendFeed(): Promise<void> {
           mergedRev.push(r);
         }
       }
-      localStorage.setItem(
-        REVIEWS_STORAGE_KEY,
-        JSON.stringify(mergedRev.slice(0, 200)),
-      );
+      const nextReviews = mergedRev.slice(0, 200);
+      reviewsChanged =
+        nextReviews.length !== localRev.length ||
+        nextReviews.some((item, idx) => item.id !== localRev[idx]?.id);
+
+      if (reviewsChanged) {
+        localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(nextReviews));
+      }
     }
 
-    window.dispatchEvent(new CustomEvent("hurios-realtime-updated"));
+    if (notificationsChanged || reviewsChanged) {
+      window.dispatchEvent(
+        new CustomEvent("hurios-realtime-updated", {
+          detail: {
+            source: "backend-feed",
+            notificationsChanged,
+            reviewsChanged,
+          },
+        }),
+      );
+    }
   } catch {
     // ignore network sleep
   }
