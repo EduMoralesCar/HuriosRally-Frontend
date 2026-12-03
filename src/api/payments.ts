@@ -1,5 +1,9 @@
 import { API_BASE_URL } from "../config/api";
-import { getRole, getToken, handleUnauthorizedResponse } from "../utils/token";
+import {
+  getToken,
+  handleUnauthorizedResponse,
+  isAdminSession,
+} from "../utils/token";
 
 const API_BASE = API_BASE_URL;
 
@@ -97,7 +101,7 @@ export async function getAllSales(): Promise<PaymentSale[]> {
 }
 
 export async function getSaleById(id: number): Promise<PaymentSale> {
-  const isAdmin = getRole() === "ADMINISTRADOR";
+  const isAdmin = isAdminSession();
 
   if (isAdmin) {
     const allSales = await getAllSales();

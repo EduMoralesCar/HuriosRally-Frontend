@@ -1,6 +1,6 @@
 // src/components/product/ProductCard.tsx
 import React, { useEffect, useState } from "react";
-import { API_BASE_URL } from "../../config/api";
+import { resolveProductImage } from "../../utils/productImages";
 import { getLocalStockDeltas } from "../../api/realtimeSync";
 
 type Product = {
@@ -17,7 +17,6 @@ type ProductCardProps = {
 };
 
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-  const API_BASE = API_BASE_URL;
   const [imgError, setImgError] = useState(false);
   const [liveStock, setLiveStock] = useState<number | undefined>(() => {
     const deltas = getLocalStockDeltas();
@@ -38,14 +37,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     };
   }, [product.id, product.stock]);
 
-  const rawUrl = product.imageUrl || (product as any).image_url;
-  const imageUrl = rawUrl
-    ? rawUrl.startsWith("http") ||
-      rawUrl.startsWith("/assets") ||
-      rawUrl.startsWith("blob:")
-      ? rawUrl
-      : `${API_BASE}${rawUrl}`
-    : "/assets/imgs/placeholder.svg";
+  const rawUrl = product.imageUrl || (product as { image_url?: string }).image_url;
+  const imageUrl = resolveProductImage({ ...product, imageUrl: rawUrl });
 
   const handleImageError = () => {
     setImgError(true);

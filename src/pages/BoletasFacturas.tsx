@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import { getAllSales, getSaleById, type PaymentSale } from "../api/payments";
 import { downloadSaleReceiptPDF } from "../utils/pdfGenerator";
+import { getRole, getToken } from "../utils/token";
 
 type InvoiceRow = {
   id: number;
@@ -60,8 +61,16 @@ export default function BoletasFacturas() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!getToken()) {
+      navigate("/login", { replace: true });
+      return;
+    }
+    if (getRole() !== "ADMINISTRADOR") {
+      navigate("/", { replace: true });
+      return;
+    }
     void loadSales();
-  }, []);
+  }, [navigate]);
 
   const loadSales = async () => {
     try {

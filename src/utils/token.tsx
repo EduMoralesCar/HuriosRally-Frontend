@@ -1,5 +1,7 @@
 import { clearCurrentEmail } from "../api/localStorageDb";
 
+export const AUTH_CHANGED_EVENT = "hurios-auth-changed";
+
 const TOKEN_KEY = "hurios_token";
 const ROLE_KEY = "hurios_role";
 const AUTH_MESSAGE_KEY = "hurios_auth_message";
@@ -7,42 +9,53 @@ const TAB_INIT_KEY = "hurios_tab_session_initialized";
 const LOGGED_OUT_KEY = "hurios_tab_logged_out";
 const DEFAULT_EXPIRED_MESSAGE = "Tu sesion expiro. Inicia sesion de nuevo.";
 
-function ensureTabHydrated() {
+let legacyAuthPurged = false;
+
+function purgeLegacyLocalStorageAuth(force = false) {
   if (typeof window === "undefined") return;
+  if (!force && legacyAuthPurged) return;
   try {
-    const initialized = window.sessionStorage.getItem(TAB_INIT_KEY);
-    if (!initialized) {
-      const localToken = window.localStorage.getItem(TOKEN_KEY);
-      const localRole = window.localStorage.getItem(ROLE_KEY);
-      if (localToken && !window.sessionStorage.getItem(TOKEN_KEY)) {
-        window.sessionStorage.setItem(TOKEN_KEY, localToken);
-      }
-      if (localRole && !window.sessionStorage.getItem(ROLE_KEY)) {
-        window.sessionStorage.setItem(ROLE_KEY, localRole);
-      }
-      window.sessionStorage.setItem(TAB_INIT_KEY, "true");
-    }
+    window.localStorage.removeItem(TOKEN_KEY);
+    window.localStorage.removeItem(ROLE_KEY);
+    legacyAuthPurged = true;
   } catch {
     // ignore storage errors
   }
 }
 
-function readSessionValue(key: string): string | null {
-  const ownValue = window.sessionStorage.getItem(key);
-  if (ownValue) return ownValue;
-  // Tras cerrar sesión, esta pestaña no debe recuperar la copia compartida
-  if (window.sessionStorage.getItem(LOGGED_OUT_KEY)) return null;
-  return window.localStorage.getItem(key);
+function notifyAuthChanged() {
+  if (typeof window === "undefined") return;
+  try {
+    window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
+  } catch {
+    // ignore
+  }
+}
+
+function isJwtExpired(token: string): boolean {
+  if (typeof window === "undefined" || typeof window.atob !== "function") {
+    return false;
+  }
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+    const payload = JSON.parse(window.atob(padded)) as { exp?: unknown };
+    return typeof payload?.exp === "number" && payload.exp * 1000 <= Date.now();
+  } catch {
+    return false;
+  }
 }
 
 export function saveToken(token: string) {
   if (typeof window === "undefined") return;
   try {
-    // Guardar en sessionStorage permite que cada pestaña tenga su propia cuenta activa (Admin en Pestaña 1 y Cliente en Pestaña 2)
+    // Guardar solo en sessionStorage mantiene cada pestaña aislada y evita sesiones heredadas
     window.sessionStorage.setItem(TOKEN_KEY, token);
-    window.sessionStorage.setItem(TAB_INIT_KEY, "true");
     window.sessionStorage.removeItem(LOGGED_OUT_KEY);
-    window.localStorage.setItem(TOKEN_KEY, token);
+    purgeLegacyLocalStorageAuth(true);
+    notifyAuthChanged();
   } catch {
     // ignore
   }
@@ -51,8 +64,21 @@ export function saveToken(token: string) {
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    ensureTabHydrated();
-    return readSessionValue(TOKEN_KEY);
+    purgeLegacyLocalStorageAuth();
+    const raw = window.sessionStorage.getItem(TOKEN_KEY);
+    if (!raw) return null;
+    const token = raw.trim();
+    if (!token || token === "null" || token === "undefined") {
+      return null;
+    }
+    if (isJwtExpired(token)) {
+      window.sessionStorage.removeItem(TOKEN_KEY);
+      window.sessionStorage.removeItem(ROLE_KEY);
+      window.sessionStorage.removeItem(TAB_INIT_KEY);
+      clearCurrentEmail();
+      return null;
+    }
+    return token;
   } catch {
     return null;
   }
@@ -61,17 +87,13 @@ export function getToken(): string | null {
 export function clearToken() {
   if (typeof window === "undefined") return;
   try {
-    // La copia compartida solo se borra si es de la misma cuenta que esta pestaña
-    const currentToken = getToken();
-    if (currentToken && window.localStorage.getItem(TOKEN_KEY) === currentToken) {
-      window.localStorage.removeItem(TOKEN_KEY);
-      window.localStorage.removeItem(ROLE_KEY);
-    }
-    window.sessionStorage.setItem(LOGGED_OUT_KEY, "true");
     window.sessionStorage.removeItem(TOKEN_KEY);
     window.sessionStorage.removeItem(ROLE_KEY);
-    window.sessionStorage.setItem(TAB_INIT_KEY, "true");
+    window.sessionStorage.removeItem(TAB_INIT_KEY);
+    window.sessionStorage.removeItem(LOGGED_OUT_KEY);
+    purgeLegacyLocalStorageAuth(true);
     clearCurrentEmail();
+    notifyAuthChanged();
   } catch {
     // ignore
   }
@@ -81,8 +103,8 @@ export function saveRole(role: string) {
   if (typeof window === "undefined") return;
   try {
     window.sessionStorage.setItem(ROLE_KEY, role);
-    window.sessionStorage.setItem(TAB_INIT_KEY, "true");
-    window.localStorage.setItem(ROLE_KEY, role);
+    purgeLegacyLocalStorageAuth(true);
+    notifyAuthChanged();
   } catch {
     // ignore
   }
@@ -91,11 +113,17 @@ export function saveRole(role: string) {
 export function getRole(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    ensureTabHydrated();
-    return readSessionValue(ROLE_KEY);
+    if (!getToken()) return null;
+    const raw = window.sessionStorage.getItem(ROLE_KEY);
+    const role = raw ? raw.trim() : "";
+    return role ? role : null;
   } catch {
     return null;
   }
+}
+
+export function isAdminSession(): boolean {
+  return Boolean(getToken()) && getRole() === "ADMINISTRADOR";
 }
 
 export function redirectToLoginForExpiredSession(

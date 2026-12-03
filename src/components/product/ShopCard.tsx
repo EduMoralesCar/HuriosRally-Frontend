@@ -2,8 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useCart } from "../../context/CartContext";
-import { getRole } from "../../utils/token";
-import { API_BASE_URL } from "../../config/api";
+import { isAdminSession } from "../../utils/token";
+import { resolveProductImage } from "../../utils/productImages";
 import {
   getLocalStockDeltas,
   getProductRatingStats,
@@ -27,9 +27,8 @@ export const ShopCard: React.FC<{
   autoOpen?: boolean;
   onCloseModal?: () => void;
 }> = ({ product, autoOpen = false, onCloseModal }) => {
-  const API_BASE = API_BASE_URL;
   const { addToCart, isOpen, toggleCart } = useCart();
-  const isAdmin = getRole() === "ADMINISTRADOR";
+  const isAdmin = isAdminSession();
 
   const [showDetails, setShowDetails] = useState<boolean>(autoOpen);
   const [imgError, setImgError] = useState<boolean>(false);
@@ -81,14 +80,8 @@ export const ShopCard: React.FC<{
     };
   }, [product.id, product.name, product.stock]);
 
-  const rawUrl = product.imageUrl || (product as any).image_url;
-  const imageUrl = rawUrl
-    ? rawUrl.startsWith("http") ||
-      rawUrl.startsWith("/assets") ||
-      rawUrl.startsWith("blob:")
-      ? rawUrl
-      : `${API_BASE}${rawUrl}`
-    : "/assets/imgs/placeholder.svg";
+  const rawUrl = product.imageUrl || (product as { image_url?: string }).image_url;
+  const imageUrl = resolveProductImage({ ...product, imageUrl: rawUrl });
 
   const handleImageError = () => {
     setImgError(true);

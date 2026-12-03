@@ -5,7 +5,7 @@ import Navbar from "../components/layout/Navbar";
 import { useCart } from "../context/CartContext";
 import { getToken } from "../utils/token";
 import { useRoleProtection } from "../hooks/useRoleProtection";
-import { API_BASE_URL } from "../config/api";
+import { resolveProductImage } from "../utils/productImages";
 
 type DocumentType = "dni" | "factura";
 type DeliveryMethod = "pickup" | "delivery";
@@ -29,7 +29,6 @@ interface CheckoutFormData {
 
 export function Checkout() {
     useRoleProtection('checkout'); // Bloquear acceso a admins
-    const API_BASE = API_BASE_URL;
     const navigate = useNavigate();
     const { items, totalItems, totalPrice } = useCart();
     const [formData, setFormData] = useState<CheckoutFormData>({
@@ -553,15 +552,7 @@ export function Checkout() {
                                         </h3>
                                         <div className="space-y-3">
                                             {items.map((item) => {
-                                              const imgUrl = item.imageUrl 
-                                                  ? (
-                                                      item.imageUrl.startsWith('http') ||
-                                                      item.imageUrl.startsWith('/assets') ||
-                                                      item.imageUrl.startsWith('blob:')
-                                                        ? item.imageUrl
-                                                        : `${API_BASE}${item.imageUrl}`
-                                                    )
-                                                  : "/assets/imgs/placeholder.svg";
+                                              const imgUrl = resolveProductImage(item);
                                                 return (
                                                 <div key={item.id} className="flex gap-3">
                                                     <img

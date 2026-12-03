@@ -18,7 +18,7 @@ import {
   type ProductReview,
   type RealtimeSaleSummary,
 } from "../api/realtimeSync";
-import { getToken } from "../utils/token";
+import { getRole, getToken } from "../utils/token";
 import { useAdminSessionTimeout } from "../hooks/useAdminSessionTimeout";
 import { ProfileAvatar } from "../components/user/ProfileAvatar";
 import { downloadExportReport, type ExportType } from "../api/exports";
@@ -119,7 +119,11 @@ export function AdminProfile() {
 
   useEffect(() => {
     if (!getToken()) {
-      navigate("/login");
+      navigate("/login", { replace: true });
+      return;
+    }
+    if (getRole() !== "ADMINISTRADOR") {
+      navigate("/", { replace: true });
       return;
     }
 

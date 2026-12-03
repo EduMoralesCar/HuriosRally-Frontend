@@ -1,7 +1,12 @@
 ﻿import React, { useCallback, useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
-import { getToken, clearToken, getRole } from "../../utils/token";
+import {
+  AUTH_CHANGED_EVENT,
+  clearToken,
+  getToken,
+  isAdminSession,
+} from "../../utils/token";
 import {
   getStoredNotifications,
   getReadNotificationIds,
@@ -38,9 +43,20 @@ const Navbar: React.FC = () => {
   const userDropdownRef = useRef<HTMLDivElement>(null);
   const notifDropdownRef = useRef<HTMLDivElement>(null);
   const lastTopNotifIdRef = useRef<string | null>(null);
+  const [, setAuthTick] = useState(0);
 
-  const isAuthenticated = !!getToken();
-  const isAdmin = getRole() === "ADMINISTRADOR";
+  const isAuthenticated = Boolean(getToken());
+  const isAdmin = isAuthenticated && isAdminSession();
+
+  useEffect(() => {
+    const handleAuthChange = () => setAuthTick((v) => v + 1);
+    window.addEventListener(AUTH_CHANGED_EVENT, handleAuthChange);
+    window.addEventListener("storage", handleAuthChange);
+    return () => {
+      window.removeEventListener(AUTH_CHANGED_EVENT, handleAuthChange);
+      window.removeEventListener("storage", handleAuthChange);
+    };
+  }, []);
 
   const refreshNotifications = useCallback(() => {
     const list = getStoredNotifications();

@@ -1,4 +1,5 @@
 import { getToken, handleUnauthorizedResponse } from "../utils/token";
+import { resolveProductImage } from "../utils/productImages";
 
 import { API_BASE_URL } from "../config/api";
 
@@ -34,7 +35,10 @@ function mapProductList(items: unknown): Product[] {
   if (!Array.isArray(items)) return [];
   return (items as ApiProductRecord[]).map((p) => ({
     ...p,
-    imageUrl: p.imageUrl || p.image_url,
+    imageUrl: resolveProductImage({
+      ...p,
+      imageUrl: p.imageUrl || p.image_url,
+    }),
   }));
 }
 

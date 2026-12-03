@@ -6,12 +6,11 @@ import { useCart } from "../context/CartContext";
 import { createPortal } from "react-dom";
 import { getToken } from "../utils/token";
 import { useRoleProtection } from "../hooks/useRoleProtection";
-import { API_BASE_URL } from "../config/api";
+import { resolveProductImage } from "../utils/productImages";
 import { useCartFromUrl } from "../hooks/useCartFromUrl";
 
 export function Cart() {
     useRoleProtection('cart'); // Bloquear acceso a admins
-    const API_BASE = API_BASE_URL;
     const navigate = useNavigate();
     const avisoEnlace = useCartFromUrl();
     const { 
@@ -284,15 +283,7 @@ export function Cart() {
 
                                 <div className="divide-y divide-gray-200">
                                     {items.map((item) => {
-                                        const imgUrl = item.imageUrl 
-                                          ? (
-                                              item.imageUrl.startsWith('http') ||
-                                              item.imageUrl.startsWith('/assets') ||
-                                              item.imageUrl.startsWith('blob:')
-                                                ? item.imageUrl
-                                                : `${API_BASE}${item.imageUrl}`
-                                            )
-                                          : "/assets/imgs/placeholder.svg";
+                                        const imgUrl = resolveProductImage(item);
                                         return (
                                         <div key={item.id} className="p-4 sm:p-6">
                                             <div className="flex flex-col sm:flex-row gap-4">

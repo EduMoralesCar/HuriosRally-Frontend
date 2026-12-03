@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { searchProducts, addStockToProduct, createProduct, uploadImage, deleteProduct, updateProduct, syncProductsFromApi, type Product as ProductType } from "../api/products";
 import { API_BASE_URL } from "../config/api";
 import { pushRealtimeNotification, recordStockOverride } from "../api/realtimeSync";
+import { getRole, getToken } from "../utils/token";
 
 
 type Product = ProductType & {
@@ -14,6 +15,7 @@ type Product = ProductType & {
 
 export function Inventory() {
     const API_BASE = API_BASE_URL;
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState("search");
     const [query, setQuery] = useState("");
     const [products, setProducts] = useState<Product[]>([]);
@@ -60,6 +62,14 @@ export function Inventory() {
     }, [query]);
 
     useEffect(() => {
+        if (!getToken()) {
+            navigate("/login", { replace: true });
+            return;
+        }
+        if (getRole() !== "ADMINISTRADOR") {
+            navigate("/", { replace: true });
+            return;
+        }
         loadProducts();
         const onRealtime = () => {
             loadProducts(queryRef.current, true);
@@ -70,7 +80,7 @@ export function Inventory() {
             window.removeEventListener("hurios-realtime-updated", onRealtime);
             window.removeEventListener("storage", onRealtime);
         };
-    }, []);
+    }, [navigate]);
 
     // Buscar productos cuando cambia la query (con debounce)
     useEffect(() => {
@@ -107,7 +117,6 @@ export function Inventory() {
     };
 
     const filtered = products;
-    const navigate = useNavigate();
     const productsByArrivalDate: Record<string, Product[]> = {};
     products.forEach(p => {
         if (p.expectedArrival) {
