@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { getAllProducts } from "../api/products";
-import { getProductRatingStats } from "../api/realtimeSync";
+import { getLocalStockDeltas } from "../api/realtimeSync";
 import ShopCard, { type Product } from "../components/product/ShopCard";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
+import { IconArrowLeft } from "../components/ui/Icons";
 
-const CATEGORIES: { [key: string]: string } = {
+const CATEGORIES: Record<string, string> = {
   "1": "Motor",
   "2": "Neumáticos",
   "3": "Carrocería",
@@ -19,149 +20,142 @@ const CATEGORIES: { [key: string]: string } = {
   "10": "Lubricantes",
 };
 
-type SortOption = "name" | "rating-desc" | "reviews-desc" | "price-asc" | "price-desc";
+function normalizeCategory(value?: string) {
+  return (value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
 
 export function Category() {
   const { categoryId } = useParams<{ categoryId: string }>();
   const navigate = useNavigate();
 
   const [products, setProducts] = useState<Product[]>([]);
-  const [sortBy, setSortBy] = useState<SortOption>("rating-desc");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [, setTick] = useState(0);
 
   const categoryName = categoryId ? CATEGORIES[categoryId] : undefined;
 
-  const fetchCategoryProducts = useCallback(
+  const loadCategoryProducts = useCallback(
     async (silent = false) => {
-      if (!categoryName) {
-        navigate("/products");
-        return;
-      }
-
+      if (!categoryName) return;
       try {
-        if (!silent) setLoading(true);
+        if (!silent) {
+          setLoading(true);
+        }
         const allProducts = await getAllProducts();
-        const filtered = allProducts.filter(
-          (product) =>
-            (product.category || "").toLowerCase() === categoryName.toLowerCase()
-        );
+        const deltas = getLocalStockDeltas();
+        const target = normalizeCategory(categoryName);
+        const filtered = allProducts
+          .filter((p) => normalizeCategory(p.category) === target)
+          .map((p) => ({
+            ...p,
+            stock: deltas[p.id] !== undefined ? deltas[p.id] : p.stock,
+          }));
         setProducts(filtered);
         setError(null);
-      } catch (err: any) {
-        if (!silent) setError(err.message || "Error al cargar productos");
+      } catch (err) {
+        if (!silent) {
+          setError(
+            err instanceof Error ? err.message : "Error al cargar productos",
+          );
+        }
       } finally {
-        if (!silent) setLoading(false);
+        if (!silent) {
+          setLoading(false);
+        }
       }
     },
-    [categoryName, navigate]
+    [categoryName],
   );
 
   useEffect(() => {
-    fetchCategoryProducts(false);
+    if (!categoryName) {
+      navigate("/products");
+      return;
+    }
 
-    const onRealtime = () => {
-      setTick((t) => t + 1);
-      fetchCategoryProducts(true);
-    };
+    void loadCategoryProducts(false);
+    const onRealtime = () => void loadCategoryProducts(true);
     window.addEventListener("hurios-realtime-updated", onRealtime);
-    window.addEventListener("storage", onRealtime);
     return () => {
       window.removeEventListener("hurios-realtime-updated", onRealtime);
-      window.removeEventListener("storage", onRealtime);
     };
-  }, [fetchCategoryProducts]);
-
-  const sortedProducts = [...products].sort((a, b) => {
-    if (sortBy === "rating-desc") {
-      const rA = getProductRatingStats(a.id, a.name);
-      const rB = getProductRatingStats(b.id, b.name);
-      if (rB.average !== rA.average) return rB.average - rA.average;
-      return rB.count - rA.count;
-    }
-    if (sortBy === "reviews-desc") {
-      return (
-        getProductRatingStats(b.id, b.name).count -
-        getProductRatingStats(a.id, a.name).count
-      );
-    }
-    if (sortBy === "price-asc") return a.price - b.price;
-    if (sortBy === "price-desc") return b.price - a.price;
-    return a.name.localeCompare(b.name);
-  });
+  }, [categoryName, navigate, loadCategoryProducts]);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[#060b12]">
       <Navbar />
 
-      <main className="flex-grow">
-        <div className="max-w-7xl mx-auto px-4 py-10">
-          <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-            <div>
+      <main className="flex-1">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+          <div className="pb-6 border-b border-white/[0.08] mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="flex flex-col items-start gap-2.5">
+              <div className="flex items-center gap-2 text-xs text-[#7d8da1]">
+                <Link to="/" className="hover:text-[#f2f6fb]">
+                  Inicio
+                </Link>
+                <span>/</span>
+                <Link to="/products" className="hover:text-[#f2f6fb]">
+                  Productos
+                </Link>
+                <span>/</span>
+                <span className="text-[#d5dfeb]">{categoryName}</span>
+              </div>
               <button
+                type="button"
                 onClick={() => navigate("/products")}
-                className="text-[var(--Primary_5)] hover:underline mb-4 flex items-center gap-2 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5fb0ff] hover:underline cursor-pointer"
               >
-                <svg
-                  width={20}
-                  height={20}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path d="M19 12H5M12 19l-7-7 7-7" />
-                </svg>
-                Volver a productos
+                <IconArrowLeft size={14} />
+                Volver al catálogo
               </button>
-              <h1 className="text-3xl font-bold text-gray-900">{categoryName}</h1>
-              <p className="text-gray-600 mt-1">
-                {products.length} {products.length === 1 ? "producto" : "productos"} encontrado
-                {products.length === 1 ? "" : "s"}
-              </p>
+              <h1 className="section-heading-bars text-2xl sm:text-3xl font-bold italic text-[#f2f6fb]">
+                {categoryName}
+              </h1>
             </div>
-
-            <div className="flex items-center gap-2">
-              <label className="text-sm font-medium text-gray-700">Ordenar por:</label>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[var(--Primary_5)]"
-              >
-                <option value="rating-desc">Mejor valorados (★)</option>
-                <option value="reviews-desc">Más comentados</option>
-                <option value="name">Nombre (A-Z)</option>
-                <option value="price-asc">Precio: Menor a Mayor</option>
-                <option value="price-desc">Precio: Mayor a Menor</option>
-              </select>
-            </div>
+            <span className="font-mono-num text-xs font-medium text-[#d5dfeb] bg-[#0e1621] border border-[#2a384a] px-3 py-1.5 rounded-lg self-start sm:self-auto">
+              {products.length} {products.length === 1 ? "repuesto" : "repuestos"}
+            </span>
           </div>
 
           {loading ? (
-            <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--Primary_5)]"></div>
-              <p className="mt-4 text-gray-600">Cargando productos...</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[1, 2, 3, 4].map((skeleton) => (
+                <div
+                  key={skeleton}
+                  className="bg-[#0e1621] border border-[#2a384a] rounded-xl p-3 h-80 flex flex-col justify-between"
+                >
+                  <div className="aspect-[5/3] w-full rounded-lg bg-[#131e2c]" />
+                  <div className="space-y-2 pt-3">
+                    <div className="h-4 w-3/4 rounded bg-[#131e2c]" />
+                    <div className="h-3 w-1/2 rounded bg-[#131e2c]" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : error ? (
-            <div className="text-center py-12">
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg inline-block">
-                {error}
-              </div>
+            <div className="bg-[#0e1621] border border-[#e5484d]/40 rounded-xl p-6 text-sm text-[#ff8a8a]">
+              {error}
             </div>
-          ) : sortedProducts.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-gray-600 text-lg">No se encontraron productos en esta categoría</p>
+          ) : products.length === 0 ? (
+            <div className="bg-[#0e1621] border border-[#2a384a] rounded-xl p-10 text-center space-y-3">
+              <p className="text-base font-semibold text-[#f2f6fb]">
+                No hay repuestos registrados en esta categoría
+              </p>
               <button
+                type="button"
                 onClick={() => navigate("/products")}
-                className="mt-4 px-6 py-2 bg-[var(--Primary_5)] text-white rounded-md hover:bg-[#1e4a6f] transition-colors cursor-pointer"
+                className="btn-primary h-9 px-4 text-xs cursor-pointer"
               >
-                Ver todos los productos
+                Explorar catálogo completo
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {sortedProducts.map((product) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {products.map((product) => (
                 <ShopCard key={product.id} product={product} />
               ))}
             </div>
@@ -173,3 +167,5 @@ export function Category() {
     </div>
   );
 }
+
+export default Category;
