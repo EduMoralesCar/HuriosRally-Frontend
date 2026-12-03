@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { getAllProducts } from "../api/products";
 import { getLocalStockDeltas } from "../api/realtimeSync";
 import ShopCard, { type Product } from "../components/product/ShopCard";
@@ -74,26 +74,37 @@ export function Category() {
   }, [categoryName, navigate, loadCategoryProducts]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
+    <div className="min-h-screen flex flex-col bg-[#060b12]">
       <Navbar />
 
       <main className="flex-1">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="pb-6 border-b border-slate-200/80 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+          <div className="pb-6 border-b border-white/[0.08] mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-xs text-[#7d8da1]">
+                <Link to="/" className="hover:text-[#f2f6fb]">
+                  Inicio
+                </Link>
+                <span>/</span>
+                <Link to="/products" className="hover:text-[#f2f6fb]">
+                  Productos
+                </Link>
+                <span>/</span>
+                <span className="text-[#d5dfeb]">{categoryName}</span>
+              </div>
               <button
                 type="button"
                 onClick={() => navigate("/products")}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#27557a] hover:underline mb-3 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5fb0ff] hover:underline cursor-pointer"
               >
-                <IconArrowLeft size={15} />
+                <IconArrowLeft size={14} />
                 Volver al catálogo
               </button>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0C1424]">
+              <h1 className="section-heading-bars text-2xl sm:text-3xl font-bold italic text-[#f2f6fb]">
                 {categoryName}
               </h1>
             </div>
-            <span className="font-mono-num text-xs font-medium text-slate-600 bg-white border border-slate-200/80 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+            <span className="font-mono-num text-xs font-medium text-[#d5dfeb] bg-[#0e1621] border border-[#2a384a] px-3 py-1.5 rounded-lg self-start sm:self-auto">
               {products.length} {products.length === 1 ? "repuesto" : "repuestos"}
             </span>
           </div>
@@ -103,29 +114,29 @@ export function Category() {
               {[1, 2, 3, 4].map((skeleton) => (
                 <div
                   key={skeleton}
-                  className="bg-white border border-slate-200/80 rounded-xl p-4 h-72 flex flex-col justify-between"
+                  className="bg-[#0e1621] border border-[#2a384a] rounded-xl p-3 h-80 flex flex-col justify-between"
                 >
-                  <div className="aspect-[4/3] w-full rounded-lg bg-[#E3E8F6]" />
+                  <div className="aspect-[5/3] w-full rounded-lg bg-[#131e2c]" />
                   <div className="space-y-2 pt-3">
-                    <div className="h-4 w-3/4 rounded bg-[#E3E8F6]" />
-                    <div className="h-3 w-1/2 rounded bg-[#E3E8F6]" />
+                    <div className="h-4 w-3/4 rounded bg-[#131e2c]" />
+                    <div className="h-3 w-1/2 rounded bg-[#131e2c]" />
                   </div>
                 </div>
               ))}
             </div>
           ) : error ? (
-            <div className="bg-white border border-red-200 rounded-xl p-6 text-sm text-[#DC2626]">
+            <div className="bg-[#0e1621] border border-[#e5484d]/40 rounded-xl p-6 text-sm text-[#ff8a8a]">
               {error}
             </div>
           ) : products.length === 0 ? (
-            <div className="bg-white border border-slate-200/80 rounded-xl p-10 text-center space-y-3">
-              <p className="text-base font-semibold text-[#0C1424]">
+            <div className="bg-[#0e1621] border border-[#2a384a] rounded-xl p-10 text-center space-y-3">
+              <p className="text-base font-semibold text-[#f2f6fb]">
                 No hay repuestos registrados en esta categoría
               </p>
               <button
                 type="button"
                 onClick={() => navigate("/products")}
-                className="h-9 px-4 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium cursor-pointer"
+                className="btn-primary h-9 px-4 text-xs cursor-pointer"
               >
                 Explorar catálogo completo
               </button>

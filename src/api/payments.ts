@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "../config/api";
-import { getToken, handleUnauthorizedResponse } from "../utils/token";
+import { getRole, getToken, handleUnauthorizedResponse } from "../utils/token";
 
 const API_BASE = API_BASE_URL;
 
@@ -97,5 +97,21 @@ export async function getAllSales(): Promise<PaymentSale[]> {
 }
 
 export async function getSaleById(id: number): Promise<PaymentSale> {
-  return fetchWithAuth<PaymentSale>(`/payments/${id}`);
+  const isAdmin = getRole() === "ADMINISTRADOR";
+
+  if (isAdmin) {
+    const allSales = await getAllSales();
+    const matchAdmin = allSales.find((sale) => Number(sale.id) === Number(id));
+    if (matchAdmin) {
+      return matchAdmin;
+    }
+  }
+
+  const myOrders = await getMyOrders();
+  const matchClient = myOrders.find((sale) => Number(sale.id) === Number(id));
+  if (matchClient) {
+    return matchClient;
+  }
+
+  throw new Error("No se encontró el comprobante solicitado");
 }

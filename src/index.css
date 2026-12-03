@@ -1,57 +1,46 @@
 @import 'tailwindcss';
 
 /*
-  Design tokens & polish adapted following Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
-  Light Ink neutral ramp + Hurios Rally industrial slate-blue accent (#1E4068).
+  Hurios Rally — Dark Motorsport Design System + Unslop Craft (CC BY 4.0 credit: Damir Sokolovsky @heydamir).
+  Deep asphalt canvas (#060b12), steel-navy surfaces (#0e1621, #131e2c), hairline dividers, single electric blue accent (#0a7cff).
 */
 :root {
-  /* FullStack Hurios Rally light corporate celeste & navy ramp */
-  --surface-page: #F3F9FF;
-  --surface-card: #FFFFFF;
-  --surface-raised: #E3E8F6;
-  --surface-sidebar: #FFFFFF;
+  color-scheme: dark;
 
-  --border-hairline: rgba(12, 20, 36, 0.09);
-  --border-strong: rgba(12, 20, 36, 0.16);
+  --page: #060b12;
+  --surface: #0e1621;
+  --surface-2: #131e2c;
+  --surface-inset: #0a121d;
+  --surface-sidebar: #090e17;
 
-  --text-primary: #0C1424;
-  --text-secondary: #334155;
-  --text-muted: #64748B;
+  --line: #2a384a;
+  --line-hairline: rgba(242, 246, 251, 0.08);
+  --line-strong: rgba(242, 246, 251, 0.16);
 
-  /* Brand corporate navy/blue accent matching FullStack */
-  --accent: #27557a;
-  --accent-hover: #1e4361;
-  --accent-soft: #EBF3FA;
+  --accent: #0a7cff;
+  --accent-strong: #0057d9;
+  --accent-soft: #5fb0ff;
 
-  /* Semantic tones muted into palette */
-  --semantic-positive: #15803D;
-  --semantic-positive-bg: #F0FDF4;
-  --semantic-warning: #B45309;
-  --semantic-warning-bg: #FFFBEB;
-  --semantic-negative: #DC2626;
-  --semantic-negative-bg: #FEF2F2;
+  --text: #f2f6fb;
+  --text-secondary: #d5dfeb;
+  --muted: #a9b8ca;
+  --subtle: #7d8da1;
 
-  /* Motion curve */
+  --positive: #4cc38a;
+  --warning: #eab308;
+  --negative: #e5484d;
+
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Exact FullStack corporate brand scale */
-  --Primary_0: #F3F9FF;
-  --Primary_1: #E3E8F6;
-  --Primary_2: #B2C0E6;
-  --Primary_3: #7F99D6;
-  --Primary_4: #5574B3;
-  --Primary_5: #3B5180;
-  --Primary_6: #223150;
-  --Primary_7: #0C1424;
-
-  --Primary-0: #F3F9FF;
-  --Primary-1: #E3E8F6;
-  --Primary-2: #B2C0E6;
-  --Primary-3: #7F99D6;
-  --Primary-4: #5574B3;
-  --Primary-5: #3B5180;
-  --Primary-6: #223150;
-  --Primary-7: #0C1424;
+  /* Compatibilidad con variables históricas */
+  --Primary_0: #060b12;
+  --Primary_1: #0a121d;
+  --Primary_2: #14283f;
+  --Primary_3: #1769d1;
+  --Primary_4: #0a6ae0;
+  --Primary_5: #0a7cff;
+  --Primary_6: #b9d6f7;
+  --Primary_7: #f2f6fb;
 }
 
 html,
@@ -61,12 +50,17 @@ body,
 }
 
 body {
-  font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  color: var(--text-primary);
-  background-color: var(--surface-page);
+  font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: var(--text);
+  background: radial-gradient(ellipse at 15% 35%, #0d1b2d 0%, transparent 55%), #060b12;
+  background-color: var(--page);
   margin: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: 'Saira', 'Figtree', system-ui, sans-serif;
 }
 
 .font-mono-num {
@@ -74,7 +68,90 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Scrollbars subtle styling */
+.site-header-bg {
+  background:
+    linear-gradient(
+      125deg,
+      #0a7cff 0 1.2%,
+      transparent 1.2% 2%,
+      #0057d9 2% 2.8%,
+      transparent 2.8%
+    ),
+    rgba(4, 9, 15, 0.96);
+  backdrop-filter: blur(8px);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #1a90ff 0%, #0057d9 100%);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.55rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: filter 150ms var(--ease-out), transform 120ms var(--ease-out), opacity 150ms var(--ease-out);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-outline-dark {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #f2f6fb;
+  border-radius: 0.55rem;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.btn-outline-dark:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.section-heading-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.section-heading-bars::before {
+  content: "";
+  display: inline-block;
+  width: 0.95rem;
+  height: 1.2rem;
+  background: linear-gradient(
+    90deg,
+    #0a7cff 0 36%,
+    transparent 36% 62%,
+    #0a7cff 62% 98%
+  );
+  transform: skewX(-18deg);
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+.checkers-pattern {
+  background-image:
+    linear-gradient(45deg, currentColor 25%, transparent 25%),
+    linear-gradient(-45deg, currentColor 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, currentColor 75%),
+    linear-gradient(-45deg, transparent 75%, currentColor 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+@media (min-width: 768px) {
+  .story-clip-left {
+    clip-path: polygon(0 0, 100% 0, 92% 100%, 0% 100%);
+  }
+
+  .story-clip-right {
+    clip-path: polygon(8% 0, 100% 0, 100% 100%, 0% 100%);
+  }
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -84,7 +161,6 @@ body {
   scrollbar-width: none;
 }
 
-/* Single calm entrance on scroll */
 [data-reveal] {
   opacity: 0;
   transform: translateY(8px);
@@ -108,7 +184,6 @@ img {
   overflow: hidden;
 }
 
-/* Modal & popover quiet transitions */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -134,5 +209,5 @@ img {
 }
 
 .animate-scaleIn {
-  animation: modalRise 240ms var(--ease-out);
+  animation: modalRise 220ms var(--ease-out);
 }

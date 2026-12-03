@@ -21,10 +21,9 @@ export function ButtonAdmin({ label = "INVENTARIO", route = "/admin", className 
     return (
         <button
             onClick={handleClick}
-            className={`bg-[var(--Primary_5)] px-4 py-2 rounded-md cursor-pointer hover:bg-[var(--Primary_4)] ${className}`}
+            className={`btn-primary px-4 py-2 text-xs cursor-pointer ${className}`}
         >
-            {/*El texto puede cambiar dependiendo de lo que se coloca como argumento al usar la función ButtonAdmin */}
-            <h2 className="text-white">{label}</h2>
+            <span className="text-white">{label}</span>
         </button>
     );
 }

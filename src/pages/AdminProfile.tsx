@@ -24,13 +24,9 @@ import { useAdminSessionTimeout } from "../hooks/useAdminSessionTimeout";
 import {
   IconArrowRight,
   IconCheck,
-  IconDashboard,
   IconDownload,
-  IconPackage,
-  IconReceipt,
   IconRefresh,
   IconSend,
-  IconShoppingCart,
   IconStar,
 } from "../components/ui/Icons";
 
@@ -347,7 +343,7 @@ export function AdminProfile() {
       {
         key: "card" as const,
         label: "Tarjeta",
-        color: "#27557a",
+        color: "#0a7cff",
         count: totals.card.count,
         amount: totals.card.amount,
         pct: Math.round((totals.card.amount / grandTotal) * 100),
@@ -355,7 +351,7 @@ export function AdminProfile() {
       {
         key: "yape" as const,
         label: "Yape",
-        color: "#4a8db7",
+        color: "#5fb0ff",
         count: totals.yape.count,
         amount: totals.yape.amount,
         pct: Math.round((totals.yape.amount / grandTotal) * 100),
@@ -559,20 +555,20 @@ export function AdminProfile() {
     <AdminLayout
       title={
         activeTab === "profile"
-          ? "Reportes Excel y Configuración de Cuenta"
-          : "Panel de Inteligencia Comercial y Control en Tiempo Real"
+          ? "Reportes Excel y configuración de cuenta"
+          : "Resumen comercial e inteligencia operativa"
       }
       subtitle={
         activeTab === "profile"
           ? `Administrador: ${profile?.fullName || profile?.email || "Hurios Rally"}`
-          : `Administrador: ${profile?.fullName || profile?.email || "Hurios Rally"} — Análisis de ingresos, rotación de inventario y difusión de promociones`
+          : `Administrador: ${profile?.fullName || profile?.email || "Hurios Rally"} — Ventas, rotación de inventario y promociones`
       }
       headerActions={
         <button
           type="button"
           onClick={() => void loadDashboardData(true)}
           disabled={refreshing}
-          className="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-[#F3F9FF] text-xs font-medium text-[#27557a] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          className="btn-outline-dark h-9 px-3.5 text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           <IconRefresh size={14} className={refreshing ? "animate-spin" : ""} />
           <span>Actualizar datos</span>
@@ -580,29 +576,29 @@ export function AdminProfile() {
       }
     >
       {error && (
-        <div className="bg-[#FEF2F2] border border-red-200 rounded-xl p-4 text-sm text-[#DC2626]">
+        <div className="bg-[#2a1215] border border-[#ef4444]/40 rounded-xl p-4 text-sm text-[#ff8a8a]">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="bg-white border border-slate-200/80 rounded-xl p-10 text-center text-sm text-slate-500">
+        <div className="bg-[#0e1621] border border-white/[0.08] rounded-xl p-10 text-center text-sm text-[#7d8da1]">
           Cargando panel administrativo...
         </div>
       ) : activeTab === "dashboard" ? (
         <div className="space-y-6">
-          {/* Barra de Segmentadores BI de 4 columnas */}
-          <section className="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5">
+          {/* Segmentadores BI de 4 columnas */}
+          <section className="bg-[#0e1621] rounded-xl border border-white/[0.08] p-4 sm:p-5">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  <label className="block text-xs font-medium text-[#a9b8ca] mb-1.5">
                     Periodo de ventas
                   </label>
                   <select
                     value={periodFilter}
                     onChange={(e) => setPeriodFilter(e.target.value as PeriodFilter)}
-                    className="w-full h-10 px-3 bg-[#F3F9FF] border border-slate-300 rounded-lg text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                    className="w-full h-10 px-3 bg-[#0a121d] border border-[#2a384a] rounded-lg text-sm text-[#f2f6fb] outline-none focus:border-[#0a7cff]"
                   >
                     <option value="all">Todo el historial</option>
                     <option value="today">Hoy</option>
@@ -612,13 +608,13 @@ export function AdminProfile() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  <label className="block text-xs font-medium text-[#a9b8ca] mb-1.5">
                     Categoría de repuesto
                   </label>
                   <select
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="w-full h-10 px-3 bg-[#F3F9FF] border border-slate-300 rounded-lg text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                    className="w-full h-10 px-3 bg-[#0a121d] border border-[#2a384a] rounded-lg text-sm text-[#f2f6fb] outline-none focus:border-[#0a7cff]"
                   >
                     <option value="all">Todas las categorías</option>
                     {availableCategories.map((cat) => (
@@ -630,13 +626,13 @@ export function AdminProfile() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  <label className="block text-xs font-medium text-[#a9b8ca] mb-1.5">
                     Medio de pago
                   </label>
                   <select
                     value={paymentFilter}
                     onChange={(e) => setPaymentFilter(e.target.value as PaymentFilter)}
-                    className="w-full h-10 px-3 bg-[#F3F9FF] border border-slate-300 rounded-lg text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                    className="w-full h-10 px-3 bg-[#0a121d] border border-[#2a384a] rounded-lg text-sm text-[#f2f6fb] outline-none focus:border-[#0a7cff]"
                   >
                     <option value="all">Todos los medios</option>
                     <option value="card">Tarjeta</option>
@@ -645,13 +641,13 @@ export function AdminProfile() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  <label className="block text-xs font-medium text-[#a9b8ca] mb-1.5">
                     Estado de inventario
                   </label>
                   <select
                     value={stockFilter}
                     onChange={(e) => setStockFilter(e.target.value as StockFilter)}
-                    className="w-full h-10 px-3 bg-[#F3F9FF] border border-slate-300 rounded-lg text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                    className="w-full h-10 px-3 bg-[#0a121d] border border-[#2a384a] rounded-lg text-sm text-[#f2f6fb] outline-none focus:border-[#0a7cff]"
                   >
                     <option value="all">Todos los productos</option>
                     <option value="critical">Stock crítico (1 a 5 uds.)</option>
@@ -665,7 +661,7 @@ export function AdminProfile() {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="h-10 px-4 text-xs font-medium text-[#27557a] bg-[#EBF3FA] hover:bg-[#E3E8F6] rounded-lg transition-colors duration-150 cursor-pointer shrink-0"
+                  className="btn-outline-dark h-10 px-4 text-xs cursor-pointer shrink-0"
                 >
                   Restablecer filtros
                 </button>
@@ -673,71 +669,59 @@ export function AdminProfile() {
             </div>
           </section>
 
-          {/* 4 Tarjetas KPI estilo FullStack en monocromo azul corporativo */}
+          {/* 4 Tarjetas KPI sobrias (sin bordes de colores ni iconos decorativos) */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white rounded-xl border border-slate-200/80 border-l-4 border-l-[#27557a] p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500">
-                  Ingresos por ventas
-                </span>
-                <IconDashboard size={17} className="text-[#27557a]" />
-              </div>
-              <p className="font-mono-num text-2xl font-semibold text-[#0C1424] mt-2">
+            <div className="bg-[#0e1621] rounded-xl border border-white/[0.08] p-5">
+              <span className="text-xs font-medium text-[#7d8da1]">
+                Ingresos por ventas
+              </span>
+              <p className="font-mono-num text-2xl font-semibold text-[#f2f6fb] mt-2">
                 {formatCurrency(totalRevenue)}
               </p>
-              <p className="font-mono-num text-xs text-slate-500 mt-2">
+              <p className="font-mono-num text-xs text-[#a9b8ca] mt-2">
                 Ticket prom.: {formatCurrency(averageTicket)}
               </p>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200/80 border-l-4 border-l-[#3b7097] p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500">
-                  Órdenes procesadas
-                </span>
-                <IconReceipt size={17} className="text-[#3b7097]" />
-              </div>
-              <p className="font-mono-num text-2xl font-semibold text-[#0C1424] mt-2">
+            <div className="bg-[#0e1621] rounded-xl border border-white/[0.08] p-5">
+              <span className="text-xs font-medium text-[#7d8da1]">
+                Órdenes procesadas
+              </span>
+              <p className="font-mono-num text-2xl font-semibold text-[#f2f6fb] mt-2">
                 {totalOrders}
               </p>
-              <p className="text-xs text-[#15803D] font-medium mt-2">
+              <p className="text-xs text-[#4cc38a] font-medium mt-2">
                 Transacciones confirmadas
               </p>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200/80 border-l-4 border-l-[#4a8db7] p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500">
-                  Repuestos vendidos
-                </span>
-                <IconShoppingCart size={17} className="text-[#4a8db7]" />
-              </div>
-              <p className="font-mono-num text-2xl font-semibold text-[#0C1424] mt-2">
+            <div className="bg-[#0e1621] rounded-xl border border-white/[0.08] p-5">
+              <span className="text-xs font-medium text-[#7d8da1]">
+                Repuestos vendidos
+              </span>
+              <p className="font-mono-num text-2xl font-semibold text-[#f2f6fb] mt-2">
                 {totalUnitsSold}{" "}
-                <span className="text-sm font-normal text-slate-500">uds.</span>
+                <span className="text-sm font-normal text-[#7d8da1]">uds.</span>
               </p>
-              <p className="font-mono-num text-xs text-slate-500 mt-2">
+              <p className="font-mono-num text-xs text-[#a9b8ca] mt-2">
                 Promedio:{" "}
                 {totalOrders > 0 ? (totalUnitsSold / totalOrders).toFixed(1) : "0.0"} uds. / orden
               </p>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200/80 border-l-4 border-l-[#3B5180] p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500">
-                  Capital en inventario
-                </span>
-                <IconPackage size={17} className="text-[#3B5180]" />
-              </div>
-              <p className="font-mono-num text-2xl font-semibold text-[#0C1424] mt-2">
+            <div className="bg-[#0e1621] rounded-xl border border-white/[0.08] p-5">
+              <span className="text-xs font-medium text-[#7d8da1]">
+                Capital en inventario
+              </span>
+              <p className="font-mono-num text-2xl font-semibold text-[#f2f6fb] mt-2">
                 {formatCurrency(inventoryValuation)}
               </p>
               <div className="flex items-center justify-between text-xs mt-2">
-                <span className="font-mono-num text-slate-500">
+                <span className="font-mono-num text-[#a9b8ca]">
                   {totalStockUnits} uds.
                 </span>
                 {criticalCount > 0 && (
-                  <span className="font-mono-num font-medium text-[#B45309] bg-[#FFFBEB] px-2 py-0.5 rounded">
+                  <span className="font-mono-num font-medium text-[#fcd34d] bg-[#241b0b] border border-[#f59e0b]/35 px-2 py-0.5 rounded">
                     {criticalCount} críticos
                   </span>
                 )}
@@ -747,44 +731,65 @@ export function AdminProfile() {
 
           {/* Fila de Gráficas BI: Columnas de Ingresos (2 cols) + Donut SVG Medio de Pago (1 col) */}
           <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200/80 p-6 flex flex-col justify-between">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div className="lg:col-span-2 bg-[#0e1621] rounded-xl border border-white/[0.08] p-6 flex flex-col justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
                 <div>
-                  <h2 className="text-base font-semibold text-[#27557a]">
-                    Evolución de ingresos y volumen de ventas
+                  <h2 className="text-base font-semibold text-[#f2f6fb]">
+                    Evolución de ingresos diarios
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Ingresos diarios en Soles (S/) registrados en las fechas activas del periodo
+                  <p className="text-xs text-[#7d8da1] mt-0.5">
+                    Ingresos en Soles (S/) registrados en fechas activas; el pico máximo se resalta en azul
                   </p>
                 </div>
-                <span className="font-mono-num text-xs font-medium text-[#27557a] bg-[#EBF3FA] px-2.5 py-1 rounded">
+                <span className="font-mono-num text-xs font-medium text-[#5fb0ff] bg-[#0a121d] border border-[#2a384a] px-2.5 py-1 rounded">
                   {revenueByDateSeries.list.length} días activos
                 </span>
               </div>
 
               {revenueByDateSeries.list.length === 0 ? (
-                <div className="py-16 text-center text-sm text-slate-500">
+                <div className="py-16 text-center text-sm text-[#7d8da1]">
                   No hay ventas registradas para los filtros seleccionados.
                 </div>
               ) : (
-                <div className="pt-6">
-                  <div className="h-56 flex items-end justify-around gap-3 border-b border-slate-200 pb-2 px-2">
+                <div className="pt-6 relative">
+                  <div className="relative h-56 flex items-end justify-around gap-3 border-b border-[#2a384a] pb-2 px-2">
+                    {/* Guías horizontales sutiles */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-6 bottom-2 flex flex-col justify-between"
+                    >
+                      <div className="border-t border-dashed border-white/[0.06]" />
+                      <div className="border-t border-dashed border-white/[0.06]" />
+                      <div className="border-t border-dashed border-white/[0.06]" />
+                    </div>
+
                     {revenueByDateSeries.list.map((point) => {
                       const heightPct = Math.max(
                         10,
                         Math.round((point.revenue / revenueByDateSeries.maxRev) * 100),
                       );
+                      const isPeak =
+                        point.revenue > 0 &&
+                        point.revenue === revenueByDateSeries.maxRev;
                       return (
                         <div
                           key={point.label}
-                          className="flex-1 flex flex-col items-center justify-end h-full group"
+                          className="relative z-10 flex-1 flex flex-col items-center justify-end h-full group"
                         >
-                          <span className="font-mono-num text-[11px] font-semibold text-[#27557a] mb-1.5">
+                          <span
+                            className={`font-mono-num text-[11px] font-semibold mb-1.5 ${
+                              isPeak ? "text-[#5fb0ff]" : "text-[#a9b8ca]"
+                            }`}
+                          >
                             S/ {point.revenue.toFixed(0)}
                           </span>
-                          <div className="w-full max-w-[52px] bg-[#F3F9FF] rounded-t-md h-40 flex items-end overflow-hidden border border-slate-100">
+                          <div className="w-full max-w-[52px] bg-[#0a121d] rounded-t-md h-40 flex items-end overflow-hidden border border-white/[0.06]">
                             <div
-                              className="w-full bg-[#27557a] group-hover:bg-[#3b7097] transition-[height,background-color] duration-300 rounded-t-md"
+                              className={`w-full rounded-t-md transition-[height,background-color] duration-300 ${
+                                isPeak
+                                  ? "bg-[#0a7cff]"
+                                  : "bg-[#1c2a3e] group-hover:bg-[#2a3f5c]"
+                              }`}
                               style={{ height: `${heightPct}%` }}
                               title={`${point.label}: ${formatCurrency(point.revenue)} (${point.orders} órdenes)`}
                             />
@@ -796,10 +801,10 @@ export function AdminProfile() {
                   <div className="flex items-center justify-around gap-3 pt-2 px-2">
                     {revenueByDateSeries.list.map((point) => (
                       <div key={point.label} className="flex-1 text-center">
-                        <p className="text-xs font-medium text-[#0C1424]">
+                        <p className="text-xs font-medium text-[#d5dfeb]">
                           {point.label}
                         </p>
-                        <p className="font-mono-num text-[11px] text-slate-500">
+                        <p className="font-mono-num text-[11px] text-[#7d8da1]">
                           {point.orders} {point.orders === 1 ? "orden" : "órdenes"}
                         </p>
                       </div>
@@ -809,14 +814,14 @@ export function AdminProfile() {
               )}
             </div>
 
-            {/* Donut SVG Interactivo estilo FullStack */}
-            <div className="bg-white rounded-xl border border-slate-200/80 p-6 flex flex-col justify-between">
-              <div className="pb-4 border-b border-slate-100">
-                <h2 className="text-base font-semibold text-[#27557a]">
+            {/* Donut SVG Interactivo */}
+            <div className="bg-[#0e1621] rounded-xl border border-white/[0.08] p-6 flex flex-col justify-between">
+              <div className="pb-4 border-b border-white/[0.08]">
+                <h2 className="text-base font-semibold text-[#f2f6fb]">
                   Ingresos por medio de pago
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Haz clic en un método para segmentar el dashboard
+                <p className="text-xs text-[#7d8da1] mt-0.5">
+                  Haz clic en un método para segmentar el resumen
                 </p>
               </div>
 
@@ -828,7 +833,7 @@ export function AdminProfile() {
                       cy="18"
                       r="15.915"
                       fill="transparent"
-                      stroke="#E3E8F6"
+                      stroke="#1c2a3e"
                       strokeWidth="3.8"
                     />
                     {(() => {
@@ -854,10 +859,10 @@ export function AdminProfile() {
                     })()}
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-[11px] font-medium text-slate-500">
+                    <span className="text-[11px] font-medium text-[#7d8da1]">
                       Total
                     </span>
-                    <span className="font-mono-num text-sm font-semibold text-[#27557a]">
+                    <span className="font-mono-num text-sm font-semibold text-[#f2f6fb]">
                       S/ {totalRevenue.toFixed(0)}
                     </span>
                   </div>
@@ -876,8 +881,8 @@ export function AdminProfile() {
                       }
                       className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg border text-xs transition-colors duration-150 cursor-pointer ${
                         isSelected
-                          ? "border-[#27557a] bg-[#EBF3FA] font-semibold"
-                          : "border-slate-200/80 hover:bg-[#F3F9FF]"
+                          ? "border-[#0a7cff] bg-[#0a7cff]/15 font-semibold"
+                          : "border-[#2a384a] bg-[#0a121d] hover:bg-[#131e2c]"
                       }`}
                     >
                       <div className="flex items-center gap-2">
@@ -885,16 +890,16 @@ export function AdminProfile() {
                           className="h-3 w-3 rounded-xs shrink-0"
                           style={{ backgroundColor: item.color }}
                         />
-                        <span className="text-[#0C1424]">{item.label}</span>
-                        <span className="font-mono-num text-slate-400">
+                        <span className="text-[#f2f6fb]">{item.label}</span>
+                        <span className="font-mono-num text-[#7d8da1]">
                           ({item.count})
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono-num font-semibold text-[#0C1424]">
+                        <span className="font-mono-num font-semibold text-[#f2f6fb]">
                           {formatCurrency(item.amount)}
                         </span>
-                        <span className="font-mono-num text-slate-500 w-9 text-right">
+                        <span className="font-mono-num text-[#a9b8ca] w-9 text-right">
                           {item.pct}%
                         </span>
                       </div>
@@ -905,24 +910,24 @@ export function AdminProfile() {
             </div>
           </section>
 
-          {/* Desempeño por Categoría en grid 2 columnas */}
-          <section className="bg-white rounded-xl border border-slate-200/80 p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          {/* Desempeño por Categoría */}
+          <section className="bg-[#0e1621] rounded-xl border border-white/[0.08] p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
               <div>
-                <h2 className="text-base font-semibold text-[#27557a]">
-                  Desempeño por categoría: ingresos generados vs. capital en stock
+                <h2 className="text-base font-semibold text-[#f2f6fb]">
+                  Desempeño por categoría: ingresos vs. capital en stock
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[#7d8da1] mt-0.5">
                   Selecciona una categoría para filtrar tablas y detectar oportunidades de campaña
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-xs text-slate-600">
+              <div className="flex items-center gap-4 text-xs text-[#a9b8ca]">
                 <span className="inline-flex items-center gap-1.5 font-medium">
-                  <span className="h-3 w-3 rounded-xs bg-[#27557a]" />
+                  <span className="h-3 w-3 rounded-xs bg-[#0a7cff]" />
                   Ventas (S/)
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-medium">
-                  <span className="h-3 w-3 rounded-xs bg-[#93c5fd]" />
+                  <span className="h-3 w-3 rounded-xs bg-[#385375]" />
                   Capital en stock (S/)
                 </span>
               </div>
@@ -948,46 +953,46 @@ export function AdminProfile() {
                     }
                     className={`w-full text-left p-3.5 rounded-lg border transition-colors duration-150 cursor-pointer ${
                       active
-                        ? "border-[#27557a] bg-[#EBF3FA]/70"
-                        : "border-slate-200/80 hover:bg-[#F3F9FF]"
+                        ? "border-[#0a7cff] bg-[#0a7cff]/10"
+                        : "border-[#2a384a] bg-[#0a121d] hover:bg-[#131e2c]"
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs mb-2">
-                      <span className="font-semibold text-[#0C1424]">
+                      <span className="font-semibold text-[#f2f6fb]">
                         {row.category}
                       </span>
-                      <span className="font-mono-num text-slate-500">
-                        Vendidos: <strong className="text-[#0C1424]">{row.unitsSold}</strong> | Stock:{" "}
-                        <strong className="text-[#0C1424]">{row.stockUnits}</strong>
+                      <span className="font-mono-num text-[#7d8da1]">
+                        Vendidos: <strong className="text-[#f2f6fb]">{row.unitsSold}</strong> | Stock:{" "}
+                        <strong className="text-[#f2f6fb]">{row.stockUnits}</strong>
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2 text-[11px] mb-1.5">
-                      <span className="w-14 text-slate-500 shrink-0">Ventas:</span>
-                      <div className="flex-1 bg-[#F3F9FF] h-2.5 rounded-full overflow-hidden">
+                      <span className="w-14 text-[#a9b8ca] shrink-0">Ventas:</span>
+                      <div className="flex-1 bg-[#1c2a3e] h-2.5 rounded-full overflow-hidden">
                         <div
-                          className="bg-[#27557a] h-full rounded-full"
+                          className="bg-[#0a7cff] h-full rounded-full"
                           style={{
                             width: `${Math.max(revWidth, row.revenue > 0 ? 4 : 0)}%`,
                           }}
                         />
                       </div>
-                      <span className="w-20 text-right font-mono-num font-semibold text-[#27557a]">
+                      <span className="w-20 text-right font-mono-num font-semibold text-[#5fb0ff]">
                         S/ {row.revenue.toFixed(0)}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2 text-[11px]">
-                      <span className="w-14 text-slate-500 shrink-0">Stock:</span>
-                      <div className="flex-1 bg-[#F3F9FF] h-2.5 rounded-full overflow-hidden">
+                      <span className="w-14 text-[#a9b8ca] shrink-0">Stock:</span>
+                      <div className="flex-1 bg-[#1c2a3e] h-2.5 rounded-full overflow-hidden">
                         <div
-                          className="bg-[#93c5fd] h-full rounded-full"
+                          className="bg-[#385375] h-full rounded-full"
                           style={{
                             width: `${Math.max(stockWidth, row.stockValue > 0 ? 4 : 0)}%`,
                           }}
                         />
                       </div>
-                      <span className="w-20 text-right font-mono-num font-medium text-slate-600">
+                      <span className="w-20 text-right font-mono-num font-medium text-[#d5dfeb]">
                         S/ {row.stockValue.toFixed(0)}
                       </span>
                     </div>
@@ -999,19 +1004,19 @@ export function AdminProfile() {
 
           {/* Matriz de Decisiones Comerciales */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-200">
-                <h2 className="text-base font-semibold text-[#27557a]">
+            <div className="bg-[#0e1621] rounded-xl border border-white/[0.08] overflow-hidden">
+              <div className="px-6 py-4 border-b border-white/[0.08]">
+                <h2 className="text-base font-semibold text-[#f2f6fb]">
                   Top repuestos con mayor rotación
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[#7d8da1] mt-0.5">
                   Productos líderes en unidades comercializadas e ingresos
                 </p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-[#F3F9FF] text-slate-600 border-b border-slate-200">
+                    <tr className="bg-[#0a121d] text-[#a9b8ca] border-b border-white/[0.08]">
                       <th className="py-3 px-4 font-medium">Repuesto</th>
                       <th className="py-3 px-3 font-medium">Categoría</th>
                       <th className="py-3 px-3 font-medium text-center">Vendidos</th>
@@ -1019,30 +1024,30 @@ export function AdminProfile() {
                       <th className="py-3 px-4 font-medium text-right">Ingresos</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-white/[0.06]">
                     {topSellers.map((p) => (
-                      <tr key={p.id} className="hover:bg-[#F3F9FF]/60">
-                        <td className="py-3 px-4 font-medium text-[#0C1424]">
+                      <tr key={p.id} className="hover:bg-white/[0.02]">
+                        <td className="py-3 px-4 font-medium text-[#f2f6fb]">
                           {p.name}
                         </td>
-                        <td className="py-3 px-3 text-slate-500">
+                        <td className="py-3 px-3 text-[#a9b8ca]">
                           {p.category || "General"}
                         </td>
-                        <td className="py-3 px-3 text-center font-mono-num font-semibold text-[#27557a]">
+                        <td className="py-3 px-3 text-center font-mono-num font-semibold text-[#5fb0ff]">
                           {p.unitsSold} uds.
                         </td>
                         <td className="py-3 px-3 text-center">
                           <span
-                            className={`px-2 py-0.5 rounded font-mono-num font-medium ${
+                            className={`px-2 py-0.5 rounded font-mono-num font-medium border ${
                               p.stock <= 5
-                                ? "bg-[#FFFBEB] text-[#B45309]"
-                                : "bg-[#EBF3FA] text-[#27557a]"
+                                ? "bg-[#241b0b] border-[#f59e0b]/35 text-[#fcd34d]"
+                                : "bg-[#0a121d] border-[#2a384a] text-[#d5dfeb]"
                             }`}
                           >
                             {p.stock} uds.
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono-num font-semibold text-[#0C1424]">
+                        <td className="py-3 px-4 text-right font-mono-num font-semibold text-[#f2f6fb]">
                           {formatCurrency(p.revenue)}
                         </td>
                       </tr>
@@ -1052,19 +1057,19 @@ export function AdminProfile() {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-200">
-                <h2 className="text-base font-semibold text-[#27557a]">
-                  Sugerencias de promoción (sobrestock / baja rotación)
+            <div className="bg-[#0e1621] rounded-xl border border-white/[0.08] overflow-hidden">
+              <div className="px-6 py-4 border-b border-white/[0.08]">
+                <h2 className="text-base font-semibold text-[#f2f6fb]">
+                  Sugerencias de promoción (baja rotación)
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Repuestos con inventario amplio recomendados para campañas
+                <p className="text-xs text-[#7d8da1] mt-0.5">
+                  Repuestos con inventario amplio disponibles para campañas
                 </p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-[#F3F9FF] text-slate-600 border-b border-slate-200">
+                    <tr className="bg-[#0a121d] text-[#a9b8ca] border-b border-white/[0.08]">
                       <th className="py-3 px-4 font-medium">Repuesto</th>
                       <th className="py-3 px-3 font-medium text-center">Stock</th>
                       <th className="py-3 px-3 font-medium text-center">Ventas</th>
@@ -1072,26 +1077,26 @@ export function AdminProfile() {
                       <th className="py-3 px-4 font-medium text-right">Acción</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-white/[0.06]">
                     {promotionCandidates.map((p) => (
-                      <tr key={p.id} className="hover:bg-[#F3F9FF]/60">
-                        <td className="py-3 px-4 font-medium text-[#0C1424]">
+                      <tr key={p.id} className="hover:bg-white/[0.02]">
+                        <td className="py-3 px-4 font-medium text-[#f2f6fb]">
                           {p.name}
                         </td>
-                        <td className="py-3 px-3 text-center font-mono-num font-semibold text-[#0C1424]">
+                        <td className="py-3 px-3 text-center font-mono-num font-semibold text-[#d5dfeb]">
                           {p.stock} uds.
                         </td>
-                        <td className="py-3 px-3 text-center font-mono-num text-slate-500">
+                        <td className="py-3 px-3 text-center font-mono-num text-[#7d8da1]">
                           {p.unitsSold} uds.
                         </td>
-                        <td className="py-3 px-3 text-right font-mono-num font-medium text-[#0C1424]">
+                        <td className="py-3 px-3 text-right font-mono-num font-medium text-[#f2f6fb]">
                           {formatCurrency(p.price)}
                         </td>
                         <td className="py-3 px-4 text-right">
                           <button
                             type="button"
                             onClick={() => handleSelectCandidateForPromo(p)}
-                            className="px-2.5 py-1 rounded bg-[#27557a] hover:bg-[#1e4361] text-white font-medium text-[11px] cursor-pointer"
+                            className="btn-primary px-2.5 py-1 text-[11px] cursor-pointer"
                           >
                             Promocionar
                           </button>
@@ -1104,31 +1109,31 @@ export function AdminProfile() {
             </div>
           </section>
 
-          {/* Fila inferior: Emisor Promociones + Clasificador ML (1 col) y Ventas Recientes (2 cols) */}
+          {/* Fila inferior: Emisor Promociones + Tarjeta ML (1 col) y Ventas Recientes (2 cols) */}
           <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             <div className="space-y-6">
               <form
                 id="panel-promociones-admin"
                 onSubmit={handleSendPromotion}
-                className="bg-white rounded-xl border border-slate-200/80 p-6 space-y-4"
+                className="bg-[#0e1621] rounded-xl border border-white/[0.08] p-6 space-y-4"
               >
-                <div className="pb-3 border-b border-slate-100">
-                  <h2 className="text-base font-semibold text-[#27557a]">
-                    Difusión de promoción en tiempo real
+                <div className="pb-3 border-b border-white/[0.08]">
+                  <h2 className="text-base font-semibold text-[#f2f6fb]">
+                    Difusión de promoción
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Notificación instantánea hacia el catálogo público
+                  <p className="text-xs text-[#7d8da1] mt-0.5">
+                    Publica avisos visibles en la tienda para clientes
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                  <label className="block text-xs font-medium text-[#d5dfeb] mb-1.5">
                     Producto vinculado
                   </label>
                   <select
                     value={promoProductId}
                     onChange={(e) => setPromoProductId(e.target.value)}
-                    className="w-full h-10 px-3 bg-[#F3F9FF] border border-slate-300 rounded-lg text-xs text-[#0C1424] outline-none focus:border-[#27557a]"
+                    className="w-full h-10 px-3 bg-[#0a121d] border border-[#2a384a] rounded-lg text-xs text-[#f2f6fb] outline-none focus:border-[#0a7cff]"
                   >
                     <option value="">Catálogo general</option>
                     {adjustedProducts.map((p) => (
@@ -1140,7 +1145,7 @@ export function AdminProfile() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                  <label className="block text-xs font-medium text-[#d5dfeb] mb-1.5">
                     Mensaje para el cliente
                   </label>
                   <textarea
@@ -1148,46 +1153,46 @@ export function AdminProfile() {
                     value={promoMessage}
                     onChange={(e) => setPromoMessage(e.target.value)}
                     placeholder="Ej. Descuento especial de 15% en kit de arrastre"
-                    className="w-full p-3 bg-[#F3F9FF] border border-slate-300 rounded-lg text-xs text-[#0C1424] outline-none focus:border-[#27557a]"
+                    className="w-full p-3 bg-[#0a121d] border border-[#2a384a] rounded-lg text-xs text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={sendingPromo || !promoMessage.trim()}
-                  className="w-full h-10 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  className="btn-primary w-full h-10 text-xs inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   <IconSend size={14} />
-                  {sendingPromo ? "Publicando..." : "Emitir promoción en vivo"}
+                  {sendingPromo ? "Publicando..." : "Emitir promoción"}
                 </button>
 
                 {promoStatus && (
-                  <p className="text-xs font-medium text-[#15803D] bg-[#F0FDF4] border border-green-200 px-3 py-2 rounded-lg">
+                  <p className="text-xs font-medium text-[#4cc38a] bg-[#0f241c] border border-[#4cc38a]/35 px-3 py-2 rounded-lg">
                     {promoStatus}
                   </p>
                 )}
               </form>
 
-              {/* Tarjeta Monitor ML PROY */}
-              <div className="bg-white rounded-xl border border-slate-200/80 p-5 space-y-3">
+              {/* Resumen del motor ML */}
+              <div className="bg-[#0e1621] rounded-xl border border-white/[0.08] p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono-num text-xs font-medium text-[#27557a]">
-                    Modelo v2.1.0-PROY-20261124
+                  <span className="font-mono-num text-xs font-medium text-[#5fb0ff]">
+                    Motor ML v2.1 · Hash 3e43fb2482f6
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#15803D]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
-                    Activo
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#4cc38a]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#4cc38a]" />
+                    Operativo
                   </span>
                 </div>
-                <p className="text-sm font-semibold text-[#0C1424]">
+                <p className="text-sm font-semibold text-[#f2f6fb]">
                   Regresión Logística Multiclase
                 </p>
-                <p className="font-mono-num text-xs text-slate-600">
+                <p className="font-mono-num text-xs text-[#a9b8ca]">
                   CV F1 96.57% · Test F1 95.23% · Bot +51 937 395 986
                 </p>
                 <Link
                   to="/clasificador-ml"
-                  className="w-full h-9 rounded-lg bg-[#EBF3FA] hover:bg-[#27557a] text-[#27557a] hover:text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150"
+                  className="btn-outline-dark w-full h-9 text-xs inline-flex items-center justify-center gap-1.5"
                 >
                   Abrir bandeja ML y WhatsApp
                   <IconArrowRight size={14} />
@@ -1196,20 +1201,20 @@ export function AdminProfile() {
             </div>
 
             <div className="lg:col-span-2 space-y-6">
-              {/* Transacciones en vivo */}
-              <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+              {/* Transacciones */}
+              <div className="bg-[#0e1621] rounded-xl border border-white/[0.08] overflow-hidden">
+                <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
                   <div>
-                    <h2 className="text-base font-semibold text-[#27557a]">
-                      Registro de transacciones en tiempo real
+                    <h2 className="text-base font-semibold text-[#f2f6fb]">
+                      Registro de transacciones recientes
                     </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Compras procesadas reflejadas automáticamente
+                    <p className="text-xs text-[#7d8da1] mt-0.5">
+                      Compras procesadas y registradas en almacén
                     </p>
                   </div>
                   <Link
                     to="/boletas-facturas"
-                    className="text-xs font-semibold text-[#27557a] hover:underline"
+                    className="text-xs font-semibold text-[#5fb0ff] hover:text-[#93c5fd] hover:underline"
                   >
                     Ver historial completo
                   </Link>
@@ -1218,7 +1223,7 @@ export function AdminProfile() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-[#F3F9FF] text-slate-600 border-b border-slate-200">
+                      <tr className="bg-[#0a121d] text-[#a9b8ca] border-b border-white/[0.08]">
                         <th className="py-3 px-4 font-medium">Orden</th>
                         <th className="py-3 px-3 font-medium">Cliente</th>
                         <th className="py-3 px-3 font-medium">Detalle</th>
@@ -1226,16 +1231,16 @@ export function AdminProfile() {
                         <th className="py-3 px-4 font-medium text-right">Importe</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-white/[0.06]">
                       {filteredSales.slice(0, 7).map((sale) => (
-                        <tr key={sale.id} className="hover:bg-[#F3F9FF]/60">
-                          <td className="py-3 px-4 font-mono-num font-semibold text-[#0C1424]">
+                        <tr key={sale.id} className="hover:bg-white/[0.02]">
+                          <td className="py-3 px-4 font-mono-num font-semibold text-[#f2f6fb]">
                             #{sale.id}
                           </td>
-                          <td className="py-3 px-3 font-medium text-[#0C1424]">
+                          <td className="py-3 px-3 font-medium text-[#e6edf5]">
                             {sale.fullName || "Cliente Web"}
                           </td>
-                          <td className="py-3 px-3 text-slate-600 max-w-xs truncate">
+                          <td className="py-3 px-3 text-[#a9b8ca] max-w-xs truncate">
                             {(sale.items || [])
                               .map(
                                 (i) =>
@@ -1244,11 +1249,11 @@ export function AdminProfile() {
                               .join(", ") || "Repuestos"}
                           </td>
                           <td className="py-3 px-3">
-                            <span className="px-2 py-0.5 rounded bg-[#EBF3FA] text-[#27557a] font-medium">
+                            <span className="px-2 py-0.5 rounded bg-[#0a121d] border border-[#2a384a] text-[#5fb0ff] font-medium">
                               {sale.paymentMethod}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-right font-mono-num font-semibold text-[#27557a]">
+                          <td className="py-3 px-4 text-right font-mono-num font-semibold text-[#f2f6fb]">
                             {formatCurrency(sale.total)}
                           </td>
                         </tr>
@@ -1257,7 +1262,7 @@ export function AdminProfile() {
                         <tr>
                           <td
                             colSpan={5}
-                            className="py-8 text-center text-xs text-slate-500"
+                            className="py-8 text-center text-xs text-[#7d8da1]"
                           >
                             No existen transacciones con estos filtros.
                           </td>
@@ -1269,18 +1274,18 @@ export function AdminProfile() {
               </div>
 
               {/* Valoraciones */}
-              <div className="bg-white rounded-xl border border-slate-200/80 p-6 space-y-4">
-                <h2 className="text-base font-semibold text-[#27557a]">
+              <div className="bg-[#0e1621] rounded-xl border border-white/[0.08] p-6 space-y-4">
+                <h2 className="text-base font-semibold text-[#f2f6fb]">
                   Últimas valoraciones de clientes
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {reviews.slice(0, 4).map((rev) => (
                     <div
                       key={rev.id}
-                      className="p-3.5 rounded-lg bg-[#F3F9FF] border border-slate-200/80 space-y-1.5"
+                      className="p-3.5 rounded-lg bg-[#0a121d] border border-[#2a384a] space-y-1.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#0C1424] truncate">
+                        <span className="text-xs font-semibold text-[#f2f6fb] truncate">
                           {rev.productName}
                         </span>
                         <span className="inline-flex items-center gap-0.5 shrink-0">
@@ -1290,16 +1295,16 @@ export function AdminProfile() {
                               size={12}
                               filled={s <= rev.rating}
                               className={
-                                s <= rev.rating ? "text-[#D97706]" : "text-slate-300"
+                                s <= rev.rating ? "text-[#eab308]" : "text-[#2a384a]"
                               }
                             />
                           ))}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-600 line-clamp-2">
+                      <p className="text-xs text-[#a9b8ca] line-clamp-2">
                         {rev.comment}
                       </p>
-                      <p className="font-mono-num text-[11px] text-slate-500">
+                      <p className="font-mono-num text-[11px] text-[#7d8da1]">
                         {rev.userName}
                       </p>
                     </div>
@@ -1310,20 +1315,20 @@ export function AdminProfile() {
           </section>
         </div>
       ) : (
-        /* Tab Reportes y Perfil */
+        /* Tab Reportes y cuenta */
         <div className="space-y-6">
-          <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-4">
+          <section className="bg-[#0e1621] border border-white/[0.08] rounded-xl p-6 space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-[#27557a]">
+              <h2 className="text-base font-semibold text-[#f2f6fb]">
                 Exportación de reportes Excel (.xlsx)
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#7d8da1] mt-0.5">
                 Descarga libros estructurados directamente desde PostgreSQL
               </p>
             </div>
 
             {exportStatus && (
-              <div className="bg-[#F0FDF4] border border-green-200 text-[#15803D] px-3.5 py-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-2 w-full">
+              <div className="bg-[#0f241c] border border-[#4cc38a]/40 text-[#4cc38a] px-3.5 py-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-2 w-full">
                 <IconCheck size={15} />
                 {exportStatus}
               </div>
@@ -1351,19 +1356,19 @@ export function AdminProfile() {
               ).map((rep) => (
                 <div
                   key={rep.type}
-                  className="border border-slate-200/80 rounded-xl p-4 bg-[#F3F9FF] flex flex-col justify-between gap-4"
+                  className="border border-[#2a384a] rounded-xl p-4 bg-[#0a121d] flex flex-col justify-between gap-4"
                 >
                   <div>
-                    <h3 className="text-sm font-semibold text-[#0C1424]">
+                    <h3 className="text-sm font-semibold text-[#f2f6fb]">
                       {rep.title}
                     </h3>
-                    <p className="text-xs text-slate-600 mt-1">{rep.desc}</p>
+                    <p className="text-xs text-[#a9b8ca] mt-1">{rep.desc}</p>
                   </div>
                   <button
                     type="button"
                     disabled={exportingType === rep.type}
                     onClick={() => void handleDownloadReport(rep.type)}
-                    className="h-9 px-3.5 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    className="btn-primary h-9 px-3.5 text-xs inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   >
                     <IconDownload size={14} />
                     {exportingType === rep.type
@@ -1375,8 +1380,8 @@ export function AdminProfile() {
             </div>
           </section>
 
-          <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <section className="bg-[#0e1621] border border-white/[0.08] rounded-xl p-6 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
               <div className="flex items-center gap-4">
                 <ProfileAvatar
                   imageUrl={profile?.profileImage}
@@ -1388,11 +1393,11 @@ export function AdminProfile() {
                   }
                 />
                 <div>
-                  <h2 className="text-lg font-semibold text-[#0C1424]">
+                  <h2 className="text-lg font-semibold text-[#f2f6fb]">
                     {profile?.fullName || "Administrador Hurios Rally"}
                   </h2>
-                  <p className="text-sm text-slate-600">{profile?.email}</p>
-                  <span className="inline-block mt-1 px-2 py-0.5 rounded bg-[#EBF3FA] text-[#27557a] text-[11px] font-medium">
+                  <p className="text-sm text-[#a9b8ca]">{profile?.email}</p>
+                  <span className="inline-block mt-1 px-2 py-0.5 rounded bg-[#0a7cff]/15 border border-[#0a7cff]/35 text-[#5fb0ff] text-[11px] font-medium">
                     {profile?.role || "ADMINISTRADOR"}
                   </span>
                 </div>
@@ -1402,7 +1407,7 @@ export function AdminProfile() {
                 <button
                   type="button"
                   onClick={() => setEditingProfile(true)}
-                  className="h-9 px-4 rounded-lg bg-[#E3E8F6] hover:bg-[#B2C0E6]/60 text-[#27557a] text-xs font-medium self-start sm:self-auto cursor-pointer"
+                  className="btn-outline-dark h-9 px-4 text-xs self-start sm:self-auto cursor-pointer"
                 >
                   Editar datos
                 </button>
@@ -1410,7 +1415,7 @@ export function AdminProfile() {
             </div>
 
             {profileFeedback && (
-              <div className="bg-[#F0FDF4] border border-green-200 text-[#15803D] px-3.5 py-2.5 rounded-lg text-xs font-medium">
+              <div className="bg-[#0f241c] border border-[#4cc38a]/40 text-[#4cc38a] px-3.5 py-2.5 rounded-lg text-xs font-medium">
                 {profileFeedback}
               </div>
             )}
@@ -1418,18 +1423,18 @@ export function AdminProfile() {
             {editingProfile ? (
               <form onSubmit={handleSaveProfile} className="space-y-4 max-w-xl">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                     Nombre completo
                   </label>
                   <input
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                    className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-sm text-[#f2f6fb] outline-none focus:border-[#0a7cff]"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                     Celular
                   </label>
                   <input
@@ -1438,32 +1443,32 @@ export function AdminProfile() {
                     onChange={(e) =>
                       setPhone(e.target.value.replace(/\D/g, "").slice(0, 9))
                     }
-                    className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                    className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 font-mono-num text-sm text-[#f2f6fb] outline-none focus:border-[#0a7cff]"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                     Dirección de sede
                   </label>
                   <input
                     type="text"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                    className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-sm text-[#f2f6fb] outline-none focus:border-[#0a7cff]"
                   />
                 </div>
                 <div className="flex gap-2">
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="h-9 px-4 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-xs font-medium cursor-pointer"
+                    className="btn-primary h-9 px-4 text-xs cursor-pointer"
                   >
                     {savingProfile ? "Guardando..." : "Guardar"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingProfile(false)}
-                    className="h-9 px-4 rounded-lg bg-[#E3E8F6] text-slate-800 text-xs font-medium cursor-pointer"
+                    className="btn-outline-dark h-9 px-4 text-xs cursor-pointer"
                   >
                     Cancelar
                   </button>
@@ -1471,21 +1476,21 @@ export function AdminProfile() {
               </form>
             ) : (
               <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5">
-                  <dt className="text-xs text-slate-500">Responsable</dt>
-                  <dd className="font-medium text-[#0C1424] mt-0.5">
+                <div className="bg-[#0a121d] border border-[#2a384a] rounded-lg p-3.5">
+                  <dt className="text-xs text-[#7d8da1]">Responsable</dt>
+                  <dd className="font-medium text-[#f2f6fb] mt-0.5">
                     {profile?.fullName || "No registrado"}
                   </dd>
                 </div>
-                <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5">
-                  <dt className="text-xs text-slate-500">Celular</dt>
-                  <dd className="font-mono-num font-medium text-[#0C1424] mt-0.5">
+                <div className="bg-[#0a121d] border border-[#2a384a] rounded-lg p-3.5">
+                  <dt className="text-xs text-[#7d8da1]">Celular</dt>
+                  <dd className="font-mono-num font-medium text-[#f2f6fb] mt-0.5">
                     {profile?.phone || "No registrado"}
                   </dd>
                 </div>
-                <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3.5">
-                  <dt className="text-xs text-slate-500">Dirección</dt>
-                  <dd className="font-medium text-[#0C1424] mt-0.5">
+                <div className="bg-[#0a121d] border border-[#2a384a] rounded-lg p-3.5">
+                  <dt className="text-xs text-[#7d8da1]">Dirección</dt>
+                  <dd className="font-medium text-[#f2f6fb] mt-0.5">
                     {profile?.address || "Av. 22 de Agosto 1012, Comas"}
                   </dd>
                 </div>

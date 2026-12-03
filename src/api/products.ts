@@ -28,6 +28,16 @@ function handleUnauthorizedStatus(status: number) {
   }
 }
 
+type ApiProductRecord = Product & { image_url?: string };
+
+function mapProductList(items: unknown): Product[] {
+  if (!Array.isArray(items)) return [];
+  return (items as ApiProductRecord[]).map((p) => ({
+    ...p,
+    imageUrl: p.imageUrl || p.image_url,
+  }));
+}
+
 export async function getAllProducts(category?: string): Promise<Product[]> {
   try {
     const url = category?.trim()
@@ -44,11 +54,8 @@ export async function getAllProducts(category?: string): Promise<Product[]> {
       throw new Error(body.error || body.message || "Error al obtener productos");
     }
 
-    const items = await res.json();
-    return Array.isArray(items) ? items.map((p: any) => ({
-      ...p,
-      imageUrl: p.imageUrl || p.image_url,
-    })) : [];
+    const items: unknown = await res.json();
+    return mapProductList(items);
   } catch (error) {
     asNetworkError(error);
   }
@@ -70,11 +77,8 @@ export async function searchProducts(query: string): Promise<Product[]> {
       throw new Error(body.error || body.message || "Error al buscar productos");
     }
 
-    const items = await res.json();
-    return Array.isArray(items) ? items.map((p: any) => ({
-      ...p,
-      imageUrl: p.imageUrl || p.image_url,
-    })) : [];
+    const items: unknown = await res.json();
+    return mapProductList(items);
   } catch (error) {
     asNetworkError(error);
   }

@@ -71,7 +71,7 @@ export function ProfileAvatar({
   return (
     <div className="relative">
       <div
-        className={`${sizeClasses[size]} rounded-full overflow-hidden relative cursor-pointer border border-slate-200/80 bg-[#27557a]`}
+        className={`${sizeClasses[size]} rounded-full overflow-hidden relative cursor-pointer border border-[#2a384a] bg-[#131e2c]`}
         onMouseEnter={() => setShowHover(true)}
         onMouseLeave={() => setShowHover(false)}
         onClick={() => fileInputRef.current?.click()}
@@ -83,13 +83,13 @@ export function ProfileAvatar({
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full bg-[#27557a] text-white flex items-center justify-center">
+          <div className="w-full h-full bg-[#131e2c] text-[#5fb0ff] flex items-center justify-center">
             <IconUser size={iconSizes[size]} />
           </div>
         )}
 
         <div
-          className={`absolute inset-0 bg-slate-900/50 flex items-center justify-center text-white transition-opacity duration-150 ${
+          className={`absolute inset-0 bg-[#060b12]/70 flex items-center justify-center text-[#f2f6fb] transition-opacity duration-150 ${
             showHover && !uploading ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -97,8 +97,8 @@ export function ProfileAvatar({
         </div>
 
         {uploading && (
-          <div className="absolute inset-0 bg-slate-900/60 flex items-center justify-center">
-            <div className="animate-spin rounded-full h-6 w-6 border-2 border-white border-t-transparent" />
+          <div className="absolute inset-0 bg-[#060b12]/75 flex items-center justify-center">
+            <div className="animate-spin rounded-full h-6 w-6 border-2 border-[#0a7cff] border-t-transparent" />
           </div>
         )}
       </div>
@@ -112,7 +112,7 @@ export function ProfileAvatar({
       />
 
       {error && (
-        <p className="text-xs text-[#DC2626] mt-2 absolute whitespace-nowrap">
+        <p className="text-xs text-[#ff8a8a] mt-2 absolute whitespace-nowrap">
           {error}
         </p>
       )}
