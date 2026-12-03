@@ -94,8 +94,10 @@ const Navbar: React.FC = () => {
     window.addEventListener("storage", handleStorageEvent);
 
     const interval = setInterval(() => {
-      void syncFromBackendFeed();
-    }, 4000);
+      if (!document.hidden) {
+        void syncFromBackendFeed();
+      }
+    }, 15000);
 
     return () => {
       window.removeEventListener("hurios-realtime-updated", handleRealtimeEvent);

@@ -83,9 +83,11 @@ export function Inventory() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
-  const loadProducts = async (searchQuery = "") => {
+  const loadProducts = async (searchQuery = "", silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) {
+        setLoading(true);
+      }
       setError(null);
       const data = await searchProducts(searchQuery);
       const deltas = getLocalStockDeltas();
@@ -96,15 +98,20 @@ export function Inventory() {
         })),
       );
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error al cargar inventario",
-      );
+      if (!silent) {
+        setError(
+          err instanceof Error ? err.message : "Error al cargar inventario",
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   };
 
   const queryRef = useRef(query);
+  const isInitialSearchEffectRef = useRef(true);
   useEffect(() => {
     queryRef.current = query;
   }, [query]);
@@ -114,8 +121,8 @@ export function Inventory() {
       navigate("/login");
       return;
     }
-    void loadProducts("");
-    const onRealtime = () => void loadProducts(queryRef.current);
+    void loadProducts("", false);
+    const onRealtime = () => void loadProducts(queryRef.current, true);
     window.addEventListener("hurios-realtime-updated", onRealtime);
     return () => {
       window.removeEventListener("hurios-realtime-updated", onRealtime);
@@ -123,9 +130,13 @@ export function Inventory() {
   }, [navigate]);
 
   useEffect(() => {
+    if (isInitialSearchEffectRef.current) {
+      isInitialSearchEffectRef.current = false;
+      return;
+    }
     if (activeTab === "search") {
       const timer = setTimeout(() => {
-        void loadProducts(query);
+        void loadProducts(query, true);
       }, 280);
       return () => clearTimeout(timer);
     }
