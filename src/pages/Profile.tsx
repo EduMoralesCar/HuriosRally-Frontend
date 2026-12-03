@@ -1,4 +1,4 @@
-﻿// src/pages/Profile.tsx
+// src/pages/Profile.tsx
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getToken, getRole } from "../utils/token";
@@ -40,7 +40,7 @@ export function Profile() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[var(--Primary_0)] flex items-center justify-center">
+      <main className="hr-ui hr-workspace min-h-screen bg-[var(--Primary_0)] flex items-center justify-center">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--Primary_5)]"></div>
           <p className="mt-4 text-gray-600">Cargando perfil...</p>

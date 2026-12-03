@@ -28,7 +28,6 @@ export const ResetPassword: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [demoCode, setDemoCode] = useState<string | null>(null);
 
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
@@ -40,10 +39,7 @@ export const ResetPassword: React.FC = () => {
     setSuccessMsg(null);
 
     try {
-      const data = await requestPasswordReset(email);
-      if (data?.code) {
-        setDemoCode(data.code);
-      }
+      await requestPasswordReset(email);
       setSuccessMsg(`Código enviado al correo ${email}. Revisa tu bandeja de entrada o spam.`);
       setStep("CODE");
     } catch (err: any) {
@@ -80,10 +76,7 @@ export const ResetPassword: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await requestPasswordReset(email);
-      if (data?.code) {
-        setDemoCode(data.code);
-      }
+      await requestPasswordReset(email);
       setSuccessMsg("Se ha generado y reenviado un nuevo código a tu correo.");
     } catch (err: any) {
       setError(err.message || "Error al reenviar el código.");
@@ -125,7 +118,7 @@ export const ResetPassword: React.FC = () => {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-gradient-to-br from-[var(--Primary_0)] to-[var(--Primary_2)] flex flex-col justify-center items-center relative overflow-hidden py-12">
+      <main className="hr-ui hr-auth min-h-screen bg-gradient-to-br from-[var(--Primary_0)] to-[var(--Primary_2)] flex flex-col justify-center items-center relative overflow-hidden py-12">
         {/* Elemento decorativo */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-[var(--Primary_3)] rounded-full opacity-15 blur-3xl animate-pulse"></div>
@@ -133,8 +126,8 @@ export const ResetPassword: React.FC = () => {
         </div>
 
         {/* Contenedor principal */}
-        <div className="relative z-10 w-full max-w-md mx-8 sm:mx-6 md:mx-4">
-          <div className="bg-white/90 backdrop-blur-md shadow-2xl border border-white/40 rounded-2xl p-8">
+        <div className="hr-auth-inner relative z-10 w-full max-w-md mx-8 sm:mx-6 md:mx-4">
+          <div className="hr-auth-card p-8">
 
             {/* Mensajes de error o éxito superior */}
             {error && (
@@ -230,22 +223,6 @@ export const ResetPassword: React.FC = () => {
                   </p>
                 </div>
 
-                {/* Código de ayuda para la prueba/demostración */}
-                {demoCode && (
-                  <div className="mb-6 p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-center text-xs text-blue-900 flex items-center justify-between shadow-sm">
-                    <div>
-                      <span className="text-gray-600">Código de verificación: </span>
-                      <strong className="font-mono text-base text-blue-700 font-bold ml-1">{demoCode}</strong>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setCode(demoCode)}
-                      className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition cursor-pointer text-xs"
-                    >
-                      Autocompletar
-                    </button>
-                  </div>
-                )}
 
                 <form onSubmit={handleVerifyCode} className="space-y-6">
                   <div>

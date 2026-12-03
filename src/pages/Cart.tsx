@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Footer from "../components/layout/Footer";
 import Navbar from "../components/layout/Navbar";
@@ -7,11 +7,13 @@ import { createPortal } from "react-dom";
 import { getToken } from "../utils/token";
 import { useRoleProtection } from "../hooks/useRoleProtection";
 import { API_BASE_URL } from "../config/api";
+import { useCartFromUrl } from "../hooks/useCartFromUrl";
 
 export function Cart() {
     useRoleProtection('cart'); // Bloquear acceso a admins
     const API_BASE = API_BASE_URL;
     const navigate = useNavigate();
+    const avisoEnlace = useCartFromUrl();
     const { 
         items, 
         totalItems, 
@@ -210,8 +212,11 @@ export function Cart() {
         return (
             <>
                 <Navbar />
-                <main className="min-h-screen bg-[var(--Primary_0)]">
+                <main className="hr-ui hr-workspace min-h-screen bg-[var(--Primary_0)]">
                     <div className="max-w-7xl mx-auto px-4 py-8">
+                        {avisoEnlace && (
+                            <p role="status" className="mb-4 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">{avisoEnlace}</p>
+                        )}
                         <div className="text-center py-16">
                             <svg width={120} height={120} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1} className="mx-auto text-gray-300 mb-6">
                                 <circle cx={9} cy={21} r={1}></circle>
@@ -237,8 +242,11 @@ export function Cart() {
     return (
         <>
             <Navbar />
-            <main className="min-h-screen bg-[var(--Primary_0)]">
+            <main className="hr-ui hr-workspace min-h-screen bg-[var(--Primary_0)]">
                 <div className="max-w-7xl mx-auto px-4 py-6">
+                    {avisoEnlace && (
+                        <p role="status" className="mb-4 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">{avisoEnlace}</p>
+                    )}
                     {/* Header */}
                     <div className="mb-6">
                         <h1 className="text-3xl font-bold text-gray-900 mb-2">Carrito</h1>
@@ -262,7 +270,7 @@ export function Cart() {
                     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                         {/* Lista de productos - Columna principal */}
                         <div className="lg:col-span-3">
-                            <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+                            <div className="bg-white hr-panel">
                                 <div className="p-4 border-b border-gray-200">
                                     <div className="flex items-center justify-between">
                                         <h2 className="text-lg font-medium text-gray-900">
@@ -376,7 +384,7 @@ export function Cart() {
                         <div className="lg:col-span-1">
                             <div className="sticky top-6 space-y-4">
                                 {/* Subtotal */}
-                                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                                <div className="bg-white hr-panel p-4">
                                     <div className="space-y-3">
                                         <div className="flex justify-between text-[16px]">
                                             <span className="font-medium">Subtotal ({totalItems} productos):</span>

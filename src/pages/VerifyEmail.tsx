@@ -67,14 +67,14 @@ export function VerifyEmail() {
       msg.toLowerCase().includes("reenviado"));
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-[var(--Primary_0)] via-[var(--Primary_1)] to-[var(--Primary_2)] flex items-center justify-center relative overflow-hidden py-8">
+    <main className="hr-ui hr-auth hr-auth-standalone min-h-screen bg-gradient-to-br from-[var(--Primary_0)] via-[var(--Primary_1)] to-[var(--Primary_2)] flex items-center justify-center relative overflow-hidden py-8">
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -left-40 w-80 h-80 bg-[var(--Primary_3)] rounded-full opacity-15 blur-3xl animate-pulse"></div>
         <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-[var(--Primary_4)] rounded-full opacity-10 blur-3xl"></div>
       </div>
 
-      <div className="relative z-10 w-full max-w-md mx-8 sm:mx-6 md:mx-4">
-        <div className="bg-white/90 backdrop-blur-sm shadow-2xl border border-white/20 rounded-2xl p-8">
+      <div className="hr-auth-inner relative z-10 w-full max-w-md mx-8 sm:mx-6 md:mx-4">
+        <div className="hr-auth-card p-8">
           <div className="text-center mb-8">
             <div className="w-20 h-20 bg-gradient-to-br from-[var(--Primary_4)] to-[var(--Primary_5)] rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
               <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

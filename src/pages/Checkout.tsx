@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Footer from "../components/layout/Footer";
 import Navbar from "../components/layout/Navbar";
@@ -159,7 +159,7 @@ export function Checkout() {
     return (
         <>
             <Navbar />
-            <main className="min-h-screen bg-[var(--Primary_0)]">
+            <main className="hr-ui hr-workspace min-h-screen bg-[var(--Primary_0)]">
                 <div className="max-w-7xl mx-auto px-4 py-6">
                     {/* Header */}
                     <div className="mb-6">
@@ -177,7 +177,7 @@ export function Checkout() {
                             {/* Formulario principal */}
                             <div className="lg:col-span-2 space-y-6">
                                 {/* Información personal */}
-                                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                                <div className="bg-white hr-panel p-6">
                                     <h2 className="text-xl font-semibold text-gray-900 mb-4">
                                         Información Personal
                                     </h2>
@@ -220,7 +220,7 @@ export function Checkout() {
                                 </div>
 
                                 {/* Tipo de comprobante */}
-                                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                                <div className="bg-white hr-panel p-6">
                                     <h2 className="text-xl font-semibold text-gray-900 mb-4">
                                         Tipo de Comprobante
                                     </h2>
@@ -329,7 +329,7 @@ export function Checkout() {
                                 </div>
 
                                 {/* Metodo de entrega */}
-                                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                                <div className="bg-white hr-panel p-6">
                                     <h2 className="text-xl font-semibold text-gray-900 mb-4">
                                         Metodo de Entrega
                                     </h2>
@@ -479,7 +479,7 @@ export function Checkout() {
 
                             {/* Resumen del pedido */}
                             <div className="lg:col-span-1">
-                                <div className="sticky top-6 bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                                <div className="sticky top-6 bg-white hr-panel p-6">
                                     <h2 className="text-xl font-semibold text-gray-900 mb-4">
                                         Resumen de la Compra
                                     </h2>

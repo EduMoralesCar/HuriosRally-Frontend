@@ -1,41 +1,19 @@
-import React from "react";
+import DesignIcon from "../ui/DesignIcon";
+import { Link } from "react-router-dom";
 
-const slides = [
-  "/assets/imgs/banner1.jpg",
-  "/assets/imgs/banner2.jpg",
-  "/assets/imgs/banner3.jpg",
-];
-
-const Hero: React.FC = () => {
+export default function Hero() {
   return (
-    <section className="relative w-full h-[34vh] min-h-[250px] md:h-[42vh] lg:h-[46vh] overflow-hidden">
-      <div className="absolute inset-0">
-        {slides.map((src, idx) => (
-          <div
-            key={idx}
-            className={`hero-slide hero-slide-${idx}`}
-            style={{
-              backgroundImage: `url(${src})`,
-              backgroundPosition: "center",
-              backgroundSize: "cover",
-            }}
-            aria-hidden
-          />
-        ))}
-      </div>
-
-      <div className="absolute inset-0 bg-black/40 z-[5]" aria-hidden></div>
-
-      <div className="relative z-10 flex h-full flex-col items-center justify-center px-4 pt-4 text-center">
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tighter text-white drop-shadow-2xl">
-          HURIOS RALLY
-        </h1>
-        <p className="mt-2 max-w-xl text-sm text-white/90 drop-shadow-md md:text-base lg:text-lg">
-          Bienvenido a nuestra tienda online - repuestos y accesorios con garantía.
-        </p>
+    <section className="hr-hero">
+      <div className="hr-hero-image" aria-hidden="true" />
+      <div className="hr-container hr-hero-content">
+        <span className="hr-accent" aria-hidden="true" />
+        <h1>HURIOS <span>RALLY</span></h1>
+        <p>Repuestos y accesorios para tu motocicleta,<br className="hidden sm:block" /> con calidad y garantía.</p>
+        <div className="flex flex-wrap gap-3 mt-5">
+          <Link to="/products" className="hr-primary"><DesignIcon name="shopping_cart" /> Ver productos</Link>
+          <a href="#categorias" className="hr-secondary">Explorar categorías</a>
+        </div>
       </div>
     </section>
   );
-};
-
-export default Hero;
+}

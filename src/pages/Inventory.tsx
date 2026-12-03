@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import Navbar from "../components/layout/Navbar";
 import { useState, useRef, useEffect } from "react";
 import ProductCard from "../components/product/ProductCard";
@@ -426,8 +426,8 @@ export function Inventory() {
         <>
             <Navbar />
 
-            <main className="p-4 sm:p-6 max-w-5xl mx-auto">
-                <section className="bg-white/90 border border-white/20 rounded-lg p-4 shadow-sm">
+            <main className="hr-ui hr-workspace hr-admin p-4 sm:p-6 max-w-7xl mx-auto w-full">
+                <section className="bg-white hr-panel p-5 sm:p-6">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
                             <button onClick={() => navigate('/admin-profile')} className="px-2 py-1 border rounded text-sm cursor-pointer">Regresar</button>

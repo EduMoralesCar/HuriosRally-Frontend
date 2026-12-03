@@ -156,21 +156,21 @@ export const ShopCard: React.FC<{
   return (
     <article
       id={`product-card-${product.id}`}
-      className="bg-white rounded-lg shadow p-4 flex flex-col transition-transform hover:scale-[1.02] border border-gray-100"
+      className="hr-shop-card"
     >
       {/* Imagen */}
       <div
         onClick={() => setShowDetails(true)}
-        className="aspect-[4/3] w-full mb-3 overflow-hidden rounded cursor-pointer relative bg-gray-50"
+        className="hr-shop-image cursor-pointer"
       >
         <img
           src={imgError ? "/assets/imgs/placeholder.svg" : imageUrl}
           alt={product.name}
-          className="object-cover h-full w-full"
+          className="object-cover h-full w-full" loading="lazy" decoding="async"
           onError={handleImageError}
         />
         {product.category && (
-          <span className="absolute top-2 left-2 bg-[var(--Primary_5)]/90 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded">
+          <span className="absolute top-2 left-2 hr-category-badge">
             {product.category}
           </span>
         )}
@@ -179,7 +179,7 @@ export const ShopCard: React.FC<{
       {/* Valoración promedio */}
       <div
         onClick={() => setShowDetails(true)}
-        className="flex items-center justify-between mb-1.5 cursor-pointer"
+        className="hr-rating cursor-pointer"
       >
         <div className="flex items-center gap-1.5">
           {renderStars(ratingStats.average, 14)}
@@ -195,21 +195,21 @@ export const ShopCard: React.FC<{
       {/* Título y descripción */}
       <h3
         onClick={() => setShowDetails(true)}
-        className="text-lg font-semibold mb-1 cursor-pointer hover:text-[var(--Primary_5)] line-clamp-2"
+        className="hr-card-title cursor-pointer line-clamp-2"
       >
         {product.name}
       </h3>
-      <p className="text-sm text-gray-600 flex-1 line-clamp-2 mb-2">
+      <p className="hr-card-description line-clamp-2">
         {product.description || "Sin descripción"}
       </p>
 
       {/* Precio y Stock */}
-      <div className="flex items-center justify-between mb-2">
-        <div className="text-xl font-bold text-[var(--Primary_5)]">
+      <div className="hr-card-meta">
+        <div className="hr-card-price">
           S/ {Number(product.price).toFixed(2)}
         </div>
         {liveStock !== undefined && liveStock > 0 && (
-          <span className="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded">
+          <span className="hr-stock">
             Stock: {liveStock} und.
           </span>
         )}
@@ -241,7 +241,7 @@ export const ShopCard: React.FC<{
       <div className="flex flex-col gap-2 mt-1">
         <button
           onClick={handleAddToCart}
-          className="w-full px-4 py-2 bg-[var(--Primary_5)] text-white rounded-md font-medium hover:bg-[#1e4a6f] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--Primary_5)] cursor-pointer"
+          className="hr-primary hr-card-action"
           aria-label={`Añadir ${product.name} al carrito`}
           disabled={isAdmin || (liveStock !== undefined && liveStock <= 0)}
           title={isAdmin ? "Vista de administrador activa" : undefined}
@@ -262,7 +262,7 @@ export const ShopCard: React.FC<{
             e.stopPropagation();
             setShowDetails(true);
           }}
-          className="w-full px-4 py-2 border border-[var(--Primary_5)] text-[var(--Primary_5)] rounded-md font-medium hover:bg-[var(--Primary_5)] hover:text-white transition-colors text-sm cursor-pointer"
+          className="hr-secondary hr-card-action"
           aria-label={`Ver detalles y comentarios de ${product.name}`}
         >
           Ver detalles y opiniones ({ratingStats.count})
@@ -279,7 +279,7 @@ export const ShopCard: React.FC<{
             onClick={handleCloseDetails}
           >
             <div
-              className="bg-white rounded-xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative border border-gray-200"
+              className="hr-product-modal bg-white rounded-xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative border border-gray-200"
               onClick={(e) => e.stopPropagation()}
             >
               <button

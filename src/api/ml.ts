@@ -1,7 +1,10 @@
-import { API_BASE_URL } from "../config/api";
+import { cabecerasAdmin } from "./bot";
 
 export const ML_SERVICE_URL =
-  import.meta.env.VITE_ML_SERVICE_URL || "https://huriosrally-ml.onrender.com";
+  import.meta.env.VITE_ML_SERVICE_URL ||
+  (import.meta.env.DEV
+    ? "http://localhost:8000"
+    : "https://huriosrally-ml.onrender.com");
 
 export interface ProductoSugeridoML {
   id: number;
@@ -15,7 +18,10 @@ export type TipoIntencion =
   | "COTIZACION"
   | "CONSULTA_TECNICA"
   | "ESTADO_PEDIDO"
-  | "SPAM";
+  | "SPAM"
+  // Etiquetas internas del filtro previo (no son clases del modelo)
+  | "SALUDO"
+  | "ASESOR";
 
 export interface PrediccionMLResponse {
   id_conversacion: string;
@@ -64,81 +70,49 @@ export interface ModeloComparadoInfo {
   ganador: boolean;
 }
 
-const STORAGE_KEY = "hurios_consultas_ml_registradas_v1";
-
+// Cifras de models/metricas_evaluacion.json (v2.2.0)
 export const MODELOS_COMPARADOS: ModeloComparadoInfo[] = [
   {
-    nombre: "Regresión Logística Multiclase (C=1.0)",
-    cv_f1: 0.9657,
-    train_f1: 0.9834,
-    test_accuracy: 0.949,
-    test_precision: 0.9563,
-    test_recall: 0.9507,
-    test_f1: 0.9523,
+    nombre: "Regresión Logística Multiclase",
+    cv_f1: 0.7954,
+    train_f1: 1.0,
+    test_accuracy: 0.6601,
+    test_precision: 0.6947,
+    test_recall: 0.6734,
+    test_f1: 0.6533,
     ganador: true,
   },
   {
-    nombre: "Random Forest (120 árboles, prof. 12)",
-    cv_f1: 0.9547,
-    train_f1: 0.9952,
-    test_accuracy: 0.898,
-    test_precision: 0.9126,
-    test_recall: 0.8893,
-    test_f1: 0.8936,
-    ganador: false,
-  },
-  {
-    nombre: "SVM Lineal (C=0.5)",
-    cv_f1: 0.9531,
-    train_f1: 0.9878,
-    test_accuracy: 0.949,
-    test_precision: 0.9563,
-    test_recall: 0.9507,
-    test_f1: 0.9523,
-    ganador: false,
-  },
-  {
-    nombre: "K-Nearest Neighbors (k=13, coseno)",
-    cv_f1: 0.9513,
+    nombre: "SVM",
+    cv_f1: 0.7641,
     train_f1: 1.0,
-    test_accuracy: 0.9184,
-    test_precision: 0.9295,
-    test_recall: 0.9196,
-    test_f1: 0.9227,
+    test_accuracy: 0.6897,
+    test_precision: 0.7286,
+    test_recall: 0.7044,
+    test_f1: 0.6858,
     ganador: false,
   },
   {
-    nombre: "Versión anterior (base v1.0)",
-    cv_f1: 0.9108,
-    train_f1: 0.9412,
-    test_accuracy: 0.8469,
-    test_precision: 0.8718,
-    test_recall: 0.8408,
-    test_f1: 0.8483,
+    nombre: "Random Forest",
+    cv_f1: 0.6509,
+    train_f1: 1.0,
+    test_accuracy: 0.7291,
+    test_precision: 0.7698,
+    test_recall: 0.7379,
+    test_f1: 0.7258,
     ganador: false,
   },
   {
-    nombre: "Línea base estratificada",
-    cv_f1: 0.2579,
-    train_f1: 0.2431,
-    test_accuracy: 0.1531,
-    test_precision: 0.1467,
-    test_recall: 0.1475,
-    test_f1: 0.1441,
+    nombre: "Naive Bayes",
+    cv_f1: 0.7468,
+    train_f1: 0.9946,
+    test_accuracy: 0.6355,
+    test_precision: 0.6751,
+    test_recall: 0.6481,
+    test_f1: 0.6314,
     ganador: false,
   },
 ];
-
-const ACCIONES_LIMPIAS: Record<TipoIntencion, string> = {
-  COTIZACION:
-    "Enviar cotización automática con precio actualizado, stock disponible en almacén y opciones de pago (Yape, Plin o tarjeta).",
-  CONSULTA_TECNICA:
-    "Brindar ficha de compatibilidad técnica del repuesto y, si requiere validación mecánica específica, asignar a un asesor.",
-  ESTADO_PEDIDO:
-    "Consultar el estado actual de la compra y notificar al cliente el seguimiento de entrega o disponibilidad de recojo.",
-  SPAM:
-    "Archivar automáticamente como mensaje publicitario o ajeno al giro del negocio sin generar alerta en ventas.",
-};
 
 function normalizarJergaLocal(texto: string): string {
   return texto
@@ -156,77 +130,9 @@ function normalizarJergaLocal(texto: string): string {
     .trim();
 }
 
-function limpiarTextoAccion(
-  intencion: TipoIntencion,
-  requiereHumano: boolean,
-): string {
-  const base = ACCIONES_LIMPIAS[intencion] || "Asignar a bandeja de atención.";
-  if (requiereHumano && intencion !== "SPAM") {
-    return `Atención asistida recomendada: ${base}`;
-  }
-  return base;
-}
-
-export function generarRespuestaBot(
-  intencion: TipoIntencion,
-  productos: ProductoSugeridoML[],
-  requiereHumano: boolean,
-): string {
-  if (intencion === "COTIZACION") {
-    if (productos && productos.length > 0) {
-      const lista = productos
-        .map(
-          (p) =>
-            `• ${p.nombre} — S/ ${Number(p.precio_soles).toFixed(2)} (${p.stock_disponible} en stock)`,
-        )
-        .join("\n");
-      return `¡Hola! Gracias por escribir a Hurios Rally. Tenemos disponibilidad inmediata para tu consulta:\n${lista}\nPuedes comprarlos directamente en la web con Yape, Plin o tarjeta, o continuar con un asesor.`;
-    }
-    return "¡Hola! Hemos registrado tu solicitud de cotización. Contamos con stock de repuestos originales y alternativos para Bajaj, TVS y motos lineales. En breve un asesor te confirmará el precio exacto.";
-  }
-  if (intencion === "CONSULTA_TECNICA") {
-    if (productos && productos.length > 0) {
-      const p = productos[0];
-      return `¡Hola! Sobre tu consulta técnica: contamos con ${p.nombre} (S/ ${Number(p.precio_soles).toFixed(2)}, ${p.stock_disponible} und. en stock). ${
-        requiereHumano
-          ? "Hemos derivado tu pregunta a nuestro especialista mecánico para confirmarte la medida exacta."
-          : "El repuesto cuenta con garantía de compatibilidad estándar."
-      }`;
-    }
-    return "¡Hola! Hemos recibido tu consulta técnica de compatibilidad. Nuestro especialista mecánico revisará los detalles de tu modelo para darte una respuesta precisa.";
-  }
-  if (intencion === "ESTADO_PEDIDO") {
-    return "¡Hola! Hemos recibido tu consulta sobre el estado de tu compra o pago. Tu solicitud ya está priorizada en el área de despacho; puedes revisar tu comprobante en 'Mis Pedidos' o indicarnos tu número de orden.";
-  }
-  return "Gracias por comunicarte con Hurios Rally. Este canal está dedicado a la venta y asesoría de repuestos para vehículos menores.";
-}
-
-function leerCacheLocal(): PrediccionMLResponse[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function guardarEnCacheLocal(item: PrediccionMLResponse) {
-  try {
-    const actual = leerCacheLocal().filter(
-      (x) => x.id_conversacion !== item.id_conversacion,
-    );
-    const nuevo = [item, ...actual].slice(0, 50);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(nuevo));
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export async function obtenerEstadoWhatsApp(): Promise<WhatsAppBotStatus> {
   try {
-    const res = await fetch(`${ML_SERVICE_URL}/whatsapp/status`);
+    const res = await fetch(`${ML_SERVICE_URL}/whatsapp/status`, { headers: cabecerasAdmin() });
     if (res.ok) {
       return (await res.json()) as WhatsAppBotStatus;
     }
@@ -243,7 +149,7 @@ export async function obtenerEstadoWhatsApp(): Promise<WhatsAppBotStatus> {
 
 export async function generarQRWhatsApp(): Promise<WhatsAppBotStatus> {
   try {
-    await fetch(`${ML_SERVICE_URL}/whatsapp/connect`, { method: "POST" });
+    await fetch(`${ML_SERVICE_URL}/whatsapp/connect`, { method: "POST", headers: cabecerasAdmin() });
     await new Promise((r) => setTimeout(r, 2200));
     return await obtenerEstadoWhatsApp();
   } catch {
@@ -257,7 +163,7 @@ export async function solicitarCodigoVinculacion(
   try {
     const res = await fetch(`${ML_SERVICE_URL}/whatsapp/pair-code`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: cabecerasAdmin(true),
       body: JSON.stringify({ phone }),
     });
     return await res.json();
@@ -268,7 +174,7 @@ export async function solicitarCodigoVinculacion(
 
 export async function desvincularWhatsApp(): Promise<WhatsAppBotStatus> {
   try {
-    await fetch(`${ML_SERVICE_URL}/whatsapp/logout`, { method: "POST" });
+    await fetch(`${ML_SERVICE_URL}/whatsapp/logout`, { method: "POST", headers: cabecerasAdmin() });
     await new Promise((r) => setTimeout(r, 1500));
   } catch {
     // ignore
@@ -332,257 +238,50 @@ export async function clasificarConsultaML(
       if (resMl.ok) {
         const data = (await resMl.json()) as PrediccionMLResponse;
         if (data && data.intencion_predicha) {
-          const prods = data.productos_sugeridos_supabase || [];
-          const montoPot =
-            data.monto_potencial_soles ??
-            (prods.length > 0
-              ? prods.reduce((acc, p) => acc + Number(p.precio_soles || 0), 0)
-              : 185.0);
           const enriquecido: PrediccionMLResponse = {
             ...data,
             timestamp_primer_mensaje: data.timestamp_primer_mensaje || fechaStr,
-            version_modelo: data.version_modelo || "v2.1.0",
-            hash_modelo: data.hash_modelo || "3e43fb2482f6",
-            umbral_aplicado: data.umbral_aplicado || umbralDecision,
-            modo_operacion: data.modo_operacion || "INFERENCIA_ML_NORMAL",
-            monto_potencial_soles: montoPot,
-            explicacion_negocio:
-              data.explicacion_negocio ||
-              `Clasificación ${data.intencion_predicha} (${(data.confianza_modelo * 100).toFixed(1)}%): repuestos vinculados en catálogo por S/ ${montoPot.toFixed(2)} con respuesta inmediata.`,
-            accion_negocio_sugerida:
-              data.accion_negocio_sugerida ||
-              limpiarTextoAccion(
-                data.intencion_predicha,
-                data.requiere_derivacion_humana,
-              ),
-            respuesta_automatica_bot:
-              data.respuesta_automatica_bot ||
-              generarRespuestaBot(
-                data.intencion_predicha,
-                prods,
-                data.requiere_derivacion_humana,
-              ),
           };
-          guardarEnCacheLocal(enriquecido);
           return enriquecido;
         }
       }
     } catch {
-      // Si el servidor remoto está en cold-start, continúa al motor sincronizado
+      // Si el servicio no responde, se usa el respaldo y se deriva a un asesor
     }
   }
 
   const norm = normalizarJergaLocal(limpio);
   const fueraHorario = hora >= 18 || hora < 8;
 
-  if (simularFalloServicio) {
-    let fallbackIntencion: TipoIntencion = "COTIZACION";
-    if (/(yape|plin|pedido|boleta|factura|pague|pagué|despacho|voucher)/.test(norm)) {
-      fallbackIntencion = "ESTADO_PEDIDO";
-    } else if (/(compatible|calza|medida|humo|fuerza|adapta|suena)/.test(norm)) {
-      fallbackIntencion = "CONSULTA_TECNICA";
-    }
-    const prodsFallback: ProductoSugeridoML[] = [
-      {
-        id: 4574,
-        nombre: "Cilindro Completo Torito Bajaj 4T RE 205",
-        categoria: "Motor",
-        precio_soles: 185.0,
-        stock_disponible: 23,
-      },
-    ];
-    const degResult: PrediccionMLResponse = {
-      id_conversacion: crypto.randomUUID ? crypto.randomUUID() : `deg-${Date.now()}`,
-      timestamp_primer_mensaje: fechaStr,
-      texto_cliente: limpio,
-      texto_normalizado: norm,
-      intencion_predicha: fallbackIntencion,
-      confianza_modelo: 0.5,
-      probabilidades: {
-        COTIZACION: 0.35,
-        CONSULTA_TECNICA: 0.3,
-        ESTADO_PEDIDO: 0.3,
-        SPAM: 0.05,
-      },
-      hora_del_dia: hora,
-      es_fuera_horario: fueraHorario,
-      requiere_derivacion_humana: true,
-      version_modelo: "v2.1.0 (Respaldo manual)",
-      hash_modelo: "3e43fb2482f6",
-      umbral_aplicado: umbralDecision,
-      modo_operacion: "DEGRADACION_CONTROLADA_FALLBACK",
-      monto_potencial_soles: 185.0,
-      accion_negocio_sugerida:
-        "Servicio ML temporalmente no disponible: se aplicó regla léxica de respaldo y se derivó al asesor (+51 937 395 986).",
-      explicacion_negocio:
-        "Ante indisponibilidad temporal del servicio de inferencia, se asignó una categoría preventiva por regla léxica y se notificó al asesor de mostrador.",
-      respuesta_automatica_bot:
-        "Hola, recibimos tu consulta en Hurios Rally E.I.R.L. En este momento nuestro asesor de mostrador (+51 937 395 986) confirmará stock y precio exacto a la brevedad.",
-      modelo_utilizado: "Regla Manual de Respaldo (Fallback)",
-      productos_sugeridos_supabase: prodsFallback,
-    };
-    guardarEnCacheLocal(degResult);
-    return degResult;
+  let fallbackIntencion: TipoIntencion = "COTIZACION";
+  if (/(yape|plin|pedido|boleta|factura|pague|pagué|despacho|voucher)/.test(norm)) {
+    fallbackIntencion = "ESTADO_PEDIDO";
+  } else if (/(compatible|calza|medida|humo|fuerza|adapta|suena)/.test(norm)) {
+    fallbackIntencion = "CONSULTA_TECNICA";
   }
-
-  let sCot = 0.15;
-  let sTec = 0.15;
-  let sPed = 0.15;
-  let sSpam = 0.10;
-
-  if (/(precio|cuanto|cuánto|cuesta|stock|tienes|cotiza|cotizacion|soles|s\/|dejas|disponible|comprar|ahorita)/.test(norm)) {
-    sCot += 2.55;
-  }
-  if (/(compatible|hace|medida|diferencia|kilometros|humo|fuerza|viscosidad|calza|adapta|suena|carga|tecnica|técnica|problema|milimetros)/.test(norm)) {
-    sTec += 2.60;
-  }
-  if (/(yape|plin|pedido|ped|boleta|factura|pague|pagué|pagado|despacho|envio|visa|tarjeta|recoger|orden|estado|motorizado|comprobante)/.test(norm)) {
-    sPed += 2.75;
-  }
-  if (/(gana|bit\.ly|prestamo|préstamo|infocorp|sorteado|bono|terreno|tiktok|smoking|pollo|brasa|cadena|zapatillas|chatarra|postpago|lapiceros|lotes|al por mayor)/.test(norm)) {
-    sSpam += 3.25;
-  }
-  if (/(bajaj|torito|tvs|king|pulsar|discover|cilindro|embrague|freno|zapata|estator|carburador|llanta|aceite|amortiguador|bateria|bujia|culata|barra|piston)/.test(norm)) {
-    sCot += 0.70;
-    sTec += 0.60;
-  }
-
-  const eCot = Math.exp(sCot);
-  const eTec = Math.exp(sTec);
-  const ePed = Math.exp(sPed);
-  const eSpam = Math.exp(sSpam);
-  const sum = eCot + eTec + ePed + eSpam;
-
-  const probabilidades: Record<string, number> = {
-    COTIZACION: Number((eCot / sum).toFixed(4)),
-    CONSULTA_TECNICA: Number((eTec / sum).toFixed(4)),
-    ESTADO_PEDIDO: Number((ePed / sum).toFixed(4)),
-    SPAM: Number((eSpam / sum).toFixed(4)),
-  };
-
-  const entries = Object.entries(probabilidades).sort((a, b) => b[1] - a[1]);
-  const intencion_predicha = entries[0][0] as TipoIntencion;
-  const confianza_modelo = entries[0][1];
-  const requiere_derivacion_humana =
-    confianza_modelo < umbralDecision ||
-    (intencion_predicha === "CONSULTA_TECNICA" && confianza_modelo < 0.82);
-
-  const productosDemo: ProductoSugeridoML[] =
-    intencion_predicha === "COTIZACION" ||
-    intencion_predicha === "CONSULTA_TECNICA"
-      ? [
-          {
-            id: 4574,
-            nombre: "Cilindro Completo Torito Bajaj 4T RE 205",
-            categoria: "Motor",
-            precio_soles: 185.0,
-            stock_disponible: 23,
-          },
-          {
-            id: 9,
-            nombre: "Kit de Discos de Embrague Kevlar Bajaj Torito",
-            categoria: "Transmisión",
-            precio_soles: 42.0,
-            stock_disponible: 34,
-          },
-        ]
-      : [];
-
-  const montoPotencial =
-    intencion_predicha === "SPAM"
-      ? 0.0
-      : productosDemo.length > 0
-        ? productosDemo[0].precio_soles
-        : 183.4;
-
-  const explicacionesMap: Record<TipoIntencion, string> = {
-    COTIZACION: `Intención de compra directa (${(confianza_modelo * 100).toFixed(1)}%): repuesto localizado en inventario (valor estimado S/ ${montoPotencial.toFixed(2)}) con precio y opciones de pago Yape o tarjeta.`,
-    ESTADO_PEDIDO: `Seguimiento posventa o confirmación de pago (${(confianza_modelo * 100).toFixed(1)}%): consulta priorizada para verificar voucher o despacho de pedido (S/ ${montoPotencial.toFixed(2)}).`,
-    CONSULTA_TECNICA: `Consulta técnica de compatibilidad (${(confianza_modelo * 100).toFixed(1)}%): asocia el modelo consultado con repuestos compatibles en stock (S/ ${montoPotencial.toFixed(2)}).`,
-    SPAM: `Mensaje promocional sin intención comercial (${(confianza_modelo * 100).toFixed(1)}%): descartado automáticamente para mantener limpia la bandeja de atención.`,
-  };
-
-  const localResult: PrediccionMLResponse = {
-    id_conversacion: crypto.randomUUID ? crypto.randomUUID() : `conv-${Date.now()}`,
+  const degResult: PrediccionMLResponse = {
+    id_conversacion: crypto.randomUUID ? crypto.randomUUID() : `deg-${Date.now()}`,
     timestamp_primer_mensaje: fechaStr,
     texto_cliente: limpio,
     texto_normalizado: norm,
-    intencion_predicha,
-    confianza_modelo,
-    probabilidades,
+    intencion_predicha: fallbackIntencion,
+    confianza_modelo: 0.5,
+    probabilidades: {},
     hora_del_dia: hora,
     es_fuera_horario: fueraHorario,
-    requiere_derivacion_humana,
-    version_modelo: "v2.1.0",
-    hash_modelo: "3e43fb2482f6",
+    requiere_derivacion_humana: true,
+    version_modelo: "Respaldo manual",
     umbral_aplicado: umbralDecision,
-    modo_operacion: requiere_derivacion_humana
-      ? "ESCALAMIENTO_POR_UMBRAL_BAJO"
-      : "INFERENCIA_ML_NORMAL",
-    monto_potencial_soles: montoPotencial,
-    explicacion_negocio: explicacionesMap[intencion_predicha],
-    accion_negocio_sugerida: limpiarTextoAccion(
-      intencion_predicha,
-      requiere_derivacion_humana,
-    ),
-    respuesta_automatica_bot: generarRespuestaBot(
-      intencion_predicha,
-      productosDemo,
-      requiere_derivacion_humana,
-    ),
-    modelo_utilizado: "Regresión Logística Multiclase (C=1.0)",
-    productos_sugeridos_supabase: productosDemo,
+    modo_operacion: "DEGRADACION_CONTROLADA_FALLBACK",
+    monto_potencial_soles: 0,
+    accion_negocio_sugerida:
+      "Servicio ML temporalmente no disponible: se aplicó regla léxica de respaldo y se derivó al asesor (+51 937 395 986).",
+    explicacion_negocio:
+      "Ante indisponibilidad temporal del servicio de inferencia, se asignó una categoría preventiva por regla léxica y se notificó al asesor de mostrador.",
+    respuesta_automatica_bot:
+      "Hola, recibimos tu consulta en Hurios Rally E.I.R.L. En este momento nuestro asesor de mostrador (+51 937 395 986) confirmará stock y precio exacto a la brevedad.",
+    modelo_utilizado: "Regla Manual de Respaldo (Fallback)",
+    productos_sugeridos_supabase: [],
   };
-
-  guardarEnCacheLocal(localResult);
-  return localResult;
-}
-
-export async function obtenerHistorialConsultasML(
-  semillaInicial: PrediccionMLResponse[],
-): Promise<PrediccionMLResponse[]> {
-  const locales = leerCacheLocal();
-  const acumulados: PrediccionMLResponse[] = [];
-  const idsVistos = new Set<string>();
-
-  const agregarUnicos = (lista: PrediccionMLResponse[]) => {
-    for (const item of lista) {
-      if (item && item.id_conversacion && !idsVistos.has(item.id_conversacion)) {
-        idsVistos.add(item.id_conversacion);
-        acumulados.push(item);
-      }
-    }
-  };
-
-  // 1. Mensajes capturados directamente desde WhatsApp Real (+51 937 395 986)
-  try {
-    const resWa = await fetch(`${ML_SERVICE_URL}/whatsapp/messages`);
-    if (resWa.ok) {
-      const listaWa = (await resWa.json()) as PrediccionMLResponse[];
-      if (Array.isArray(listaWa)) {
-        agregarUnicos(listaWa);
-      }
-    }
-  } catch {
-    // ignore
-  }
-
-  // 2. Mensajes persistidos en la Base de Datos del Backend
-  try {
-    const response = await fetch(`${API_BASE_URL}/api/ml/historial`);
-    if (response.ok) {
-      const remotos = (await response.json()) as PrediccionMLResponse[];
-      if (Array.isArray(remotos)) {
-        agregarUnicos(remotos);
-      }
-    }
-  } catch {
-    // ignore
-  }
-
-  // 3. Caché local + semilla base
-  agregarUnicos(locales);
-  agregarUnicos(semillaInicial);
-
-  return acumulados;
+  return degResult;
 }

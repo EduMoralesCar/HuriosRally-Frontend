@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Footer from "../components/layout/Footer";
 import Navbar from "../components/layout/Navbar";
@@ -10,6 +10,7 @@ import ButtonShowPsd from "../components/ui/ButtonShowPwd";
 import { Input } from "../components/ui/Input";
 import { API_BASE_URL } from "../config/api";
 import { recordSaleAndNotify, recordStockOverride } from "../api/realtimeSync";
+import { consumirChatLinks, leerChatLinks } from "../utils/chatLinks";
 
 type PaymentMethod = "card" | "yape";
 
@@ -278,6 +279,8 @@ export function Payment() {
                 totalPrice,
                 shippingCost,
                 finalTotal,
+                // Para contabilizar las ventas que llegan desde los enlaces del chat
+                chatLinks: leerChatLinks(),
             };
 
             const res = await fetch(`${API_BASE}/payments/process`, {
@@ -297,6 +300,7 @@ export function Payment() {
                 const errorData = await res.json().catch(() => ({}));
                 throw new Error(errorData.error || errorData.message || "Error al procesar el pago");
             }
+            consumirChatLinks(items.map((item) => item.id));
 
             const result = await res.json();
 
@@ -403,7 +407,7 @@ export function Payment() {
     return (
         <>
             <Navbar />
-            <main className="min-h-screen bg-[var(--Primary_0)]">
+            <main className="hr-ui hr-workspace min-h-screen bg-[var(--Primary_0)]">
                 <div className="max-w-4xl mx-auto px-4 py-6">
                     {/* Header */}
                     <div className="mb-6">
@@ -421,7 +425,7 @@ export function Payment() {
                         <div className="lg:col-span-2">
                             <form onSubmit={handleSubmitPayment}>
                                 {/* Selección de método de pago */}
-                                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+                                <div className="bg-white hr-panel p-6 mb-6">
                                     <h2 className="text-xl font-semibold text-gray-900 mb-4">
                                         Seleccionar Metodo de Pago
                                     </h2>
@@ -507,7 +511,7 @@ export function Payment() {
 
                                 {/* Formulario de tarjeta */}
                                 {paymentMethod === "card" && (
-                                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                                    <div className="bg-white hr-panel p-6">
                                         <h2 className="text-xl font-semibold text-gray-900 mb-4">
                                             Información de Pago
                                         </h2>
@@ -634,7 +638,7 @@ export function Payment() {
 
                                 {/* Formulario de Yape */}
                                 {paymentMethod === "yape" && (
-                                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                                    <div className="bg-white hr-panel p-6">
                                         <h2 className="text-xl font-semibold text-gray-900 mb-4">
                                             Información de Pago
                                         </h2>
@@ -704,7 +708,7 @@ export function Payment() {
 
                         {/* Resumen */}
                         <div className="lg:col-span-1">
-                            <div className="sticky top-6 bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                            <div className="sticky top-6 bg-white hr-panel p-6">
                                 <h2 className="text-xl font-semibold text-gray-900 mb-4">Resumen</h2>
                                 <div className="space-y-3">
                                     <div className="flex justify-between text-sm">

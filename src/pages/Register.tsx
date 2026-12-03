@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { ButtonState } from "../components/ui/ButtonState";
 import { Input } from "../components/ui/Input";
 import { useNavigate } from "react-router-dom";
@@ -108,7 +108,7 @@ export function Register() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-[var(--Primary_0)] via-[var(--Primary_1)] to-[var(--Primary_2)] flex flex-col justify-center items-center relative overflow-hidden py-8">
+    <main className="hr-ui hr-auth hr-auth-standalone min-h-screen bg-gradient-to-br from-[var(--Primary_0)] via-[var(--Primary_1)] to-[var(--Primary_2)] flex flex-col justify-center items-center relative overflow-hidden py-8">
       {/* Elementos decorativos de fondo */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-[var(--Primary_3)] rounded-full opacity-20 blur-3xl"></div>
@@ -117,14 +117,14 @@ export function Register() {
       </div>
 
       {/* Contenedor principal del formulario */}
-      <div className="relative z-10 w-full max-w-lg mx-8 sm:mx-6 md:mx-4">
-        <div className="bg-white/90 backdrop-blur-sm shadow-2xl border border-white/20 rounded-2xl p-6 sm:p-8 md:p-10">
+      <div className="hr-auth-inner relative z-10 w-full max-w-lg mx-8 sm:mx-6 md:mx-4">
+        <div className="hr-auth-card p-6 sm:p-8 md:p-10">
           {/* Header con logo */}
           <div className="text-center mb-6">
             <div className="mb-4">
               <img 
                 src="/assets/imgs/logo.webp" 
-                className="h-16 w-auto mx-auto drop-shadow-lg" 
+                className="h-16 w-auto mx-auto " 
                 alt="Hurios Rally Logo" 
                 title="Logo Hurios Rally"
               />

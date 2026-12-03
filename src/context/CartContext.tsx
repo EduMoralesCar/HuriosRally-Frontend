@@ -15,6 +15,7 @@ interface CartState {
 
 type CartAction =
   | { type: 'ADD_TO_CART'; payload: Product }
+  | { type: 'ADD_ITEMS'; payload: CartItem[] }
   | { type: 'REMOVE_FROM_CART'; payload: number }
   | { type: 'UPDATE_QUANTITY'; payload: { id: number; quantity: number } }
   | { type: 'TOGGLE_CART' }
@@ -22,6 +23,7 @@ type CartAction =
 
 interface CartContextType extends CartState {
   addToCart: (product: Product) => void;
+  addItems: (items: CartItem[]) => void;
   removeFromCart: (productId: number) => void;
   updateQuantity: (productId: number, quantity: number) => void;
   toggleCart: () => void;
@@ -67,6 +69,26 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
         items: newItems,
         totalItems,
         totalPrice,
+      };
+    }
+
+    // Suma varios productos a lo que ya hay, sin superar el stock
+    case 'ADD_ITEMS': {
+      const newItems = [...state.items];
+      for (const nuevo of action.payload) {
+        const i = newItems.findIndex(item => item.id === nuevo.id);
+        const total = (i >= 0 ? newItems[i].quantity : 0) + nuevo.quantity;
+        const quantity = nuevo.stock !== undefined ? Math.min(total, nuevo.stock) : total;
+        if (quantity <= 0) continue;
+        if (i >= 0) newItems[i] = { ...nuevo, quantity };
+        else newItems.push({ ...nuevo, quantity });
+      }
+
+      return {
+        ...state,
+        items: newItems,
+        totalItems: newItems.reduce((sum, item) => sum + item.quantity, 0),
+        totalPrice: newItems.reduce((sum, item) => sum + (item.price * item.quantity), 0),
       };
     }
 
@@ -167,6 +189,10 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     dispatch({ type: 'ADD_TO_CART', payload: product });
   };
 
+  const addItems = (items: CartItem[]) => {
+    dispatch({ type: 'ADD_ITEMS', payload: items });
+  };
+
   const removeFromCart = (productId: number) => {
     dispatch({ type: 'REMOVE_FROM_CART', payload: productId });
   };
@@ -186,6 +212,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const value: CartContextType = {
     ...state,
     addToCart,
+    addItems,
     removeFromCart,
     updateQuantity,
     toggleCart,

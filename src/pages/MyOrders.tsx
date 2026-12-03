@@ -127,7 +127,7 @@ export function MyOrders() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[var(--Primary_0)] py-8">
+      <main className="hr-ui hr-workspace min-h-screen bg-[var(--Primary_0)] py-8">
         <div className="max-w-5xl mx-auto px-4">
           <div className="flex items-center justify-between mb-6">
             <div>
@@ -151,12 +151,12 @@ export function MyOrders() {
           )}
 
           {loading ? (
-            <div className="bg-white rounded-lg shadow-md p-8 text-center">
+            <div className="bg-white hr-panel p-8 text-center">
               <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--Primary_5)]"></div>
               <p className="mt-4 text-gray-600">Cargando pedidos...</p>
             </div>
           ) : sortedOrders.length === 0 ? (
-            <div className="bg-white rounded-lg shadow-md p-8 text-center">
+            <div className="bg-white hr-panel p-8 text-center">
               <h2 className="text-xl font-semibold text-gray-900 mb-2">Aún no tienes pedidos</h2>
               <p className="text-gray-600 mb-4">Cuando realices una compra, la verás aquí.</p>
               <button
@@ -171,7 +171,7 @@ export function MyOrders() {
               {sortedOrders.map((order) => (
                 <article
                   key={order.id}
-                  className="bg-white rounded-lg shadow-md p-5 border border-gray-100"
+                  className="bg-white hr-panel p-5 border border-gray-100"
                 >
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>

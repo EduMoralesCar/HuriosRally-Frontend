@@ -157,8 +157,8 @@ export default function BoletasFacturas() {
   return (
     <>
       <Navbar />
-      <main className="px-4 py-5 sm:px-6 max-w-5xl mx-auto">
-        <section className="bg-white/90 border border-white/20 rounded-xl p-4 shadow-sm">
+      <main className="hr-ui hr-workspace hr-admin px-4 py-5 sm:px-6 max-w-7xl mx-auto w-full">
+        <section className="bg-white hr-panel p-5 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
             <div className="flex items-center gap-4">
               <button

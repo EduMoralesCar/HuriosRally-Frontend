@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { resetPassword } from "../api/auth";
 import Navbar from "../components/layout/Navbar";
@@ -75,7 +75,7 @@ export const NewPassword: React.FC = () => {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-gradient-to-br from-[var(--Primary_0)] to-[var(--Primary_2)] flex flex-col justify-center items-center relative overflow-hidden">
+      <main className="hr-ui hr-auth min-h-screen bg-gradient-to-br from-[var(--Primary_0)] to-[var(--Primary_2)] flex flex-col justify-center items-center relative overflow-hidden">
         {/* Elemento decorativo */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-[var(--Primary_3)] rounded-full opacity-15 blur-3xl animate-pulse"></div>
@@ -83,8 +83,8 @@ export const NewPassword: React.FC = () => {
         </div>
 
         {/* Contenedor principal */}
-        <div className="relative z-10 w-full max-w-md mx-8 sm:mx-6 md:mx-4">
-          <div className="bg-white/85 backdrop-blur-sm shadow-xl border border-white/30 rounded-2xl p-8">
+        <div className="hr-auth-inner relative z-10 w-full max-w-md mx-8 sm:mx-6 md:mx-4">
+          <div className="hr-auth-card p-8">
             
             {!success ? (
               <>

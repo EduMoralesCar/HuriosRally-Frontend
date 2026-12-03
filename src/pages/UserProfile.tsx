@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
@@ -93,7 +93,7 @@ export function UserProfile() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen bg-[var(--Primary_0)] flex items-center justify-center">
+        <main className="hr-ui hr-workspace min-h-screen bg-[var(--Primary_0)] flex items-center justify-center">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--Primary_5)]"></div>
             <p className="mt-4 text-gray-600">Cargando perfil...</p>
@@ -107,10 +107,10 @@ export function UserProfile() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[var(--Primary_0)] py-8">
+      <main className="hr-ui hr-workspace min-h-screen bg-[var(--Primary_0)] py-8">
         <div className="max-w-4xl mx-auto px-4">
           {/* Header */}
-          <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+          <div className="bg-white hr-panel p-6 mb-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 {/* Avatar con subida de imagen */}
@@ -185,7 +185,7 @@ export function UserProfile() {
           )}
 
           {/* Formulario */}
-          <div className="bg-white rounded-lg shadow-md p-6">
+          <div className="bg-white hr-panel p-6">
             <h2 className="text-xl font-semibold text-gray-900 mb-6">Información personal</h2>
             <form onSubmit={handleSave} className="space-y-6">
               {/* Email (solo lectura) */}

@@ -3,7 +3,7 @@ import { ButtonState } from "../components/ui/ButtonState";
 import { useEffect, useState } from "react";
 import { loginUser } from "../api/auth";
 import { clearToken, consumeAuthMessage, saveRole, saveToken } from "../utils/token";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import ButtonShowPsd from "../components/ui/ButtonShowPwd";
 
@@ -14,6 +14,7 @@ export function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const origen = (useLocation().state as { from?: string } | null)?.from;
   const [verContra,setVerContra]=useState(false)
 
   useEffect(() => {
@@ -36,7 +37,8 @@ export function Login() {
       if (res.role === "ADMINISTRADOR") {
         navigate("/admin-profile");
       } else {
-        navigate("/");
+        // Vuelve a la compra si venía del carrito o del checkout
+        navigate(origen || "/");
       }
     } catch (err: unknown) {
       if (err instanceof Error) {
@@ -56,7 +58,7 @@ export function Login() {
   return (
     <>
     <Navbar/>
-    <main className="min-h-screen bg-gradient-to-br from-[var(--Primary_0)] via-[var(--Primary_1)] to-[var(--Primary_2)] flex flex-col justify-center items-center relative overflow-hidden">
+    <main className="hr-ui hr-auth hr-auth-login min-h-screen bg-gradient-to-br from-[var(--Primary_0)] via-[var(--Primary_1)] to-[var(--Primary_2)] flex flex-col justify-center items-center relative overflow-hidden">
       {/* Elementos decorativos de fondo */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -left-40 w-80 h-80 bg-[var(--Primary_3)] rounded-full opacity-20 blur-3xl"></div>
@@ -65,19 +67,19 @@ export function Login() {
       </div>
 
       {/* Contenedor principal del formulario */}
-      <div className="relative z-10 w-full max-w-md mx-8 sm:mx-6 md:mx-4">
-        <div className="bg-white/90 backdrop-blur-sm shadow-2xl border border-white/20 rounded-2xl p-6 sm:p-8 md:p-10">
+      <div className="hr-auth-inner relative z-10 w-full max-w-md mx-8 sm:mx-6 md:mx-4">
+        <div className="hr-auth-card p-6 sm:p-8 md:p-10">
           {/* Header con logo */}
           <div className="text-center mb-8">
             <div className="mb-6">
               <img 
                 src="/assets/imgs/logo.webp" 
-                className="h-20 w-auto mx-auto drop-shadow-lg" 
+                className="h-20 w-auto mx-auto " 
                 alt="Hurios Rally Logo" 
               />
             </div>
             <h1 className="text-2xl font-bold text-[var(--Primary_7)] mb-2">
-              Bienvenido de vuelta
+              Bienvenido de <span className="hr-highlight">vuelta</span>
             </h1>
             <p className="text-[var(--Primary_5)] text-sm">
               Inicia sesión en tu cuenta
@@ -133,12 +135,12 @@ export function Login() {
       />
 
   {/* Crear cuenta - color más notorio */}
-  <a 
-    href="/register" 
-    className="block w-full text-center bg-orange-500 text-white py-3 rounded-lg cursor-pointer hover:bg-orange-600 transition-all duration-300 font-semibold shadow-md"
+  <Link 
+    to="/register" 
+    className="hr-secondary w-full"
   >
     Crear cuenta nueva
-  </a>
+  </Link>
 </div>
 
                 {/* Enlace de recuperación */}
@@ -156,7 +158,7 @@ export function Login() {
         </div>
 
         {/* Footer decorativo */}
-        <div className="text-center mt-8">
+        <div className="text-center mt-5">
           <p className="text-[var(--Primary_5)] text-sm">
             Repuestos y accesorios de calidad
           </p>

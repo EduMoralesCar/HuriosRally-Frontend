@@ -5,7 +5,6 @@ import Footer from "../components/layout/Footer";
 import {
   MODELOS_COMPARADOS,
   clasificarConsultaML,
-  obtenerHistorialConsultasML,
   obtenerEstadoWhatsApp,
   generarQRWhatsApp,
   solicitarCodigoVinculacion,
@@ -14,152 +13,62 @@ import {
   type TipoIntencion,
   type WhatsAppBotStatus,
 } from "../api/ml";
+import {
+  ErrorAcceso,
+  cambiarChatBot,
+  guardarHorarioBot,
+  obtenerPanelBot,
+  obtenerVentasBot,
+  type ChatBot,
+  type HorarioBot as Horario,
+  type PanelBot,
+  type VentaChat,
+} from "../api/bot";
+import BandejaChats, { CHAT_DEMO } from "../components/ml/BandejaChats";
+import HorarioBot from "../components/ml/HorarioBot";
+import VentasBot from "../components/ml/VentasBot";
+import { COLOR_INTENCION } from "../components/ml/intenciones";
+import HoverCard from "../components/ui/HoverCard";
 
-const COLOR_INTENCION: Record<
-  TipoIntencion,
-  { bg: string; text: string; border: string; label: string; dot: string; bar: string }
-> = {
-  COTIZACION: {
-    bg: "#eff6ff",
-    text: "#1e40af",
-    border: "#bfdbfe",
-    label: "Cotización",
-    dot: "#245682",
-    bar: "#245682",
-  },
-  CONSULTA_TECNICA: {
-    bg: "#ecfdf5",
-    text: "#065f46",
-    border: "#a7f3d0",
-    label: "Consulta técnica",
-    dot: "#10b981",
-    bar: "#10b981",
-  },
-  ESTADO_PEDIDO: {
-    bg: "#fffbeb",
-    text: "#92400e",
-    border: "#fde68a",
-    label: "Estado de pedido",
-    dot: "#f59e0b",
-    bar: "#f59e0b",
-  },
-  SPAM: {
-    bg: "#fef2f2",
-    text: "#991b1b",
-    border: "#fecaca",
-    label: "No deseado",
-    dot: "#ef4444",
-    bar: "#ef4444",
-  },
-};
-
-const HISTORIAL_BASE: PrediccionMLResponse[] = [
-  {
-    id_conversacion: "base-cot-01",
-    timestamp_primer_mensaje: "Hoy, 20:15",
-    texto_cliente:
-      "Buenas noches amigo, ¿tienes cilindro completo para Torito Bajaj 4T y a cuánto sale?",
-    texto_normalizado:
-      "buenas noches amigo tienes cilindro completo para bajaj torito re 4t y a cuanto sale",
-    intencion_predicha: "COTIZACION",
-    confianza_modelo: 0.964,
-    probabilidades: {
-      COTIZACION: 0.964,
-      CONSULTA_TECNICA: 0.022,
-      ESTADO_PEDIDO: 0.009,
-      SPAM: 0.005,
-    },
-    hora_del_dia: 20,
-    es_fuera_horario: true,
-    requiere_derivacion_humana: false,
-    accion_negocio_sugerida:
-      "Enviar cotización automática con precio actualizado, stock disponible en almacén y opciones de pago (Yape, Plin o tarjeta).",
-    respuesta_automatica_bot:
-      "¡Hola! Gracias por escribir a Hurios Rally. Tenemos disponibilidad inmediata para tu consulta:\n• Cilindro Completo Torito Bajaj 4T — S/ 185.00 (23 en stock)\nPuedes pagar por Yape/Plin al 937 395 986 o con tarjeta.",
-    remitente_whatsapp: "+51 953 157 200",
-    canal: "WHATSAPP_REAL",
-    modelo_utilizado: "SVM Lineal",
-    productos_sugeridos_supabase: [
-      {
-        id: 4574,
-        nombre: "Cilindro Completo Torito Bajaj 4T",
-        categoria: "Motor",
-        precio_soles: 185.0,
-        stock_disponible: 23,
+/** Convierte una prueba hecha en la demo en mensajes etiquetados, como los de un chat real. */
+function mensajesDeDemo(r: PrediccionMLResponse): ChatBot["mensajes"] {
+  const fecha = Date.now();
+  return [
+    {
+      id: `${r.id_conversacion}-c`,
+      emisor: "CLIENTE",
+      texto: r.texto_cliente,
+      fecha,
+      analisis: {
+        via: r.modo_operacion === "FILTRO_PREVIO" ? "FILTRO" : "MODELO",
+        intencion: r.intencion_predicha,
+        confianza: r.confianza_modelo,
+        probabilidades: r.probabilidades,
+        texto_modelo: r.texto_normalizado,
+        modelo: r.modelo_utilizado,
+        version: r.version_modelo,
+        modo: r.modo_operacion,
+        umbral: r.umbral_aplicado,
+        requiere_humano: r.requiere_derivacion_humana,
+        fuera_horario: r.es_fuera_horario,
+        productos: (r.productos_sugeridos_supabase || []).map((p) => `${p.nombre} — S/ ${Number(p.precio_soles).toFixed(2)}`),
       },
-    ],
-  },
-  {
-    id_conversacion: "base-ped-02",
-    timestamp_primer_mensaje: "Hoy, 19:40",
-    texto_cliente:
-      "Hola, ya realicé el pago por Yape del pedido de mis zapatas de freno, ¿a qué hora sale el envío?",
-    texto_normalizado:
-      "hola ya realice el pago por yape del pedido de mis zapata freno a que hora sale el envio",
-    intencion_predicha: "ESTADO_PEDIDO",
-    confianza_modelo: 0.951,
-    probabilidades: {
-      ESTADO_PEDIDO: 0.951,
-      COTIZACION: 0.028,
-      CONSULTA_TECNICA: 0.015,
-      SPAM: 0.006,
     },
-    hora_del_dia: 19,
-    es_fuera_horario: true,
-    requiere_derivacion_humana: false,
-    accion_negocio_sugerida:
-      "Consultar el estado actual de la compra y notificar al cliente el seguimiento de entrega o disponibilidad de recojo.",
-    respuesta_automatica_bot:
-      "¡Hola! Hemos recibido tu consulta sobre el estado de tu compra o pago. Tu solicitud ya está priorizada en el área de despacho.",
-    remitente_whatsapp: "Cliente WhatsApp",
-    canal: "WHATSAPP_REAL",
-    modelo_utilizado: "SVM Lineal",
-    productos_sugeridos_supabase: [],
-  },
-  {
-    id_conversacion: "base-tec-03",
-    timestamp_primer_mensaje: "Hoy, 16:10",
-    texto_cliente:
-      "Consulta técnica: ¿el disco de embrague de Torito 4T le calza exacto al modelo FL cromado o cambia la medida?",
-    texto_normalizado:
-      "consulta tecnica el disco de embrague de bajaj torito re 4t le calza exacto al modelo fl cromado o cambia la medida",
-    intencion_predicha: "CONSULTA_TECNICA",
-    confianza_modelo: 0.938,
-    probabilidades: {
-      CONSULTA_TECNICA: 0.938,
-      COTIZACION: 0.044,
-      ESTADO_PEDIDO: 0.012,
-      SPAM: 0.006,
-    },
-    hora_del_dia: 16,
-    es_fuera_horario: false,
-    requiere_derivacion_humana: false,
-    accion_negocio_sugerida:
-      "Brindar ficha de compatibilidad técnica del repuesto y, si requiere validación mecánica específica, asignar a un asesor.",
-    respuesta_automatica_bot:
-      "¡Hola! Sobre tu consulta técnica: contamos con Kit de Discos de Embrague Kevlar Bajaj Torito (S/ 42.00, 34 und. en stock). El repuesto cuenta con garantía de compatibilidad estándar.",
-    remitente_whatsapp: "Cliente WhatsApp",
-    canal: "WHATSAPP_REAL",
-    modelo_utilizado: "SVM Lineal",
-    productos_sugeridos_supabase: [
-      {
-        id: 9,
-        nombre: "Kit de Discos de Embrague Kevlar Bajaj Torito",
-        categoria: "Transmisión",
-        precio_soles: 42.0,
-        stock_disponible: 34,
-      },
-    ],
-  },
-];
+    ...(r.respuesta_automatica_bot
+      ? [{ id: `${r.id_conversacion}-b`, emisor: "BOT" as const, texto: r.respuesta_automatica_bot, fecha, analisis: null }]
+      : []),
+  ];
+}
 
 export const ClasificadorML: React.FC = () => {
   const navigate = useNavigate();
-  const [historial, setHistorial] =
-    useState<PrediccionMLResponse[]>(HISTORIAL_BASE);
-  const [seleccionado, setSeleccionado] = useState<PrediccionMLResponse>(
-    HISTORIAL_BASE[0],
-  );
+  const [panel, setPanel] = useState<PanelBot | null>(null);
+  const [ventas, setVentas] = useState<VentaChat[]>([]);
+  const [avisoPanel, setAvisoPanel] = useState<string | null>(null);
+  const [sinAcceso, setSinAcceso] = useState(false);
+  const [ocupadoChat, setOcupadoChat] = useState(false);
+  const [demo, setDemo] = useState<ChatBot["mensajes"]>([]);
+  const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null);
   const [filtroCategoria, setFiltroCategoria] = useState<
     "TODAS" | TipoIntencion
   >("TODAS");
@@ -214,15 +123,13 @@ export const ClasificadorML: React.FC = () => {
         umbralDemo,
         deg,
       );
-      setHistorial((prev) => [
-        resultado,
-        ...prev.filter((x) => x.id_conversacion !== resultado.id_conversacion),
-      ]);
-      setSeleccionado(resultado);
+      setDemo((prev) => [...prev, ...mensajesDeDemo(resultado)]);
+      setSeleccionadoId(CHAT_DEMO);
+      setFiltroCategoria("TODAS");
       setAvisoExitoDemo(
         deg
-          ? `Protocolo de Degradación Controlada verificado y registrado (${resultado.version_modelo || "v2.0.0-PROY"}).`
-          : `Predicción ejecutada y persistida con éxito: ${resultado.intencion_predicha} (${(resultado.confianza_modelo * 100).toFixed(1)}%) · Versión ${resultado.version_modelo || "v2.0.0-PROY-20261124"}.`,
+          ? `Protocolo de Degradación Controlada verificado y registrado (${resultado.version_modelo || "v2.2.0"}).`
+          : `Predicción ejecutada y persistida con éxito: ${resultado.intencion_predicha} (${(resultado.confianza_modelo * 100).toFixed(1)}%) · Versión ${resultado.version_modelo || "v2.2.0"}.`,
       );
     } catch (err: unknown) {
       const msg =
@@ -235,42 +142,36 @@ export const ClasificadorML: React.FC = () => {
     }
   };
 
+  const mostrarError = (err: unknown) => {
+    setSinAcceso(err instanceof ErrorAcceso);
+    setAvisoPanel(err instanceof Error ? err.message : "No se pudo cargar el panel.");
+  };
+
   const recargarBandeja = async (silencioso = false) => {
     if (!silencioso) setCargandoHistorial(true);
-    const lista = await obtenerHistorialConsultasML(HISTORIAL_BASE);
-    // Filtrar mensajes de prueba cortos antiguos como 'yape' clasificados erróneamente antes del parche
-    const listaCorregida = lista.map((item) => {
-      if (
-        item.texto_cliente?.trim().toLowerCase() === "yape" &&
-        item.intencion_predicha === "SPAM"
-      ) {
-        return {
-          ...item,
-          intencion_predicha: "ESTADO_PEDIDO" as TipoIntencion,
-          confianza_modelo: 0.948,
-          probabilidades: {
-            ESTADO_PEDIDO: 0.948,
-            COTIZACION: 0.032,
-            CONSULTA_TECNICA: 0.012,
-            SPAM: 0.008,
-          },
-          accion_negocio_sugerida:
-            "Cliente consultó por pago Yape/Plin; se enviaron datos de cuenta y solicitud de captura.",
-        };
-      }
-      return item;
-    });
-
-    setHistorial(listaCorregida);
-    if (listaCorregida.length > 0) {
-      setSeleccionado((prev) => {
-        const existe = listaCorregida.find(
-          (i) => i.id_conversacion === prev?.id_conversacion,
-        );
-        return existe || listaCorregida[0];
-      });
+    try {
+      setPanel(await obtenerPanelBot());
+      setAvisoPanel(null);
+      setSinAcceso(false);
+      setVentas(await obtenerVentasBot());
+    } catch (err) {
+      mostrarError(err);
     }
     if (!silencioso) setCargandoHistorial(false);
+  };
+
+  const cambiarChat = async (id: string, cambio: Parameters<typeof cambiarChatBot>[1]) => {
+    setOcupadoChat(true);
+    try {
+      setPanel(await cambiarChatBot(id, cambio));
+    } catch (err) {
+      mostrarError(err);
+    }
+    setOcupadoChat(false);
+  };
+
+  const guardarHorario = async (horario: Horario) => {
+    setPanel(await guardarHorarioBot(horario));
   };
 
   const verificarWhatsApp = async () => {
@@ -326,6 +227,19 @@ export const ClasificadorML: React.FC = () => {
     setCargandoQR(false);
   };
 
+  const chats: ChatBot[] = [
+    ...(demo.length
+      ? [{
+          id: CHAT_DEMO, nombre: "Demo en vivo", telefono: null, pausado: false, origenPausa: null,
+          reactivacion: "AUTO" as const, pausadoHasta: null, actualizado: demo[demo.length - 1].fecha, mensajes: demo,
+        }]
+      : []),
+    ...(panel?.chats || []),
+  ];
+  // Cada mensaje de cliente que pasó por el filtro previo o por el modelo
+  const historial = chats.flatMap((chat) =>
+    chat.mensajes.flatMap((m) => (m.analisis?.intencion ? [{ ...m.analisis, intencion_predicha: m.analisis.intencion }] : [])),
+  );
   const totalGeneral = Math.max(historial.length, 1);
   const totalCotizaciones = historial.filter(
     (h) => h.intencion_predicha === "COTIZACION",
@@ -340,15 +254,15 @@ export const ClasificadorML: React.FC = () => {
     (h) => h.intencion_predicha === "SPAM",
   ).length;
 
-  const totalNocturnas = historial.filter((h) => h.es_fuera_horario).length;
+  const totalNocturnas = historial.filter((h) => h.fuera_horario).length;
   const pctNocturnas = Math.round((totalNocturnas / totalGeneral) * 100);
   const totalAutomaticas = historial.filter(
-    (h) => !h.requiere_derivacion_humana,
+    (h) => !h.requiere_humano,
   ).length;
   const pctAutomaticas = Math.round((totalAutomaticas / totalGeneral) * 100);
+  const delModelo = historial.filter((h) => h.via === "MODELO");
   const confianzaPromedio = (
-    (historial.reduce((acc, h) => acc + (h.confianza_modelo || 0.94), 0) /
-      totalGeneral) *
+    (delModelo.reduce((acc, h) => acc + (h.confianza || 0), 0) / Math.max(delModelo.length, 1)) *
     100
   ).toFixed(1);
 
@@ -389,17 +303,26 @@ export const ClasificadorML: React.FC = () => {
     },
   ];
 
+  // Etiquetas internas del filtro previo, mostradas junto a las 4 intenciones del modelo
+  for (const [key, label, color] of [
+    ["SALUDO", "Saludos (filtro previo)", "#0ea5e9"],
+    ["ASESOR", "Piden asesor (filtro previo)", "#8b5cf6"],
+  ] as const) {
+    const count = historial.filter((h) => h.intencion_predicha === key).length;
+    datosBarrasCategorias.push({
+      key,
+      label,
+      count,
+      pct: Math.round((count / totalGeneral) * 100),
+      color,
+    });
+  }
+
   const maxCountCat = Math.max(
     ...datosBarrasCategorias.map((d) => d.count),
     1,
   );
 
-  const historialFiltrado =
-    filtroCategoria === "TODAS"
-      ? historial
-      : historial.filter((h) => h.intencion_predicha === filtroCategoria);
-
-  const badgeActual = COLOR_INTENCION[seleccionado.intencion_predicha];
   const estaConectadoWA = waStatus.status === "CONNECTED";
 
   return (
@@ -437,7 +360,7 @@ export const ClasificadorML: React.FC = () => {
                       }`}
                     />
                     {estaConectadoWA
-                      ? "Bot Activo (+51 937 395 986)"
+                      ? `Bot Activo (+${waStatus.connected_phone || "sin número"})`
                       : "Bot Listo para Vincular"}
                   </span>
                 </div>
@@ -487,7 +410,7 @@ export const ClasificadorML: React.FC = () => {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pb-3 border-b border-gray-200 mb-4">
               <div>
                 <h2 className="text-base font-bold text-gray-900">
-                  Demo Funcional End-to-End en Vivo (Modelo Servido v2.0.0-PROY-20261124 · Hash 135c43a3eb29)
+                  Demo Funcional End-to-End en Vivo (Modelo Servido v2.2.0 · Hash ed958b18d0df)
                 </h2>
                 <p className="text-xs text-gray-600">
                   Prueba en vivo los 2 escenarios obligatorios de sustentación: (a) Registro nuevo con predicción y valor de venta en Soles, y (b) Manejo de entrada inválida o Degradación Controlada.
@@ -606,14 +529,13 @@ export const ClasificadorML: React.FC = () => {
                   Conexión del Robot de WhatsApp (+51 937 395 986)
                 </h2>
                 <p className="text-xs text-gray-600 mt-0.5">
-                  El asistente interactivo responde automáticamente con menús de
-                  categorías, precios, pagos por Yape/Tarjeta, estado de pedidos
-                  por DNI y derivación con asesor.
+                  El asistente responde preguntas, muestra precios y stock, arma
+                  el carrito con un enlace para pagar en la web y deriva a un asesor.
                 </p>
               </div>
               <button
                 onClick={() => setMostrarModalWA(false)}
-                className="text-xs font-semibold text-gray-500 hover:text-gray-800 px-3 py-1 rounded border border-gray-300 cursor-pointer"
+                className="shrink-0 whitespace-nowrap text-xs font-semibold text-gray-500 hover:text-gray-800 px-3 py-1 rounded border border-gray-300 cursor-pointer"
               >
                 Cerrar ✕
               </button>
@@ -627,8 +549,8 @@ export const ClasificadorML: React.FC = () => {
                     {waStatus.connected_phone || "51937395986"})
                   </p>
                   <p className="text-xs text-green-800 mt-1">
-                    Los clientes pueden navegar con opciones numéricas (1, 2, 3,
-                    4) o escribir libremente al +51 937 395 986.
+                    Los clientes escriben el repuesto que buscan, eligen cantidad
+                    y reciben un enlace a su carrito en la web.
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -725,16 +647,33 @@ export const ClasificadorML: React.FC = () => {
                 </div>
               </div>
             )}
+
+            {panel ? (
+              <HorarioBot config={panel.config} abierto={panel.abierto} onGuardar={guardarHorario} />
+            ) : (
+              <p className="mt-4 text-xs text-gray-500">{avisoPanel || "Cargando el horario del bot..."}</p>
+            )}
           </div>
         )}
+
+        {sinAcceso && (
+          <div className="bg-amber-50 border border-amber-300 rounded-lg p-4 mb-6 flex items-center justify-between gap-3 flex-wrap">
+            <p className="text-sm text-amber-900 font-medium">{avisoPanel}</p>
+            <button type="button" onClick={() => navigate("/login", { state: { from: "/clasificador-ml" } })} className="px-4 py-2 rounded-md text-xs font-bold text-white bg-[#245682] cursor-pointer">
+              Iniciar sesión
+            </button>
+          </div>
+        )}
+
+        <VentasBot enlaces={panel?.enlaces || []} ventas={ventas} />
 
         {/* Tarjetas KPI Clásicas con Filtro Interactivo */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {datosBarrasCategorias.map((cat) => {
             const activo = filtroCategoria === cat.key;
             return (
+              <HoverCard key={cat.key}>
               <button
-                key={cat.key}
                 type="button"
                 onClick={() =>
                   setFiltroCategoria(activo ? "TODAS" : cat.key)
@@ -765,6 +704,7 @@ export const ClasificadorML: React.FC = () => {
                   {activo ? "Filtro activo (clic para quitar)" : "Clic para filtrar"}
                 </p>
               </button>
+              </HoverCard>
             );
           })}
         </div>
@@ -773,7 +713,8 @@ export const ClasificadorML: React.FC = () => {
         {mostrarGraficasBI && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
             {/* Gráfico 1: Barras de Distribución por Intención (Interactivo) */}
-            <div className="lg:col-span-5 bg-white rounded-lg shadow-md p-5 flex flex-col justify-between">
+            <HoverCard className="lg:col-span-5" ancho={520} escala={1.4}>
+            <div className="bg-white rounded-lg shadow-md p-5 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
                   <div>
@@ -846,9 +787,11 @@ export const ClasificadorML: React.FC = () => {
                 </span>
               </div>
             </div>
+            </HoverCard>
 
             {/* Gráfico 2: Indicadores Operativos 24/7 (Gráfico de Anillo + Barras) */}
-            <div className="lg:col-span-3 bg-white rounded-lg shadow-md p-5 flex flex-col justify-between">
+            <HoverCard className="lg:col-span-3" ancho={520} escala={1.4}>
+            <div className="bg-white rounded-lg shadow-md p-5 flex flex-col justify-between">
               <div className="border-b border-gray-100 pb-3 mb-3">
                 <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
                   Impacto Operativo 24/7
@@ -891,7 +834,7 @@ export const ClasificadorML: React.FC = () => {
                       Resolución por Robot
                     </span>
                     <span className="text-gray-500">
-                      {totalAutomaticas} de {historial.length} sin espera humana
+                      {totalAutomaticas} de {historial.length} mensajes sin pedir asesor
                     </span>
                   </div>
                   <div className="pt-1">
@@ -919,9 +862,11 @@ export const ClasificadorML: React.FC = () => {
                 </div>
               </div>
             </div>
+            </HoverCard>
 
             {/* Gráfico 3: Comparativa de Rendimiento de Algoritmos ML (Barras Horizontales BI) */}
-            <div className="lg:col-span-4 bg-white rounded-lg shadow-md p-5 flex flex-col justify-between">
+            <HoverCard className="lg:col-span-4" ancho={520} escala={1.4}>
+            <div className="bg-white rounded-lg shadow-md p-5 flex flex-col justify-between">
               <div className="border-b border-gray-100 pb-3 mb-3 flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
@@ -932,7 +877,7 @@ export const ClasificadorML: React.FC = () => {
                   </p>
                 </div>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-green-100 text-green-800">
-                  Ganador: SVM
+                  Ganador: Reg. Logística
                 </span>
               </div>
 
@@ -972,279 +917,29 @@ export const ClasificadorML: React.FC = () => {
               </div>
 
               <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                <span>Validación Cruzada 5-Fold (SVM):</span>
-                <span className="font-bold text-green-700">94.22%</span>
+                <span>F1 en validación cruzada por familias (v2.2.0):</span>
+                <span className="font-bold text-green-700">79.54%</span>
               </div>
             </div>
+            </HoverCard>
+
           </div>
         )}
 
-        {/* Panel principal: Lista de conversaciones de WhatsApp (Izquierda) + Detalle (Derecha) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Columna izquierda: Bandeja de Consultas Recibidas */}
-          <div className="lg:col-span-5 bg-white rounded-lg shadow-md flex flex-col overflow-hidden">
-            <div className="p-4 bg-[var(--Primary_5)] text-white flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-bold">
-                  Conversaciones de Clientes ({historialFiltrado.length})
-                </h2>
-                <p className="text-xs text-blue-100">
-                  WhatsApp Oficial (+51 937 395 986)
-                </p>
-              </div>
-              {filtroCategoria !== "TODAS" && (
-                <button
-                  type="button"
-                  onClick={() => setFiltroCategoria("TODAS")}
-                  className="text-xs bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded font-medium cursor-pointer"
-                >
-                  Ver todas
-                </button>
-              )}
-            </div>
-
-            <div className="divide-y divide-gray-100 max-h-[540px] overflow-y-auto">
-              {historialFiltrado.map((item) => {
-                const info = COLOR_INTENCION[item.intencion_predicha];
-                const activo =
-                  seleccionado.id_conversacion === item.id_conversacion;
-                return (
-                  <button
-                    key={item.id_conversacion}
-                    type="button"
-                    onClick={() => setSeleccionado(item)}
-                    className={`w-full text-left p-4 transition flex flex-col gap-1.5 cursor-pointer ${
-                      activo
-                        ? "bg-blue-50/80 border-l-4 border-[#245682]"
-                        : "hover:bg-gray-50"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold"
-                        style={{
-                          backgroundColor: info.bg,
-                          color: info.text,
-                          border: `1px solid ${info.border}`,
-                        }}
-                      >
-                        <span
-                          className="w-1.5 h-1.5 rounded-full"
-                          style={{ backgroundColor: info.dot }}
-                        />
-                        {info.label}
-                      </span>
-                      <span className="text-[11px] text-gray-500 font-medium">
-                        {item.timestamp_primer_mensaje ||
-                          `${String(item.hora_del_dia).padStart(2, "0")}:00 h`}{" "}
-                        · {(item.confianza_modelo * 100).toFixed(0)}% certeza
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-gray-900 line-clamp-2 font-medium">
-                      "{item.texto_cliente}"
-                    </p>
-
-                    <div className="flex items-center justify-between text-[11px] text-gray-500">
-                      <span>
-                        {item.remitente_whatsapp
-                          ? `WhatsApp: ${item.remitente_whatsapp}`
-                          : "Atendido por Robot WhatsApp"}
-                      </span>
-                      {item.requiere_derivacion_humana ? (
-                        <span className="text-red-600 font-semibold">
-                          Solicitó asesor
-                        </span>
-                      ) : item.es_fuera_horario ? (
-                        <span className="text-amber-700 font-medium">
-                          Horario nocturno
-                        </span>
-                      ) : null}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Columna derecha: Detalle de la conversación seleccionada */}
-          <div className="lg:col-span-7 bg-white rounded-lg shadow-md p-6 flex flex-col justify-between">
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-200">
-                <div>
-                  <span className="text-xs text-gray-500 uppercase font-bold tracking-wider">
-                    Detalle de Atención Automatizada
-                  </span>
-                  <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                    <span
-                      className="px-3 py-1 rounded-full text-xs font-bold"
-                      style={{
-                        backgroundColor: badgeActual.bg,
-                        color: badgeActual.text,
-                        border: `1px solid ${badgeActual.border}`,
-                      }}
-                    >
-                      {badgeActual.label}
-                    </span>
-                    <span className="text-xs font-bold text-[#245682]">
-                      {(seleccionado.confianza_modelo * 100).toFixed(1)}% de
-                      confianza
-                    </span>
-                    {seleccionado.es_fuera_horario && (
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
-                        Atendido fuera de horario
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  {seleccionado.requiere_derivacion_humana ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                      Derivado a Asesor de Ventas
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-green-50 text-green-700 border border-green-200">
-                      Respondido automáticamente en WhatsApp
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Mensaje del cliente y respuesta automática del bot */}
-              <div className="my-5 space-y-3">
-                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                  <div className="flex items-center justify-between mb-1">
-                    <p className="text-xs font-semibold text-gray-600">
-                      Consulta recibida del cliente en WhatsApp:
-                    </p>
-                    <span className="text-[11px] text-gray-400">
-                      {seleccionado.timestamp_primer_mensaje || ""}
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-900 font-medium">
-                    "{seleccionado.texto_cliente}"
-                  </p>
-                </div>
-
-                {seleccionado.respuesta_automatica_bot && (
-                  <div className="bg-green-50/70 rounded-lg p-4 border border-green-200">
-                    <p className="text-xs font-bold text-green-800 mb-1">
-                      Respuesta automática enviada por el Robot (+51 937 395
-                      986):
-                    </p>
-                    <p className="text-xs text-gray-800 whitespace-pre-line leading-relaxed">
-                      {seleccionado.respuesta_automatica_bot}
-                    </p>
-                  </div>
-                )}
-
-                <div className="bg-blue-50/70 rounded-lg p-3.5 border border-blue-200">
-                  <div className="flex items-center justify-between flex-wrap gap-2 mb-1">
-                    <p className="text-xs font-bold text-[#245682]">
-                      Interpretación en Lenguaje de Negocio (¿Qué predice y por qué genera la venta?):
-                    </p>
-                    {typeof seleccionado.monto_potencial_soles === "number" &&
-                      seleccionado.monto_potencial_soles > 0 && (
-                        <span className="text-xs font-bold bg-green-100 text-green-800 px-2.5 py-0.5 rounded border border-green-300">
-                          Venta Potencial: S/{" "}
-                          {seleccionado.monto_potencial_soles.toFixed(2)}
-                        </span>
-                      )}
-                  </div>
-                  <p className="text-xs text-gray-800 leading-relaxed mb-1.5">
-                    {seleccionado.explicacion_negocio ||
-                      `QUÉ PREDICE: Intención comercial (${seleccionado.intencion_predicha}, ${(seleccionado.confianza_modelo * 100).toFixed(1)}%). POR QUÉ GENERA LA VENTA: Vincula precios y stock en vivo desde PostgreSQL para cerrar la venta por Yape/Plin en 1.3 s sin perder clientes nocturnos.`}
-                  </p>
-                  <p className="text-[11px] text-gray-600 font-medium border-t border-blue-100 pt-1.5">
-                    <strong>Acción en el flujo:</strong>{" "}
-                    {seleccionado.accion_negocio_sugerida} ·{" "}
-                    <strong>Versión modelo:</strong>{" "}
-                    {seleccionado.version_modelo || "v2.0.0-PROY-20261124"} (Umbral:{" "}
-                    {seleccionado.umbral_aplicado || 0.68})
-                  </p>
-                </div>
-              </div>
-
-              {/* Barras de probabilidad por categoría */}
-              <div className="mb-6">
-                <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">
-                  Nivel de coincidencia por categoría
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {(
-                    [
-                      "COTIZACION",
-                      "CONSULTA_TECNICA",
-                      "ESTADO_PEDIDO",
-                      "SPAM",
-                    ] as TipoIntencion[]
-                  ).map((clase) => {
-                    const prob = seleccionado.probabilidades?.[clase] || 0;
-                    const pct = (prob * 100).toFixed(1);
-                    const info = COLOR_INTENCION[clase];
-                    return (
-                      <div
-                        key={clase}
-                        className="p-3 rounded-lg border border-gray-200 bg-gray-50/60"
-                      >
-                        <div className="flex justify-between text-xs font-semibold mb-1.5">
-                          <span className="text-gray-700">{info.label}</span>
-                          <span style={{ color: info.text }}>{pct}%</span>
-                        </div>
-                        <div className="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all duration-300"
-                            style={{
-                              width: `${Math.max(Number(pct), 2)}%`,
-                              backgroundColor: info.bar,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Repuestos sugeridos del inventario */}
-              <div>
-                <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">
-                  Repuestos vinculados en inventario
-                </h3>
-                {seleccionado.productos_sugeridos_supabase &&
-                seleccionado.productos_sugeridos_supabase.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {seleccionado.productos_sugeridos_supabase.map((prod) => (
-                      <div
-                        key={prod.id}
-                        className="p-3 rounded-lg border border-gray-200 bg-white flex items-center justify-between gap-2 shadow-sm"
-                      >
-                        <div>
-                          <p className="text-xs font-bold text-gray-900">
-                            {prod.nombre}
-                          </p>
-                          <p className="text-[11px] text-gray-500">
-                            {prod.categoria} · Stock: {prod.stock_disponible}{" "}
-                            und.
-                          </p>
-                        </div>
-                        <span className="text-xs font-bold text-green-700 bg-green-50 px-2.5 py-1 rounded-md border border-green-200 whitespace-nowrap">
-                          S/ {Number(prod.precio_soles).toFixed(2)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-gray-500 italic bg-gray-50 p-3 rounded-lg border border-gray-200">
-                    Esta consulta corresponde a seguimiento de pedido, pago o
-                    atención general.
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Panel principal: un chat por cliente (Izquierda) + conversación etiquetada (Derecha) */}
+        <BandejaChats
+          chats={chats}
+          enlaces={panel?.enlaces || []}
+          ventas={ventas}
+          ahoraServidor={panel?.ahora || 0}
+          seleccionadoId={seleccionadoId}
+          filtro={filtroCategoria}
+          aviso={avisoPanel}
+          ocupado={ocupadoChat}
+          onSeleccionar={setSeleccionadoId}
+          onVerTodas={() => setFiltroCategoria("TODAS")}
+          onCambiar={cambiarChat}
+        />
       </main>
 
       <Footer />

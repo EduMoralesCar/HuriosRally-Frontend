@@ -458,7 +458,7 @@ export function AdminProfile() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen bg-[var(--Primary_0)] flex items-center justify-center">
+        <main className="hr-ui hr-workspace hr-admin min-h-screen bg-[var(--Primary_0)] flex items-center justify-center">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--Primary_5)]"></div>
             <p className="mt-4 text-gray-600 font-medium">
@@ -473,10 +473,10 @@ export function AdminProfile() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[var(--Primary_0)] py-6 sm:py-8">
+      <main className="hr-ui hr-workspace hr-admin min-h-screen bg-[var(--Primary_0)] py-6 sm:py-8">
         <div className="max-w-7xl mx-auto px-4 space-y-6">
           {/* CABECERA PRINCIPAL DEL ADMINISTRADOR */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 sm:p-6">
+          <div className="bg-white hr-panel p-5 sm:p-6">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div className="flex items-center gap-4">
                 <ProfileAvatar
@@ -646,7 +646,7 @@ export function AdminProfile() {
           {activeTab === "dashboard" && (
             <>
               {/* BARRA DE SEGMENTADORES / FILTROS INTERACTIVOS (POWER BI SLICERS) */}
-              <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5">
+              <section className="bg-white hr-panel p-4 sm:p-5">
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                   <div>
                     <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--Primary_5)] flex items-center gap-2">
@@ -740,7 +740,7 @@ export function AdminProfile() {
               {/* TARJETAS KPI GENERALES (ACTUALIZACIÓN EN TIEMPO REAL) */}
               <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 {/* KPI 1: Ventas Totales */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 border-t-4 border-t-[#245682] p-4">
+                <div className="bg-white hr-panel border-t-4 border-t-[#245682] p-4">
                   <div className="flex items-center justify-between text-gray-500 text-xs font-bold uppercase">
                     <span>Ingresos Totales</span>
                     <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#245682" strokeWidth={2}>
@@ -759,7 +759,7 @@ export function AdminProfile() {
                 </div>
 
                 {/* KPI 2: Cantidad Vendida */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 border-t-4 border-t-blue-600 p-4">
+                <div className="bg-white hr-panel border-t-4 border-t-blue-600 p-4">
                   <div className="flex items-center justify-between text-gray-500 text-xs font-bold uppercase">
                     <span>Cantidad Vendida</span>
                     <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth={2}>
@@ -777,7 +777,7 @@ export function AdminProfile() {
                 </div>
 
                 {/* KPI 3: Comprobantes / Ventas */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 border-t-4 border-t-teal-600 p-4">
+                <div className="bg-white hr-panel border-t-4 border-t-teal-600 p-4">
                   <div className="flex items-center justify-between text-gray-500 text-xs font-bold uppercase">
                     <span>Ventas Registradas</span>
                     <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#0d9488" strokeWidth={2}>
@@ -794,7 +794,7 @@ export function AdminProfile() {
                 </div>
 
                 {/* KPI 4: Stock Disponible */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 border-t-4 border-t-amber-500 p-4">
+                <div className="bg-white hr-panel border-t-4 border-t-amber-500 p-4">
                   <div className="flex items-center justify-between text-gray-500 text-xs font-bold uppercase">
                     <span>Stock en Almacén</span>
                     <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth={2}>
@@ -812,7 +812,7 @@ export function AdminProfile() {
                 </div>
 
                 {/* KPI 5: Satisfacción y Valoraciones */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 border-t-4 border-t-indigo-600 p-4">
+                <div className="bg-white hr-panel border-t-4 border-t-indigo-600 p-4">
                   <div className="flex items-center justify-between text-gray-500 text-xs font-bold uppercase">
                     <span>Valoración Clientes</span>
                     <svg width={18} height={18} viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" strokeWidth={2}>
@@ -831,7 +831,7 @@ export function AdminProfile() {
               {/* FILA CENTRAL DE GRÁFICAS ESTILO POWER BI */}
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Gráfico 1: Barras Verticales Interactivas — Ventas (S/) por Categoría */}
-                <div className="lg:col-span-8 bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                <div className="lg:col-span-8 bg-white hr-panel p-5">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                     <div>
                       <h3 className="text-base font-bold text-gray-900">
@@ -889,7 +889,7 @@ export function AdminProfile() {
                 </div>
 
                 {/* Gráfico 2: Donut Power BI — Participación por Método de Pago y Rotación */}
-                <div className="lg:col-span-4 bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex flex-col justify-between">
+                <div className="lg:col-span-4 bg-white hr-panel p-5 flex flex-col justify-between">
                   <div>
                     <h3 className="text-base font-bold text-gray-900">
                       Ventas por Método de Pago
@@ -943,7 +943,7 @@ export function AdminProfile() {
               {/* FILA DE INTELIGENCIA COMERCIAL: MÁS VENDIDOS Y CANDIDATOS A PROMOCIONAR */}
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Gráfico de Barras Horizontales: Top Productos Más Vendidos vs Stock */}
-                <div className="lg:col-span-5 bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                <div className="lg:col-span-5 bg-white hr-panel p-5">
                   <h3 className="text-base font-bold text-gray-900 mb-1">
                     Ranking de Productos Más Vendidos
                   </h3>
@@ -981,7 +981,7 @@ export function AdminProfile() {
                 </div>
 
                 {/* Tabla Interactiva de Decisiones Comerciales y Promociones en Tiempo Real */}
-                <div className="lg:col-span-7 bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                <div className="lg:col-span-7 bg-white hr-panel p-5">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                     <div>
                       <h3 className="text-base font-bold text-gray-900">
@@ -1079,7 +1079,7 @@ export function AdminProfile() {
               {/* MONITOR EN TIEMPO REAL: ÚLTIMAS VENTAS Y COMENTARIOS DE CLIENTES */}
               <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Últimas compras y descuento de stock en vivo */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                <div className="bg-white hr-panel p-5">
                   <div className="flex items-center justify-between mb-3">
                     <div>
                       <h3 className="text-base font-bold text-gray-900">
@@ -1159,7 +1159,7 @@ export function AdminProfile() {
                 </div>
 
                 {/* Últimas valoraciones y comentarios de clientes */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                <div className="bg-white hr-panel p-5">
                   <div className="flex items-center justify-between mb-3">
                     <div>
                       <h3 className="text-base font-bold text-gray-900">
@@ -1216,7 +1216,7 @@ export function AdminProfile() {
           {activeTab === "profile" && (
             <div className="space-y-6">
               {/* Botones de exportación */}
-              <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <section className="bg-white hr-panel p-6">
                 <h2 className="text-xl font-semibold text-gray-900 mb-4">
                   Exportar Reportes Oficiales (Excel)
                 </h2>
@@ -1261,7 +1261,7 @@ export function AdminProfile() {
               </section>
 
               {/* Datos personales del Administrador */}
-              <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <section className="bg-white hr-panel p-6">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-xl font-semibold text-gray-900">
                     Información Personal del Administrador

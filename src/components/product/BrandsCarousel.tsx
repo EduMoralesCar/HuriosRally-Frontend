@@ -42,6 +42,7 @@ const BrandsCarousel: React.FC = () => {
     if (!el) return;
 
     // Si no hay suficiente ancho, no animamos
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const speed = 0.5; // px per tick (ajustable)
     // asegurar que content sea lo suficientemente largo; duplicar manualmente en render
 
@@ -69,21 +70,24 @@ const BrandsCarousel: React.FC = () => {
   }, []);
 
   return (
-    <section className="py-8 bg-gray-100">
-      <div className="max-w-7xl mx-auto px-4">
-        <h2 className="text-2xl font-bold mb-4">Marcas asociadas</h2>
+    <section className="hr-brands">
+      <div className="">
+        <h2 className="hr-section-title mb-4">Marcas asociadas</h2>
 
         {/* contenedor con overflow hidden */}
         <div
           ref={containerRef}
-          className="flex gap-6 overflow-hidden no-scrollbar"
+          className="flex gap-3 overflow-x-auto no-scrollbar"
           onMouseEnter={() => { pausedRef.current = true; }}
           onMouseLeave={() => { pausedRef.current = false; }}
+          onFocus={() => { pausedRef.current = true; }}
+          onBlur={() => { pausedRef.current = false; }}
+          tabIndex={0}
           aria-label="Carrusel de marcas"
         >
           {/* renderizamos logos dos veces para efecto loop */}
           {[...logos, ...logos].map((src, idx) => (
-            <div key={idx} className="flex-shrink-0 w-48 h-20 bg-white rounded flex items-center justify-center shadow">
+            <div key={idx} className="hr-brand-logo">
               <img src={src} alt={`logo-${idx}`} className="max-h-14 object-contain" />
             </div>
           ))}
