@@ -1,6 +1,8 @@
 ﻿import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import { BrandLogo } from "../components/ui/BrandLogo";
 import { resetPassword } from "../api/auth";
 import { Input } from "../components/ui/Input";
 import ButtonShowPsd from "../components/ui/ButtonShowPwd";
@@ -56,29 +58,25 @@ export function NewPassword() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
+    <div className="min-h-screen flex flex-col bg-[#060b12] text-[#f2f6fb]">
       <Navbar />
 
       <main className="flex-1 flex flex-col justify-center items-center px-4 py-10">
-        <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-5">
-          <div className="text-center">
-            <img
-              src="/assets/imgs/logo.webp"
-              alt="Hurios Rally"
-              className="h-14 w-auto mx-auto mb-3"
-            />
+        <div className="w-full max-w-md bg-[#0e1621] border border-[#2a384a] rounded-2xl p-6 sm:p-8 space-y-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]">
+          <div className="flex justify-center">
+            <BrandLogo />
           </div>
 
           {success ? (
             <div className="text-center py-4 space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#F0FDF4] border border-green-200 text-[#15803D] flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-full bg-[#0f241c] border border-[#4cc38a]/40 text-[#4cc38a] flex items-center justify-center mx-auto">
                 <IconCheck size={22} />
               </div>
               <div className="space-y-1">
-                <h1 className="text-lg font-semibold text-[#0C1424]">
+                <h1 className="font-display italic font-black text-xl text-[#f2f6fb] uppercase">
                   Contraseña restablecida
                 </h1>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[#a9b8ca]">
                   Redirigiendo al inicio de sesión...
                 </p>
               </div>
@@ -86,16 +84,16 @@ export function NewPassword() {
           ) : (
             <>
               <div className="text-center space-y-1">
-                <h1 className="text-xl font-semibold text-[#0C1424]">
+                <h1 className="font-display italic font-black text-2xl text-[#f2f6fb] uppercase">
                   Definir nueva contraseña
                 </h1>
-                <p className="text-sm text-slate-600">
-                  Cuenta: <span className="font-medium text-[#0C1424]">{email || "---"}</span>
+                <p className="text-sm text-[#a9b8ca]">
+                  Cuenta: <span className="font-medium text-[#f2f6fb]">{email || "---"}</span>
                 </p>
               </div>
 
               {error && (
-                <div className="bg-[#FEF2F2] border border-red-200 text-[#DC2626] px-3.5 py-2.5 rounded-lg text-xs font-medium">
+                <div className="bg-[#2a1215] border border-[#ef4444]/40 text-[#ff8a8a] px-3.5 py-2.5 rounded-lg text-xs font-medium">
                   {error}
                 </div>
               )}
@@ -112,7 +110,7 @@ export function NewPassword() {
                     <ButtonShowPsd
                       onClick={() => setShowNew((p) => !p)}
                       aria-label={showNew ? "Ocultar" : "Mostrar"}
-                      className="bg-transparent border-0 cursor-pointer text-slate-500 p-0 flex items-center"
+                      className="bg-transparent border-0 cursor-pointer text-[#a9b8ca] hover:text-[#f2f6fb] p-0 flex items-center"
                     >
                       {showNew ? <IconEye size={16} /> : <IconEyeOff size={16} />}
                     </ButtonShowPsd>
@@ -130,7 +128,7 @@ export function NewPassword() {
                     <ButtonShowPsd
                       onClick={() => setShowConfirm((p) => !p)}
                       aria-label={showConfirm ? "Ocultar" : "Mostrar"}
-                      className="bg-transparent border-0 cursor-pointer text-slate-500 p-0 flex items-center"
+                      className="bg-transparent border-0 cursor-pointer text-[#a9b8ca] hover:text-[#f2f6fb] p-0 flex items-center"
                     >
                       {showConfirm ? (
                         <IconEye size={16} />
@@ -146,7 +144,7 @@ export function NewPassword() {
                   disabled={
                     isLoading || newPassword.length < 8 || !confirmPassword
                   }
-                  className="w-full h-11 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium transition-colors duration-150 disabled:opacity-50 cursor-pointer"
+                  className="btn-primary w-full h-11 text-sm disabled:opacity-50 cursor-pointer"
                 >
                   {isLoading ? "Guardando..." : "Guardar nueva contraseña"}
                 </button>
@@ -155,7 +153,7 @@ export function NewPassword() {
               <div className="pt-2 text-center">
                 <Link
                   to="/login"
-                  className="text-xs font-medium text-[#27557a] hover:underline"
+                  className="text-xs font-medium text-[#5fb0ff] hover:text-[#93c5fd] hover:underline"
                 >
                   Volver al inicio de sesión
                 </Link>
@@ -164,6 +162,8 @@ export function NewPassword() {
           )}
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }

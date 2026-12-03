@@ -10,6 +10,7 @@ import {
   syncFromBackendFeed,
   type AppNotification,
 } from "../../api/realtimeSync";
+import { BrandLogo } from "../ui/BrandLogo";
 import {
   IconArrowRight,
   IconBell,
@@ -20,6 +21,7 @@ import {
   IconMessageSquare,
   IconPackage,
   IconReceipt,
+  IconSearch,
   IconShoppingCart,
   IconStar,
   IconUser,
@@ -150,28 +152,21 @@ const Navbar: React.FC = () => {
   const isNavActive = (path: string) => location.pathname === path;
 
   return (
-    <header className="w-full bg-[#3B5180] text-white sticky top-0 z-50 border-b border-[#223150]/40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5 shrink-0">
-          <img
-            src="/assets/imgs/logo.webp"
-            alt="Hurios Rally"
-            className="h-11 w-auto rounded bg-white/95 p-0.5"
-          />
-          <span className="text-base font-semibold tracking-tight text-white hidden sm:inline">
-            Hurios Rally
-          </span>
+    <header className="w-full site-header-bg text-[#f2f6fb] sticky top-0 z-50 border-b border-white/10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-4">
+        {/* Logo HR HURIOS RALLY */}
+        <Link to="/" className="shrink-0" aria-label="Inicio Hurios Rally">
+          <BrandLogo />
         </Link>
 
-        {/* Navegación Desktop */}
-        <nav className="hidden lg:flex items-center gap-6 text-sm font-medium">
+        {/* Navegación Desktop centrada */}
+        <nav className="hidden lg:flex items-center gap-7 text-sm font-medium">
           <Link
             to="/"
-            className={`transition-colors duration-150 ${
+            className={`py-1.5 border-b-2 transition-colors duration-150 ${
               isNavActive("/")
-                ? "text-white underline underline-offset-4"
-                : "text-white/85 hover:text-white"
+                ? "text-white border-[#0a7cff]"
+                : "text-[#d5dfeb] border-transparent hover:text-white hover:border-[#0a7cff]/45"
             }`}
           >
             Inicio
@@ -179,35 +174,38 @@ const Navbar: React.FC = () => {
 
           <Link
             to="/products"
-            className={`transition-colors duration-150 ${
+            className={`py-1.5 border-b-2 transition-colors duration-150 ${
               isNavActive("/products")
-                ? "text-white underline underline-offset-4"
-                : "text-white/85 hover:text-white"
+                ? "text-white border-[#0a7cff]"
+                : "text-[#d5dfeb] border-transparent hover:text-white hover:border-[#0a7cff]/45"
             }`}
           >
             Productos
           </Link>
 
-          {/* Dropdown Categorías */}
           <div className="relative" ref={catsDropdownRef}>
             <button
               type="button"
               onClick={() => setCatsOpen((v) => !v)}
               aria-expanded={catsOpen}
-              className="flex items-center gap-1 text-white/85 hover:text-white transition-colors duration-150 cursor-pointer"
+              className={`py-1.5 border-b-2 inline-flex items-center gap-1 transition-colors duration-150 cursor-pointer ${
+                location.pathname.startsWith("/category")
+                  ? "text-white border-[#0a7cff]"
+                  : "text-[#d5dfeb] border-transparent hover:text-white"
+              }`}
             >
               Categorías
               <IconChevronDown size={15} />
             </button>
 
             {catsOpen && (
-              <div className="absolute top-full left-0 mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 text-[#0C1424]">
+              <div className="absolute top-full left-0 mt-2 w-52 bg-[#081220] border border-[#0057d9] rounded-xl py-1.5 z-50 shadow-xl">
                 {categories.map((cat) => (
                   <Link
                     key={cat.id}
                     to={`/category/${cat.id}`}
                     onClick={() => setCatsOpen(false)}
-                    className="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-[#EBF3FA] hover:text-[#27557a] transition-colors duration-150"
+                    className="block px-4 py-2 text-xs font-medium text-[#d5dfeb] hover:bg-[#0a7cff]/20 hover:text-white transition-colors duration-150"
                   >
                     {cat.name}
                   </Link>
@@ -218,93 +216,90 @@ const Navbar: React.FC = () => {
 
           <Link
             to="/about"
-            className={`transition-colors duration-150 ${
+            className={`py-1.5 border-b-2 transition-colors duration-150 ${
               isNavActive("/about")
-                ? "text-white underline underline-offset-4"
-                : "text-white/85 hover:text-white"
+                ? "text-white border-[#0a7cff]"
+                : "text-[#d5dfeb] border-transparent hover:text-white hover:border-[#0a7cff]/45"
             }`}
           >
             Nosotros
           </Link>
 
           {isAdmin && (
-            <div className="flex items-center gap-2 ml-2">
-              <Link
-                to="/admin-profile"
-                className="h-8 px-3 rounded-lg bg-white text-[#27557a] font-semibold text-xs hover:bg-[#F3F9FF] inline-flex items-center gap-1.5 transition-colors duration-150"
-              >
-                <IconDashboard size={14} />
-                Dashboard Admin
-              </Link>
-              <Link
-                to="/clasificador-ml"
-                className="h-8 px-3 rounded-lg bg-[#223150] text-white font-medium text-xs hover:bg-[#1e4361] inline-flex items-center gap-1.5 transition-colors duration-150"
-              >
-                <IconMessageSquare size={14} />
-                Clasificador ML
-              </Link>
-            </div>
+            <Link
+              to="/admin-profile"
+              className="h-8 px-3 rounded-lg bg-[#131e2c] border border-[#2a384a] hover:border-[#0a7cff] text-xs font-medium text-[#f2f6fb] inline-flex items-center gap-1.5 transition-colors duration-150"
+            >
+              <IconDashboard size={14} className="text-[#5fb0ff]" />
+              Panel Admin
+            </Link>
           )}
         </nav>
 
-        {/* Acciones derecha */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Utilidades derecha */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <Link
+            to="/products"
+            className="w-10 h-10 rounded-full hover:bg-white/10 text-[#f2f6fb] flex items-center justify-center transition-colors duration-150"
+            aria-label="Buscar repuestos"
+          >
+            <IconSearch size={18} />
+          </Link>
+
           {!isAdmin && (
             <Link
               to="/cart"
-              className="relative h-9 w-9 rounded-lg hover:bg-white/10 text-white flex items-center justify-center transition-colors duration-150"
+              className="relative w-10 h-10 rounded-full hover:bg-white/10 text-[#f2f6fb] flex items-center justify-center transition-colors duration-150"
               aria-label={`Carrito (${totalItems} productos)`}
             >
-              <IconShoppingCart size={20} />
+              <IconShoppingCart size={18} />
               {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#DC2626] text-white font-mono-num text-[10px] font-semibold rounded-full h-5 min-w-5 px-1 flex items-center justify-center">
+                <span className="absolute top-1 right-1 bg-[#0a7cff] text-white font-mono-num text-[10px] font-semibold rounded-full h-4 min-w-4 px-1 flex items-center justify-center">
                   {totalItems > 99 ? "99+" : totalItems}
                 </span>
               )}
             </Link>
           )}
 
-          {/* Campana notificaciones */}
+          {/* Campana de notificaciones */}
           <div className="relative" ref={notifDropdownRef}>
             <button
               type="button"
               onClick={() => setNotifDropdownOpen((v) => !v)}
               aria-label="Notificaciones"
-              className="relative h-9 w-9 rounded-lg hover:bg-white/10 text-white flex items-center justify-center transition-colors duration-150 cursor-pointer"
+              className="relative w-10 h-10 rounded-full hover:bg-white/10 text-[#f2f6fb] flex items-center justify-center transition-colors duration-150 cursor-pointer"
             >
-              <IconBell size={19} />
+              <IconBell size={18} />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-white text-[#27557a] font-mono-num text-[10px] font-semibold rounded-full h-4 min-w-4 px-1 flex items-center justify-center">
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
+                <span className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-[#4cc38a] ring-2 ring-[#04090f]" />
               )}
             </button>
 
             {notifDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden z-50 text-[#0C1424]">
-                <div className="px-4 py-3 border-b border-slate-200 bg-[#F3F9FF] flex items-center justify-between">
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#0e1621] rounded-xl shadow-2xl border border-[#2a384a] overflow-hidden z-50 text-[#f2f6fb]">
+                <div className="px-4 py-3 border-b border-white/[0.08] bg-[#131e2c] flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-[#27557a]">
-                      Notificaciones en vivo
+                    <p className="text-sm font-semibold text-[#f2f6fb]">
+                      Notificaciones
                     </p>
-                    <p className="font-mono-num text-[11px] text-slate-500">
-                      Actualizaciones de tienda
+                    <p className="font-mono-num text-[11px] text-[#7d8da1]">
+                      Actividad de tienda
                     </p>
                   </div>
                   {unreadCount > 0 && (
                     <button
                       type="button"
                       onClick={() => markAllNotificationsAsRead(isAdmin)}
-                      className="text-xs font-medium text-[#27557a] hover:underline cursor-pointer"
+                      className="text-xs font-medium text-[#5fb0ff] hover:underline cursor-pointer"
                     >
                       Marcar leídas
                     </button>
                   )}
                 </div>
 
-                <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                <div className="max-h-80 overflow-y-auto divide-y divide-white/[0.06]">
                   {notifications.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-slate-500">
+                    <div className="p-6 text-center text-xs text-[#7d8da1]">
                       No hay notificaciones recientes
                     </div>
                   ) : (
@@ -319,11 +314,11 @@ const Navbar: React.FC = () => {
                           onClick={() => handleNotificationClick(n)}
                           className={`w-full text-left px-4 py-3 flex items-start gap-3 transition-colors duration-150 cursor-pointer ${
                             isUnread
-                              ? "bg-[#EBF3FA]/70 hover:bg-[#EBF3FA]"
-                              : "bg-white hover:bg-[#F3F9FF]"
+                              ? "bg-[#131e2c] hover:bg-[#182538]"
+                              : "bg-[#0e1621] hover:bg-[#131e2c]"
                           }`}
                         >
-                          <div className="mt-0.5 h-8 w-8 rounded-lg bg-[#E3E8F6] text-[#27557a] flex items-center justify-center shrink-0">
+                          <div className="mt-0.5 h-8 w-8 rounded-lg bg-[#0a121d] border border-[#2a384a] text-[#5fb0ff] flex items-center justify-center shrink-0">
                             {n.type === "NEW_SALE" ? (
                               <IconReceipt size={15} />
                             ) : n.type === "NEW_REVIEW" ? (
@@ -334,17 +329,17 @@ const Navbar: React.FC = () => {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-2">
-                              <p className="text-xs font-semibold text-[#0C1424] truncate">
+                              <p className="text-xs font-medium text-[#f2f6fb] truncate">
                                 {title}
                               </p>
                               {isUnread && (
-                                <span className="w-2 h-2 rounded-full bg-[#27557a] shrink-0" />
+                                <span className="w-2 h-2 rounded-full bg-[#0a7cff] shrink-0" />
                               )}
                             </div>
-                            <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">
+                            <p className="text-xs text-[#a9b8ca] mt-0.5 line-clamp-2">
                               {message}
                             </p>
-                            <span className="font-mono-num text-[11px] text-slate-400 mt-1 block">
+                            <span className="font-mono-num text-[11px] text-[#7d8da1] mt-1 block">
                               {n.createdAt}
                             </span>
                           </div>
@@ -357,34 +352,34 @@ const Navbar: React.FC = () => {
             )}
           </div>
 
-          {/* Botón circular blanco de usuario */}
+          {/* Usuario */}
           <div className="relative" ref={userDropdownRef}>
             <button
               type="button"
               onClick={() => setUserDropdownOpen((v) => !v)}
               aria-label={isAuthenticated ? "Menú de cuenta" : "Iniciar sesión"}
-              className="h-9 w-9 rounded-full bg-white text-[#27557a] hover:bg-[#E3E8F6] flex items-center justify-center transition-colors duration-150 cursor-pointer"
+              className="w-10 h-10 rounded-full hover:bg-white/10 text-[#f2f6fb] flex items-center justify-center transition-colors duration-150 cursor-pointer"
             >
               <IconUser size={18} />
             </button>
 
             {userDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-[#0C1424]">
+              <div className="absolute right-0 mt-2 w-56 bg-[#0e1621] rounded-xl shadow-2xl border border-[#2a384a] py-1.5 z-50 text-[#f2f6fb]">
                 {isAuthenticated ? (
                   <>
                     <Link
                       to={isAdmin ? "/admin-profile" : "/user-profile"}
                       onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-[#EBF3FA] hover:text-[#27557a]"
+                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#d5dfeb] hover:bg-[#131e2c] hover:text-white"
                     >
                       <IconUser size={15} />
-                      {isAdmin ? "Panel Administrador" : "Mi perfil"}
+                      {isAdmin ? "Panel Administrador" : "Mi cuenta"}
                     </Link>
                     {!isAdmin && (
                       <Link
                         to="/my-orders"
                         onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-[#EBF3FA] hover:text-[#27557a]"
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#d5dfeb] hover:bg-[#131e2c] hover:text-white"
                       >
                         <IconReceipt size={15} />
                         Mis pedidos
@@ -394,17 +389,17 @@ const Navbar: React.FC = () => {
                       <Link
                         to="/clasificador-ml"
                         onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-[#EBF3FA] hover:text-[#27557a]"
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#d5dfeb] hover:bg-[#131e2c] hover:text-white"
                       >
                         <IconMessageSquare size={15} />
-                        Clasificador ML
+                        Clasificador WhatsApp
                       </Link>
                     )}
-                    <div className="my-1 border-t border-slate-100" />
+                    <div className="my-1 border-t border-white/[0.08]" />
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                      className="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#ff8a8a] hover:bg-[#e5484d]/10 cursor-pointer"
                     >
                       <IconLogOut size={15} />
                       Cerrar sesión
@@ -415,14 +410,14 @@ const Navbar: React.FC = () => {
                     <Link
                       to="/login"
                       onClick={() => setUserDropdownOpen(false)}
-                      className="block px-4 py-2 text-xs font-semibold text-[#27557a] hover:bg-[#EBF3FA]"
+                      className="block px-4 py-2 text-xs font-semibold text-[#5fb0ff] hover:bg-[#131e2c]"
                     >
                       Iniciar sesión
                     </Link>
                     <Link
                       to="/register"
                       onClick={() => setUserDropdownOpen(false)}
-                      className="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-[#F3F9FF]"
+                      className="block px-4 py-2 text-xs font-medium text-[#d5dfeb] hover:bg-[#131e2c]"
                     >
                       Crear cuenta nueva
                     </Link>
@@ -436,35 +431,35 @@ const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            className="lg:hidden h-9 w-9 rounded-lg hover:bg-white/10 text-white flex items-center justify-center cursor-pointer"
+            className="lg:hidden w-10 h-10 rounded-full hover:bg-white/10 text-[#f2f6fb] flex items-center justify-center cursor-pointer"
             aria-label="Menú"
           >
-            {menuOpen ? <IconX size={20} /> : <IconMenu size={20} />}
+            {menuOpen ? <IconX size={19} /> : <IconMenu size={19} />}
           </button>
         </div>
       </div>
 
       {/* Menú móvil */}
       {menuOpen && (
-        <div className="lg:hidden bg-[#223150] border-t border-white/10 px-4 py-4 space-y-2 text-sm">
+        <div className="lg:hidden bg-[#09101a] border-t border-white/10 px-4 py-3 space-y-1 text-sm">
           <Link
             to="/"
             onClick={() => setMenuOpen(false)}
-            className="block py-2 text-white/90 hover:text-white"
+            className="block py-2 text-[#d5dfeb] hover:text-white"
           >
             Inicio
           </Link>
           <Link
             to="/products"
             onClick={() => setMenuOpen(false)}
-            className="block py-2 text-white/90 hover:text-white"
+            className="block py-2 text-[#d5dfeb] hover:text-white"
           >
             Productos
           </Link>
           <Link
             to="/about"
             onClick={() => setMenuOpen(false)}
-            className="block py-2 text-white/90 hover:text-white"
+            className="block py-2 text-[#d5dfeb] hover:text-white"
           >
             Nosotros
           </Link>
@@ -473,16 +468,16 @@ const Navbar: React.FC = () => {
               <Link
                 to="/admin-profile"
                 onClick={() => setMenuOpen(false)}
-                className="block py-2 text-white font-medium"
+                className="block py-2 text-[#5fb0ff] font-medium"
               >
-                Dashboard Admin
+                Dashboard BI
               </Link>
               <Link
                 to="/clasificador-ml"
                 onClick={() => setMenuOpen(false)}
-                className="block py-2 text-white font-medium"
+                className="block py-2 text-[#5fb0ff] font-medium"
               >
-                Clasificador ML
+                Clasificador WhatsApp
               </Link>
             </>
           )}
@@ -491,21 +486,21 @@ const Navbar: React.FC = () => {
 
       {/* Toast flotante en vivo */}
       {liveToast && (
-        <div className="fixed bottom-20 right-4 z-50 max-w-sm bg-white border border-slate-200 rounded-xl shadow-lg p-4 text-[#0C1424] flex items-start gap-3">
-          <div className="h-8 w-8 rounded-lg bg-[#EBF3FA] text-[#27557a] flex items-center justify-center shrink-0">
+        <div className="fixed bottom-20 right-4 z-50 max-w-sm bg-[#0e1621] border border-[#2a384a] rounded-xl shadow-2xl p-4 text-[#f2f6fb] flex items-start gap-3">
+          <div className="h-8 w-8 rounded-lg bg-[#0a121d] border border-[#2a384a] text-[#5fb0ff] flex items-center justify-center shrink-0">
             <IconBell size={15} />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-[#0C1424]">
+            <p className="text-xs font-semibold text-[#f2f6fb]">
               {isAdmin ? liveToast.titleAdmin : liveToast.titleClient}
             </p>
-            <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">
+            <p className="text-xs text-[#a9b8ca] mt-0.5 line-clamp-2">
               {isAdmin ? liveToast.messageAdmin : liveToast.messageClient}
             </p>
             <button
               type="button"
               onClick={() => handleNotificationClick(liveToast)}
-              className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-[#27557a] hover:underline cursor-pointer"
+              className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-[#5fb0ff] hover:underline cursor-pointer"
             >
               Abrir enlace
               <IconArrowRight size={12} />
@@ -514,7 +509,7 @@ const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setLiveToast(null)}
-            className="text-slate-400 hover:text-slate-700 cursor-pointer"
+            className="text-[#7d8da1] hover:text-[#f2f6fb] cursor-pointer"
             aria-label="Cerrar alerta"
           >
             <IconX size={14} />

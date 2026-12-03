@@ -1,6 +1,8 @@
 ﻿import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import { BrandLogo } from "../components/ui/BrandLogo";
 import { registerUser } from "../api/auth";
 import { Input } from "../components/ui/Input";
 import { ButtonState } from "../components/ui/ButtonState";
@@ -77,23 +79,21 @@ export function Register() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
+    <div className="min-h-screen flex flex-col bg-[#060b12] text-[#f2f6fb]">
       <Navbar />
 
       <main className="flex-1 flex flex-col justify-center items-center px-4 py-10">
-        <div className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="text-center space-y-2">
-            <img
-              src="/assets/imgs/logo.webp"
-              alt="Hurios Rally"
-              className="h-16 w-auto mx-auto"
-            />
-            <h1 className="text-2xl font-semibold text-[#0C1424]">
-              Crear cuenta
-            </h1>
-            <p className="text-sm text-[#3B5180]">
-              Registra tus datos para comprar repuestos y emitir comprobantes
-            </p>
+        <div className="w-full max-w-lg bg-[#0e1621] border border-[#2a384a] rounded-2xl p-6 sm:p-8 space-y-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]">
+          <div className="flex flex-col items-center text-center space-y-3">
+            <BrandLogo />
+            <div className="pt-1">
+              <h1 className="font-display italic font-black text-2xl sm:text-3xl tracking-tight text-[#f2f6fb] uppercase">
+                Crear cuenta
+              </h1>
+              <p className="text-sm text-[#a9b8ca] mt-1">
+                Registra tus datos para comprar repuestos y emitir comprobantes
+              </p>
+            </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -121,7 +121,7 @@ export function Register() {
                   placeholder="correo@gmail.com"
                 />
                 {correo.length > 0 && !isEmailValid && (
-                  <p className="text-xs text-[#B45309] mt-1">
+                  <p className="text-xs text-[#fcd34d] mt-1">
                     Usa un correo válido (gmail, outlook, hotmail, yahoo o institucional)
                   </p>
                 )}
@@ -141,7 +141,7 @@ export function Register() {
                   maxLength={9}
                 />
                 {celular.length > 0 && !isCelularValid && (
-                  <p className="text-xs text-[#DC2626] mt-1">
+                  <p className="text-xs text-[#ff8a8a] mt-1">
                     Debe iniciar con 9 y tener 9 dígitos ({celular.length}/9)
                   </p>
                 )}
@@ -159,7 +159,7 @@ export function Register() {
                     <ButtonShowPsd
                       onClick={() => setVerClave((prev) => !prev)}
                       aria-label={verClave ? "Ocultar" : "Mostrar"}
-                      className="bg-transparent border-0 cursor-pointer text-slate-500 p-0 flex items-center"
+                      className="bg-transparent border-0 cursor-pointer text-[#a9b8ca] hover:text-[#f2f6fb] p-0 flex items-center"
                     >
                       {verClave ? <IconEye size={16} /> : <IconEyeOff size={16} />}
                     </ButtonShowPsd>
@@ -179,7 +179,7 @@ export function Register() {
                     <ButtonShowPsd
                       onClick={() => setVerRepetir((prev) => !prev)}
                       aria-label={verRepetir ? "Ocultar" : "Mostrar"}
-                      className="bg-transparent border-0 cursor-pointer text-slate-500 p-0 flex items-center"
+                      className="bg-transparent border-0 cursor-pointer text-[#a9b8ca] hover:text-[#f2f6fb] p-0 flex items-center"
                     >
                       {verRepetir ? (
                         <IconEye size={16} />
@@ -193,10 +193,10 @@ export function Register() {
             </div>
 
             {clave.length > 0 && (
-              <div className="bg-[#F3F9FF] border border-slate-200/80 rounded-lg p-3 text-xs space-y-1">
+              <div className="bg-[#0a121d] border border-[#2a384a] rounded-lg p-3 text-xs space-y-1">
                 <p
                   className={
-                    clave.length >= 8 ? "text-[#15803D]" : "text-slate-600"
+                    clave.length >= 8 ? "text-[#4cc38a]" : "text-[#a9b8ca]"
                   }
                 >
                   · Mínimo 8 caracteres {clave.length >= 8 ? "(completo)" : ""}
@@ -205,8 +205,8 @@ export function Register() {
                   <p
                     className={
                       clave === repetirClave
-                        ? "text-[#15803D]"
-                        : "text-[#DC2626]"
+                        ? "text-[#4cc38a]"
+                        : "text-[#ff8a8a]"
                     }
                   >
                     ·{" "}
@@ -219,7 +219,7 @@ export function Register() {
             )}
 
             {error && (
-              <div className="bg-[#FEF2F2] border border-red-200 text-[#DC2626] px-3.5 py-2.5 rounded-lg text-xs font-medium">
+              <div className="bg-[#2a1215] border border-[#ef4444]/40 text-[#ff8a8a] px-3.5 py-2.5 rounded-lg text-xs font-medium">
                 {error}
               </div>
             )}
@@ -233,11 +233,11 @@ export function Register() {
               />
             </div>
 
-            <div className="pt-4 border-t border-slate-100 text-center space-y-2.5">
-              <p className="text-xs text-slate-600">¿Ya tienes una cuenta?</p>
+            <div className="pt-4 border-t border-white/[0.08] text-center space-y-3">
+              <p className="text-xs text-[#7d8da1]">¿Ya tienes una cuenta?</p>
               <Link
                 to="/login"
-                className="w-full h-10 rounded-lg border border-[#27557a] bg-white hover:bg-[#EBF3FA] text-[#27557a] text-sm font-medium inline-flex items-center justify-center transition-colors duration-150"
+                className="btn-outline-dark w-full h-10 text-sm inline-flex items-center justify-center"
               >
                 Iniciar sesión
               </Link>
@@ -245,6 +245,8 @@ export function Register() {
           </form>
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }

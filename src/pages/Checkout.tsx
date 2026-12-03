@@ -160,27 +160,27 @@ export function Checkout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
+    <div className="min-h-screen flex flex-col bg-[#060b12]">
       <Navbar />
 
       <main className="flex-1">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="pb-6 border-b border-slate-200/80 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+          <div className="pb-6 border-b border-white/[0.08] mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <button
                 type="button"
                 onClick={() => navigate("/cart")}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#27557a] hover:underline mb-2 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5fb0ff] hover:underline mb-2 cursor-pointer"
               >
                 <IconArrowLeft size={14} />
                 Volver al carrito
               </button>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0C1424]">
+              <h1 className="section-heading-bars text-2xl sm:text-3xl font-bold italic text-[#f2f6fb]">
                 Datos de comprobante y entrega
               </h1>
             </div>
             {autofilledFromProfile && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#15803D] bg-[#F0FDF4] border border-green-200 px-3 py-1 rounded-full self-start sm:self-auto">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4cc38a] bg-[#4cc38a]/10 border border-[#4cc38a]/30 px-3 py-1 rounded-full self-start sm:self-auto">
                 <IconCheck size={13} />
                 Autocompletado desde tu perfil
               </span>
@@ -192,14 +192,14 @@ export function Checkout() {
               {/* Formulario */}
               <div className="lg:col-span-8 space-y-5">
                 {/* Información personal */}
-                <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-4">
-                  <h2 className="text-base font-semibold text-[#0C1424]">
+                <section className="bg-[#0e1621] border border-[#2a384a] rounded-xl p-6 space-y-4">
+                  <h2 className="text-base font-semibold text-[#f2f6fb]">
                     1. Datos de contacto
                   </h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                         Nombre completo
                       </label>
                       <input
@@ -208,17 +208,17 @@ export function Checkout() {
                         value={formData.fullName}
                         onChange={handleInputChange}
                         placeholder="Nombre y apellidos"
-                        className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
+                        className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
                       />
                       {errors.fullName && (
-                        <p className="text-xs text-[#DC2626] mt-1">
+                        <p className="text-xs text-[#ff8a8a] mt-1">
                           {errors.fullName}
                         </p>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                         Celular
                       </label>
                       <input
@@ -228,10 +228,10 @@ export function Checkout() {
                         onChange={handleInputChange}
                         placeholder="987654321"
                         maxLength={9}
-                        className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
+                        className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 font-mono-num text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
                       />
                       {errors.phone && (
-                        <p className="text-xs text-[#DC2626] mt-1">
+                        <p className="text-xs text-[#ff8a8a] mt-1">
                           {errors.phone}
                         </p>
                       )}
@@ -240,8 +240,8 @@ export function Checkout() {
                 </section>
 
                 {/* Comprobante */}
-                <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-4">
-                  <h2 className="text-base font-semibold text-[#0C1424]">
+                <section className="bg-[#0e1621] border border-[#2a384a] rounded-xl p-6 space-y-4">
+                  <h2 className="text-base font-semibold text-[#f2f6fb]">
                     2. Comprobante electrónico
                   </h2>
 
@@ -249,8 +249,8 @@ export function Checkout() {
                     <label
                       className={`h-11 px-4 rounded-lg border flex items-center gap-2.5 cursor-pointer transition-colors duration-150 ${
                         formData.documentType === "dni"
-                          ? "border-[#27557a] bg-[#EBF3FA] text-[#27557a]"
-                          : "border-slate-200 bg-white text-slate-700 hover:bg-[#F3F9FF]"
+                          ? "border-[#0a7cff] bg-[#0057d9]/20 text-[#f2f6fb]"
+                          : "border-[#2a384a] bg-[#0a121d] text-[#a9b8ca] hover:border-[#0a7cff]/50"
                       }`}
                     >
                       <input
@@ -259,7 +259,7 @@ export function Checkout() {
                         value="dni"
                         checked={formData.documentType === "dni"}
                         onChange={handleInputChange}
-                        className="accent-[#27557a]"
+                        className="accent-[#0a7cff]"
                       />
                       <span className="text-sm font-medium">Boleta (DNI)</span>
                     </label>
@@ -267,8 +267,8 @@ export function Checkout() {
                     <label
                       className={`h-11 px-4 rounded-lg border flex items-center gap-2.5 cursor-pointer transition-colors duration-150 ${
                         formData.documentType === "factura"
-                          ? "border-[#27557a] bg-[#EBF3FA] text-[#27557a]"
-                          : "border-slate-200 bg-white text-slate-700 hover:bg-[#F3F9FF]"
+                          ? "border-[#0a7cff] bg-[#0057d9]/20 text-[#f2f6fb]"
+                          : "border-[#2a384a] bg-[#0a121d] text-[#a9b8ca] hover:border-[#0a7cff]/50"
                       }`}
                     >
                       <input
@@ -277,7 +277,7 @@ export function Checkout() {
                         value="factura"
                         checked={formData.documentType === "factura"}
                         onChange={handleInputChange}
-                        className="accent-[#27557a]"
+                        className="accent-[#0a7cff]"
                       />
                       <span className="text-sm font-medium">Factura (RUC)</span>
                     </label>
@@ -285,7 +285,7 @@ export function Checkout() {
 
                   {formData.documentType === "dni" ? (
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                      <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                         Número de DNI
                       </label>
                       <input
@@ -295,10 +295,10 @@ export function Checkout() {
                         onChange={handleInputChange}
                         placeholder="8 dígitos"
                         maxLength={8}
-                        className="w-full sm:w-64 h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
+                        className="w-full sm:w-64 h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 font-mono-num text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
                       />
                       {errors.dni && (
-                        <p className="text-xs text-[#DC2626] mt-1">
+                        <p className="text-xs text-[#ff8a8a] mt-1">
                           {errors.dni}
                         </p>
                       )}
@@ -306,7 +306,7 @@ export function Checkout() {
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                        <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                           Razón social
                         </label>
                         <input
@@ -315,17 +315,17 @@ export function Checkout() {
                           value={formData.companyName}
                           onChange={handleInputChange}
                           placeholder="Empresa S.A.C."
-                          className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                          className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
                         />
                         {errors.companyName && (
-                          <p className="text-xs text-[#DC2626] mt-1">
+                          <p className="text-xs text-[#ff8a8a] mt-1">
                             {errors.companyName}
                           </p>
                         )}
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                        <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                           RUC
                         </label>
                         <input
@@ -335,17 +335,17 @@ export function Checkout() {
                           onChange={handleInputChange}
                           placeholder="20123456789"
                           maxLength={11}
-                          className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 font-mono-num text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                          className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 font-mono-num text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
                         />
                         {errors.ruc && (
-                          <p className="text-xs text-[#DC2626] mt-1">
+                          <p className="text-xs text-[#ff8a8a] mt-1">
                             {errors.ruc}
                           </p>
                         )}
                       </div>
 
                       <div className="sm:col-span-2">
-                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                        <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                           Dirección fiscal
                         </label>
                         <input
@@ -354,10 +354,10 @@ export function Checkout() {
                           value={formData.companyAddress}
                           onChange={handleInputChange}
                           placeholder="Av. Principal 123, Lima"
-                          className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                          className="w-full h-10 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
                         />
                         {errors.companyAddress && (
-                          <p className="text-xs text-[#DC2626] mt-1">
+                          <p className="text-xs text-[#ff8a8a] mt-1">
                             {errors.companyAddress}
                           </p>
                         )}
@@ -367,8 +367,8 @@ export function Checkout() {
                 </section>
 
                 {/* Entrega */}
-                <section className="bg-white border border-slate-200/80 rounded-xl p-6 space-y-4">
-                  <h2 className="text-base font-semibold text-[#0C1424]">
+                <section className="bg-[#0e1621] border border-[#2a384a] rounded-xl p-6 space-y-4">
+                  <h2 className="text-base font-semibold text-[#f2f6fb]">
                     3. Modalidad de entrega
                   </h2>
 
@@ -382,8 +382,8 @@ export function Checkout() {
                       }
                       className={`border rounded-xl p-4 cursor-pointer transition-colors duration-150 ${
                         formData.deliveryMethod === "pickup"
-                          ? "border-[#27557a] bg-[#EBF3FA]/60"
-                          : "border-slate-200 hover:bg-[#F3F9FF]"
+                          ? "border-[#0a7cff] bg-[#131e2c]"
+                          : "border-[#2a384a] bg-[#0a121d] hover:border-[#0a7cff]/50"
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -393,18 +393,18 @@ export function Checkout() {
                           value="pickup"
                           checked={formData.deliveryMethod === "pickup"}
                           onChange={handleInputChange}
-                          className="mt-1 accent-[#27557a]"
+                          className="mt-1 accent-[#0a7cff]"
                         />
                         <div className="flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-semibold text-[#0C1424]">
+                            <span className="text-sm font-semibold text-[#f2f6fb]">
                               Retiro en tienda Comas
                             </span>
-                            <span className="font-mono-num text-xs font-medium text-[#15803D]">
+                            <span className="font-mono-num text-xs font-medium text-[#4cc38a]">
                               Gratis
                             </span>
                           </div>
-                          <p className="text-xs text-slate-600 mt-1">
+                          <p className="text-xs text-[#a9b8ca] mt-1">
                             Av. 22 de Agosto 1012, Comas 15312 · Lun - Sáb 08:30 a 19:00
                           </p>
                         </div>
@@ -420,8 +420,8 @@ export function Checkout() {
                       }
                       className={`border rounded-xl p-4 cursor-pointer transition-colors duration-150 ${
                         formData.deliveryMethod === "delivery"
-                          ? "border-[#27557a] bg-[#EBF3FA]/60"
-                          : "border-slate-200 hover:bg-[#F3F9FF]"
+                          ? "border-[#0a7cff] bg-[#131e2c]"
+                          : "border-[#2a384a] bg-[#0a121d] hover:border-[#0a7cff]/50"
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -431,18 +431,18 @@ export function Checkout() {
                           value="delivery"
                           checked={formData.deliveryMethod === "delivery"}
                           onChange={handleInputChange}
-                          className="mt-1 accent-[#27557a]"
+                          className="mt-1 accent-[#0a7cff]"
                         />
                         <div className="flex-1 space-y-3">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-semibold text-[#0C1424]">
+                            <span className="text-sm font-semibold text-[#f2f6fb]">
                               Entrega a domicilio
                             </span>
                             <span
                               className={`font-mono-num text-xs font-medium ${
                                 totalPrice >= 200
-                                  ? "text-[#15803D]"
-                                  : "text-slate-700"
+                                  ? "text-[#4cc38a]"
+                                  : "text-[#d5dfeb]"
                               }`}
                             >
                               {totalPrice >= 200 ? "Gratis" : "S/ 10.00"}
@@ -455,7 +455,7 @@ export function Checkout() {
                               onClick={(e) => e.stopPropagation()}
                             >
                               <div>
-                                <label className="block text-xs font-medium text-slate-700 mb-1">
+                                <label className="block text-xs font-medium text-[#d5dfeb] mb-1">
                                   Dirección exacta
                                 </label>
                                 <input
@@ -464,17 +464,17 @@ export function Checkout() {
                                   value={formData.deliveryAddress}
                                   onChange={handleInputChange}
                                   placeholder="Av. / Calle / Mz. Lt."
-                                  className="w-full h-9 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                                  className="w-full h-9 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
                                 />
                                 {errors.deliveryAddress && (
-                                  <p className="text-xs text-[#DC2626] mt-1">
+                                  <p className="text-xs text-[#ff8a8a] mt-1">
                                     {errors.deliveryAddress}
                                   </p>
                                 )}
                               </div>
 
                               <div>
-                                <label className="block text-xs font-medium text-slate-700 mb-1">
+                                <label className="block text-xs font-medium text-[#d5dfeb] mb-1">
                                   Distrito
                                 </label>
                                 <input
@@ -483,17 +483,17 @@ export function Checkout() {
                                   value={formData.deliveryDistrict}
                                   onChange={handleInputChange}
                                   placeholder="Comas, Carabayllo, Los Olivos"
-                                  className="w-full h-9 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                                  className="w-full h-9 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
                                 />
                                 {errors.deliveryDistrict && (
-                                  <p className="text-xs text-[#DC2626] mt-1">
+                                  <p className="text-xs text-[#ff8a8a] mt-1">
                                     {errors.deliveryDistrict}
                                   </p>
                                 )}
                               </div>
 
                               <div className="sm:col-span-2">
-                                <label className="block text-xs font-medium text-slate-700 mb-1">
+                                <label className="block text-xs font-medium text-[#d5dfeb] mb-1">
                                   Referencia
                                 </label>
                                 <input
@@ -502,7 +502,7 @@ export function Checkout() {
                                   value={formData.deliveryReference}
                                   onChange={handleInputChange}
                                   placeholder="Cerca al paradero o taller"
-                                  className="w-full h-9 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                                  className="w-full h-9 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff]"
                                 />
                               </div>
                             </div>
@@ -515,29 +515,29 @@ export function Checkout() {
               </div>
 
               {/* Resumen */}
-              <div className="lg:col-span-4 lg:sticky lg:top-20">
-                <div className="bg-white border border-slate-200/80 rounded-xl p-5 space-y-4">
-                  <h2 className="text-base font-semibold text-[#0C1424]">
+              <div className="lg:col-span-4 lg:sticky lg:top-24">
+                <div className="bg-[#0e1621] border border-[#2a384a] rounded-xl p-5 space-y-4">
+                  <h2 className="text-base font-semibold text-[#f2f6fb]">
                     Resumen del pedido
                   </h2>
 
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-slate-600">
+                      <span className="text-[#a9b8ca]">
                         Repuestos ({totalItems})
                       </span>
-                      <span className="font-mono-num font-medium text-[#0C1424]">
+                      <span className="font-mono-num font-medium text-[#f2f6fb]">
                         S/ {totalPrice.toFixed(2)}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-600 inline-flex items-center gap-1.5">
-                        <IconTruck size={14} />
+                      <span className="text-[#a9b8ca] inline-flex items-center gap-1.5">
+                        <IconTruck size={14} className="text-[#5fb0ff]" />
                         Envío
                       </span>
                       <span
                         className={`font-mono-num font-medium ${
-                          shippingCost === 0 ? "text-[#15803D]" : "text-[#0C1424]"
+                          shippingCost === 0 ? "text-[#4cc38a]" : "text-[#f2f6fb]"
                         }`}
                       >
                         {shippingCost === 0
@@ -545,11 +545,11 @@ export function Checkout() {
                           : `S/ ${shippingCost.toFixed(2)}`}
                       </span>
                     </div>
-                    <div className="border-t border-slate-200 pt-3 flex justify-between items-baseline">
-                      <span className="text-sm font-semibold text-[#0C1424]">
+                    <div className="border-t border-white/[0.08] pt-3 flex justify-between items-baseline">
+                      <span className="text-sm font-semibold text-[#f2f6fb]">
                         Total a pagar
                       </span>
-                      <span className="font-mono-num text-xl font-semibold text-[#27557a]">
+                      <span className="font-mono-num text-xl font-bold text-[#f2f6fb]">
                         S/ {finalTotal.toFixed(2)}
                       </span>
                     </div>
@@ -557,13 +557,13 @@ export function Checkout() {
 
                   <button
                     type="submit"
-                    className="w-full h-11 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer active:scale-[0.98]"
+                    className="w-full h-11 btn-primary text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     Continuar al pago
                     <IconArrowRight size={16} />
                   </button>
 
-                  <div className="border-t border-slate-100 pt-4 space-y-3 max-h-60 overflow-y-auto">
+                  <div className="border-t border-white/[0.06] pt-4 space-y-3 max-h-60 overflow-y-auto">
                     {items.map((item) => {
                       const imgUrl = resolveProductImage(item);
 
@@ -572,13 +572,13 @@ export function Checkout() {
                           <img
                             src={imgUrl}
                             alt={item.name}
-                            className="w-11 h-11 rounded-lg object-cover border border-slate-200/80 bg-[#F3F9FF] shrink-0"
+                            className="w-11 h-11 rounded-lg object-cover border border-[#2a384a] bg-[#0c1420] shrink-0"
                           />
                           <div className="flex-1 min-w-0">
-                            <p className="text-xs font-medium text-[#0C1424] truncate">
+                            <p className="text-xs font-medium text-[#f2f6fb] truncate">
                               {item.name}
                             </p>
-                            <p className="font-mono-num text-[11px] text-slate-500">
+                            <p className="font-mono-num text-[11px] text-[#7d8da1]">
                               {item.quantity} × S/ {item.price.toFixed(2)}
                             </p>
                           </div>

@@ -21,33 +21,37 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const imageUrl = resolveProductImage(product);
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-xl p-4 flex flex-col">
-      <div className="aspect-[4/3] w-full mb-3 overflow-hidden rounded-lg bg-[#F3F9FF] border border-slate-100">
+    <div className="bg-gradient-to-b from-[#131e2c] to-[#0a111b] border border-[#2a384a] hover:border-[#0a7cff] rounded-xl p-3.5 flex flex-col transition-colors duration-150">
+      <div className="aspect-[5/3] w-full mb-3 overflow-hidden rounded-lg bg-[#0c1420] border border-white/[0.06]">
         <img
-          src={imgError ? "/assets/imgs/placeholder.svg" : imageUrl}
+          src={imgError ? "/assets/imgs/products/cilindro-piston.jpg" : imageUrl}
           alt={product.name}
           className="w-full h-full object-cover"
           onError={() => setImgError(true)}
         />
       </div>
 
-      <h3 className="text-base font-semibold text-[#0C1424] line-clamp-2">{product.name}</h3>
+      <h3 className="text-base font-semibold text-[#f2f6fb] line-clamp-2">
+        {product.name}
+      </h3>
       {product.description && (
-        <p className="text-sm text-slate-600 mt-1 line-clamp-2 flex-1">{product.description}</p>
+        <p className="text-xs text-[#a9b8ca] mt-1 line-clamp-2 flex-1">
+          {product.description}
+        </p>
       )}
 
-      <div className="flex items-center justify-between pt-3 mt-3 border-t border-slate-100">
-        <span className="font-mono-num text-base font-semibold text-[#27557a]">
+      <div className="flex items-center justify-between pt-3 mt-3 border-t border-white/[0.08]">
+        <span className="font-mono-num text-lg font-bold text-[#f2f6fb]">
           S/ {Number(product.price).toFixed(2)}
         </span>
         {product.stock !== undefined && (
           <span
             className={`font-mono-num text-xs font-medium ${
               product.stock === 0
-                ? "text-[#DC2626]"
+                ? "text-[#e5484d]"
                 : product.stock < 10
-                  ? "text-[#B45309]"
-                  : "text-[#15803D]"
+                  ? "text-[#eab308]"
+                  : "text-[#4cc38a]"
             }`}
           >
             {product.stock === 0 ? "Agotado" : `Stock ${product.stock} uds.`}

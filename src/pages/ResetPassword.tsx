@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import { BrandLogo } from "../components/ui/BrandLogo";
 import {
   requestPasswordReset,
   resetPassword,
@@ -129,21 +131,17 @@ export const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F9FF]">
+    <div className="min-h-screen flex flex-col bg-[#060b12] text-[#f2f6fb]">
       <Navbar />
 
       <main className="flex-1 flex flex-col justify-center items-center px-4 py-10">
-        <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-5">
-          <div className="text-center">
-            <img
-              src="/assets/imgs/logo.webp"
-              alt="Hurios Rally"
-              className="h-14 w-auto mx-auto mb-3"
-            />
+        <div className="w-full max-w-md bg-[#0e1621] border border-[#2a384a] rounded-2xl p-6 sm:p-8 space-y-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]">
+          <div className="flex justify-center">
+            <BrandLogo />
           </div>
 
           {error && (
-            <div className="bg-[#FEF2F2] border border-red-200 text-[#DC2626] px-3.5 py-2.5 rounded-lg text-xs font-medium">
+            <div className="bg-[#2a1215] border border-[#ef4444]/40 text-[#ff8a8a] px-3.5 py-2.5 rounded-lg text-xs font-medium">
               {error}
             </div>
           )}
@@ -151,17 +149,17 @@ export const ResetPassword = () => {
           {step === "EMAIL" && (
             <>
               <div className="text-center space-y-1">
-                <h1 className="text-xl font-semibold text-[#0C1424]">
+                <h1 className="font-display italic font-black text-2xl text-[#f2f6fb] uppercase">
                   Recuperar contraseña
                 </h1>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[#a9b8ca]">
                   Ingresa tu correo para enviarte un código de 6 dígitos
                 </p>
               </div>
 
               <form onSubmit={handleRequestCode} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                     Correo electrónico
                   </label>
                   <input
@@ -170,14 +168,14 @@ export const ResetPassword = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="correo@ejemplo.com"
                     required
-                    className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 text-sm text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
+                    className="w-full h-11 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3.5 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff] focus:ring-2 focus:ring-[#14283f]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={!isEmailValid || isLoading}
-                  className="w-full h-11 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium transition-colors duration-150 disabled:opacity-50 cursor-pointer"
+                  className="btn-primary w-full h-11 text-sm disabled:opacity-50 cursor-pointer"
                 >
                   {isLoading ? "Enviando código..." : "Enviar código"}
                 </button>
@@ -186,7 +184,7 @@ export const ResetPassword = () => {
               <div className="pt-2 text-center">
                 <Link
                   to="/login"
-                  className="text-xs font-medium text-[#27557a] hover:underline"
+                  className="text-xs font-medium text-[#5fb0ff] hover:text-[#93c5fd] hover:underline"
                 >
                   Volver al inicio de sesión
                 </Link>
@@ -197,27 +195,27 @@ export const ResetPassword = () => {
           {step === "CODE" && (
             <>
               <div className="text-center space-y-1">
-                <h1 className="text-xl font-semibold text-[#0C1424]">
+                <h1 className="font-display italic font-black text-2xl text-[#f2f6fb] uppercase">
                   Ingresa el código
                 </h1>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[#a9b8ca]">
                   Enviamos un código de 6 dígitos a{" "}
-                  <span className="font-medium text-[#0C1424]">{email}</span>
+                  <span className="font-medium text-[#f2f6fb]">{email}</span>
                 </p>
               </div>
 
               {demoCode && (
-                <div className="bg-[#EBF3FA] border border-[#27557a]/20 rounded-lg p-3 flex items-center justify-between text-xs">
+                <div className="bg-[#0a121d] border border-[#0a7cff]/35 rounded-lg p-3 flex items-center justify-between text-xs">
                   <div>
-                    <span className="text-slate-600">Código: </span>
-                    <span className="font-mono-num font-semibold text-[#27557a]">
+                    <span className="text-[#a9b8ca]">Código: </span>
+                    <span className="font-mono-num font-semibold text-[#5fb0ff]">
                       {demoCode}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setCode(demoCode)}
-                    className="px-2.5 py-1 rounded bg-[#27557a] text-white font-medium cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-[#0a7cff] hover:bg-[#0057d9] text-white font-medium cursor-pointer"
                   >
                     Autocompletar
                   </button>
@@ -226,7 +224,7 @@ export const ResetPassword = () => {
 
               <form onSubmit={handleVerifyCode} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                     Código de 6 dígitos
                   </label>
                   <input
@@ -239,27 +237,27 @@ export const ResetPassword = () => {
                     placeholder="123456"
                     inputMode="numeric"
                     required
-                    className="w-full h-12 text-center font-mono-num text-xl tracking-[0.45em] bg-white border border-slate-300 rounded-lg px-3 text-[#0C1424] outline-none focus:border-[#27557a] focus:ring-2 focus:ring-[#27557a]/15"
+                    className="w-full h-12 text-center font-mono-num text-xl tracking-[0.45em] bg-[#0a121d] border border-[#2a384a] rounded-lg px-3 text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff] focus:ring-2 focus:ring-[#14283f]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={code.trim().length !== 6 || isLoading}
-                  className="w-full h-11 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium transition-colors duration-150 disabled:opacity-50 cursor-pointer"
+                  className="btn-primary w-full h-11 text-sm disabled:opacity-50 cursor-pointer"
                 >
                   {isLoading ? "Validando..." : "Verificar código"}
                 </button>
               </form>
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+              <div className="flex items-center justify-between pt-3 border-t border-white/[0.08] text-xs">
                 <button
                   type="button"
                   onClick={() => {
                     setStep("EMAIL");
                     setError(null);
                   }}
-                  className="text-slate-600 hover:text-[#0C1424] cursor-pointer"
+                  className="text-[#a9b8ca] hover:text-[#f2f6fb] cursor-pointer"
                 >
                   Cambiar correo
                 </button>
@@ -267,7 +265,7 @@ export const ResetPassword = () => {
                   type="button"
                   onClick={handleResendCode}
                   disabled={isLoading}
-                  className="font-medium text-[#27557a] hover:underline cursor-pointer"
+                  className="font-medium text-[#5fb0ff] hover:text-[#93c5fd] hover:underline cursor-pointer"
                 >
                   Reenviar código
                 </button>
@@ -277,15 +275,15 @@ export const ResetPassword = () => {
 
           {step === "NEW_PASSWORD" && (
             <>
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-[#EBF3FA] text-[#27557a] flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-[#0a7cff]/15 border border-[#0a7cff]/35 text-[#5fb0ff] flex items-center justify-center shrink-0">
                   <IconLock size={17} />
                 </div>
                 <div>
-                  <h1 className="text-lg font-semibold text-[#0C1424]">
+                  <h1 className="font-display italic font-black text-xl text-[#f2f6fb] uppercase">
                     Nueva contraseña
                   </h1>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-[#a9b8ca]">
                     Define tu nueva clave de acceso segura
                   </p>
                 </div>
@@ -293,7 +291,7 @@ export const ResetPassword = () => {
 
               <form onSubmit={handleResetPassword} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                     Nueva contraseña
                   </label>
                   <div className="relative">
@@ -303,12 +301,12 @@ export const ResetPassword = () => {
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Mínimo 8 caracteres"
                       required
-                      className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 pr-10 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                      className="w-full h-11 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3.5 pr-10 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff] focus:ring-2 focus:ring-[#14283f]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((p) => !p)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a9b8ca] hover:text-[#f2f6fb] cursor-pointer"
                     >
                       {showPassword ? (
                         <IconEye size={16} />
@@ -320,7 +318,7 @@ export const ResetPassword = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <label className="block text-sm font-medium text-[#d5dfeb] mb-1.5">
                     Confirmar nueva contraseña
                   </label>
                   <div className="relative">
@@ -330,12 +328,12 @@ export const ResetPassword = () => {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Repite la contraseña"
                       required
-                      className="w-full h-10 bg-white border border-slate-300 rounded-lg px-3 pr-10 text-sm text-[#0C1424] outline-none focus:border-[#27557a]"
+                      className="w-full h-11 bg-[#0a121d] border border-[#2a384a] rounded-lg px-3.5 pr-10 text-sm text-[#f2f6fb] placeholder:text-[#7d8da1] outline-none focus:border-[#0a7cff] focus:ring-2 focus:ring-[#14283f]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword((p) => !p)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a9b8ca] hover:text-[#f2f6fb] cursor-pointer"
                     >
                       {showConfirmPassword ? (
                         <IconEye size={16} />
@@ -351,7 +349,7 @@ export const ResetPassword = () => {
                   disabled={
                     isLoading || newPassword.length < 8 || !confirmPassword
                   }
-                  className="w-full h-11 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium transition-colors duration-150 disabled:opacity-50 cursor-pointer"
+                  className="btn-primary w-full h-11 text-sm disabled:opacity-50 cursor-pointer"
                 >
                   {isLoading ? "Guardando..." : "Restablecer contraseña"}
                 </button>
@@ -361,30 +359,32 @@ export const ResetPassword = () => {
 
           {step === "SUCCESS" && (
             <div className="text-center py-4 space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#F0FDF4] border border-green-200 text-[#15803D] flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-full bg-[#0f241c] border border-[#4cc38a]/40 text-[#4cc38a] flex items-center justify-center mx-auto">
                 <IconCheck size={22} />
               </div>
               <div className="space-y-1">
-                <h2 className="text-lg font-semibold text-[#0C1424]">
+                <h2 className="font-display italic font-black text-xl text-[#f2f6fb] uppercase">
                   Contraseña actualizada
                 </h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[#a9b8ca]">
                   Ya puedes acceder a tu cuenta con la nueva contraseña.
                 </p>
               </div>
               <Link
                 to="/login"
-                className="w-full h-10 rounded-lg bg-[#27557a] hover:bg-[#1e4361] text-white text-sm font-medium inline-flex items-center justify-center"
+                className="btn-primary w-full h-10 text-sm inline-flex items-center justify-center"
               >
                 Ir al inicio de sesión
               </Link>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#7d8da1]">
                 Redirigiendo automáticamente...
               </p>
             </div>
           )}
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 };

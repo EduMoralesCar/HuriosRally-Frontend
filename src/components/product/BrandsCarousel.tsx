@@ -53,25 +53,20 @@ const BrandsCarousel: React.FC = () => {
   }, []);
 
   return (
-    <section className="py-10 bg-white border-y border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-10 border-y border-white/[0.08] bg-[#080e17]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5">
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight text-[#0C1424]">
-              Marcas compatibles y fabricantes
-            </h2>
-            <p className="text-sm text-slate-600 mt-0.5">
-              Línea de repuestos originales y alternativos certificados para transporte ligero
-            </p>
-          </div>
-          <span className="font-mono-num text-xs text-slate-500 shrink-0">
-            20 marcas en catálogo
+          <h2 className="section-heading-bars text-xl font-bold italic text-[#f2f6fb]">
+            Marcas asociadas
+          </h2>
+          <span className="font-mono-num text-xs text-[#7d8da1] shrink-0">
+            20 fabricantes
           </span>
         </div>
 
         <div
           ref={containerRef}
-          className="flex gap-4 overflow-hidden no-scrollbar"
+          className="flex gap-3 overflow-hidden no-scrollbar"
           onMouseEnter={() => {
             pausedRef.current = true;
           }}
@@ -83,12 +78,12 @@ const BrandsCarousel: React.FC = () => {
           {[...logos, ...logos].map((src, idx) => (
             <div
               key={`${src}-${idx}`}
-              className="flex-shrink-0 w-40 h-16 bg-[#F3F9FF] border border-slate-200/80 rounded-lg flex items-center justify-center px-4"
+              className="flex-shrink-0 w-38 h-14 bg-[#f4f6f8] rounded-lg flex items-center justify-center px-3 border border-[#2a384a]"
             >
               <img
                 src={src}
                 alt={`Marca asociada ${(idx % logos.length) + 1}`}
-                className="max-h-10 w-auto object-contain"
+                className="max-h-9 w-auto object-contain"
                 loading="lazy"
               />
             </div>
