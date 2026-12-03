@@ -1,7 +1,12 @@
 ﻿import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
-import { getToken, clearToken, getRole } from "../../utils/token";
+import {
+  AUTH_CHANGED_EVENT,
+  clearToken,
+  getToken,
+  isAdminSession,
+} from "../../utils/token";
 import {
   getStoredNotifications,
   getReadNotificationIds,
@@ -57,9 +62,20 @@ const Navbar: React.FC = () => {
   const notifDropdownRef = useRef<HTMLDivElement>(null);
   const catsDropdownRef = useRef<HTMLDivElement>(null);
   const lastTopNotifIdRef = useRef<string | null>(null);
+  const [, setAuthTick] = useState(0);
 
-  const isAuthenticated = !!getToken();
-  const isAdmin = getRole() === "ADMINISTRADOR";
+  const isAuthenticated = Boolean(getToken());
+  const isAdmin = isAuthenticated && isAdminSession();
+
+  useEffect(() => {
+    const handleAuthChange = () => setAuthTick((v) => v + 1);
+    window.addEventListener(AUTH_CHANGED_EVENT, handleAuthChange);
+    window.addEventListener("storage", handleAuthChange);
+    return () => {
+      window.removeEventListener(AUTH_CHANGED_EVENT, handleAuthChange);
+      window.removeEventListener("storage", handleAuthChange);
+    };
+  }, []);
 
   const refreshNotifications = useCallback(() => {
     const list = getStoredNotifications();
@@ -227,7 +243,7 @@ const Navbar: React.FC = () => {
             Nosotros
           </Link>
 
-          {isAdmin && (
+          {isAuthenticated && isAdmin && (
             <Link
               to="/admin-profile"
               className="h-8 px-3 rounded-lg bg-[#131e2c] border border-[#2a384a] hover:border-[#0a7cff] text-xs font-medium text-[#f2f6fb] inline-flex items-center gap-1.5 transition-colors duration-150"
@@ -465,7 +481,7 @@ const Navbar: React.FC = () => {
           >
             Nosotros
           </Link>
-          {isAdmin && (
+          {isAuthenticated && isAdmin && (
             <>
               <Link
                 to="/admin-profile"

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import AdminLayout from "../components/layout/AdminLayout";
 import { getAllSales, getSaleById, type PaymentSale } from "../api/payments";
 import { downloadSaleReceiptPDF } from "../utils/pdfGenerator";
-import { getToken } from "../utils/token";
+import { getRole, getToken } from "../utils/token";
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -73,7 +73,11 @@ export function BoletasFacturas() {
 
   useEffect(() => {
     if (!getToken()) {
-      navigate("/login");
+      navigate("/login", { replace: true });
+      return;
+    }
+    if (getRole() !== "ADMINISTRADOR") {
+      navigate("/", { replace: true });
       return;
     }
 

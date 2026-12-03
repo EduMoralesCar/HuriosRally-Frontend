@@ -19,7 +19,7 @@ import {
   type LocalSaleMirrorEvent,
   type ProductReview,
 } from "../api/realtimeSync";
-import { getToken } from "../utils/token";
+import { getRole, getToken } from "../utils/token";
 import { useAdminSessionTimeout } from "../hooks/useAdminSessionTimeout";
 import {
   IconArrowRight,
@@ -123,7 +123,11 @@ export function AdminProfile() {
 
   useEffect(() => {
     if (!getToken()) {
-      navigate("/login");
+      navigate("/login", { replace: true });
+      return;
+    }
+    if (getRole() !== "ADMINISTRADOR") {
+      navigate("/", { replace: true });
       return;
     }
 

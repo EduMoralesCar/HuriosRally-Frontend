@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
-import { getRole, getToken } from "../../utils/token";
+import { getToken, isAdminSession } from "../../utils/token";
 import { resolveProductImage } from "../../utils/productImages";
 import { getUserProfile } from "../../api/user";
 import {
@@ -46,8 +46,8 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   onRatingLoaded,
 }) => {
   const { addToCart, isOpen, toggleCart } = useCart();
-  const isAdmin = getRole() === "ADMINISTRADOR";
   const isLoggedIn = Boolean(getToken());
+  const isAdmin = isLoggedIn && isAdminSession();
 
   const [showDetails, setShowDetails] = useState<boolean>(autoOpen);
   const [imgError, setImgError] = useState<boolean>(false);
